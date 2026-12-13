@@ -81,3 +81,4 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Dans les essais d'interface**, chercher les textes avec `useUnmergedTree = true` : les boutons fusionnent leur contenu.
 - **Signature** : la fabrication lit quatre secrets GitHub (`PADPERMI_KEYSTORE_BASE64`, `PADPERMI_KEYSTORE_PASSWORD`, `PADPERMI_KEY_ALIAS`, `PADPERMI_KEY_PASSWORD`). Sans eux, l'APK est signé par une clé de test et son nom finit par `-test`.
 - **Durées et heures dans les textes** : utiliser des espaces insécables (`\u00A0`) pour éviter une coupure du type « 1 / h 15 ».
+- **Animations** : elles vivent dans `ui/components/Loading.kt` (mascotte qui marche, silhouettes d'attente, fondu `loadingFade`). Garde-les discrètes et courtes, sans information portée par le mouvement seul. Les essais Compose coupent d'eux-mêmes les animations sans fin : elles n'apparaissent pas en mouvement dans les captures.

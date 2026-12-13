@@ -411,7 +411,7 @@ fun AlertBox(text: String, modifier: Modifier = Modifier) {
 
 // ----- États : chargement, vide, erreur
 
-/** Bandeau « Recherche en cours… », avec la mascotte en couleur d'accent. */
+/** Bandeau « Recherche en cours… », avec la mascotte qui marche, en couleur d'accent. */
 @Composable
 fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
     val c = Pad.colors
@@ -426,7 +426,7 @@ fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Mascot(36.dp, tint = c.accent)
+        WalkingMascot(36.dp, tint = c.accent)
         Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onInverse)
     }
 }

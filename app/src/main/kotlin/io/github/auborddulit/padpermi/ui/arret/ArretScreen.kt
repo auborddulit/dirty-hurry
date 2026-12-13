@@ -4,6 +4,7 @@
 
 package io.github.auborddulit.padpermi.ui.arret
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -49,10 +50,12 @@ import io.github.auborddulit.padpermi.motis.MotisException
 import io.github.auborddulit.padpermi.ui.components.AlertBox
 import io.github.auborddulit.padpermi.ui.components.CheckChip
 import io.github.auborddulit.padpermi.ui.components.DepartureRow
+import io.github.auborddulit.padpermi.ui.components.DepartureRowPlaceholders
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
-import io.github.auborddulit.padpermi.ui.components.LoadingBanner
+import io.github.auborddulit.padpermi.ui.components.LoadingList
 import io.github.auborddulit.padpermi.ui.components.PadIcons
+import io.github.auborddulit.padpermi.ui.components.loadingFade
 import io.github.auborddulit.padpermi.ui.favoris.REFRESH_MILLIS
 import io.github.auborddulit.padpermi.ui.theme.Pad
 import kotlinx.coroutines.delay
@@ -61,6 +64,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+private const val PHASE_LOADING = 0
+private const val PHASE_ERROR = 1
+private const val PHASE_LOADED = 2
 
 data class StopState(
     val board: StopBoard? = null,
@@ -162,37 +169,49 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
             }
         }
 
-        when {
-            board == null && state.loading -> LoadingBanner(
-                stringResource(R.string.loading_departures), Modifier.padding(horizontal = 16.dp),
-            )
-            board == null -> ErrorState(offline = state.offline, onRetry = { scope.launch { viewModel.refresh() } })
-            else -> LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            ) {
-                if (lines.size > 1) {
-                    item {
-                        Row(
-                            Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            CheckChip(
-                                stringResource(R.string.stop_all_lines),
-                                selected = state.selectedLine == null,
-                                onClick = { viewModel.selectLine(null) },
-                            )
-                            lines.forEach { line ->
-                                CheckChip(line, selected = state.selectedLine == line, onClick = { viewModel.selectLine(line) })
+        val current = when {
+            board == null && state.loading -> PHASE_LOADING
+            board == null -> PHASE_ERROR
+            else -> PHASE_LOADED
+        }
+        AnimatedContent(
+            targetState = current,
+            transitionSpec = { loadingFade() },
+            label = "departs",
+            modifier = Modifier.fillMaxSize(),
+        ) { phase ->
+            when {
+                phase == PHASE_LOADING -> LoadingList(stringResource(R.string.loading_departures)) {
+                    DepartureRowPlaceholders()
+                }
+                phase == PHASE_ERROR || board == null -> ErrorState(offline = state.offline, onRetry = { scope.launch { viewModel.refresh() } })
+                else -> LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                ) {
+                    if (lines.size > 1) {
+                        item {
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                CheckChip(
+                                    stringResource(R.string.stop_all_lines),
+                                    selected = state.selectedLine == null,
+                                    onClick = { viewModel.selectLine(null) },
+                                )
+                                lines.forEach { line ->
+                                    CheckChip(line, selected = state.selectedLine == line, onClick = { viewModel.selectLine(line) })
+                                }
                             }
                         }
                     }
+                    items(board.alerts.take(3)) { alert -> AlertBox(alert, Modifier.padding(bottom = 8.dp)) }
+                    if (shown.isEmpty()) {
+                        item { EmptyState(stringResource(R.string.stop_no_departures)) }
+                    }
+                    items(shown, key = { it.tripId + it.scheduledTime + it.line.label }) { departure -> DepartureRow(departure) }
                 }
-                items(board.alerts.take(3)) { alert -> AlertBox(alert, Modifier.padding(bottom = 8.dp)) }
-                if (shown.isEmpty()) {
-                    item { EmptyState(stringResource(R.string.stop_no_departures)) }
-                }
-                items(shown, key = { it.tripId + it.scheduledTime + it.line.label }) { departure -> DepartureRow(departure) }
             }
         }
     }
