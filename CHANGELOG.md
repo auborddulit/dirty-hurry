@@ -1,5 +1,15 @@
 # Journal des changements · Changelog
 
+## À venir · Unreleased
+
+### Français
+
+- Chargements animés : la mascotte marche dans le bandeau « Recherche en cours… », des silhouettes de la liste attendue battent doucement, et les résultats arrivent par un fondu court.
+
+### English
+
+- Animated loading: the mascot walks in the “Searching…” banner, soft placeholders hint at the coming list, and results fade in.
+
 ## 0.1 — 2026-12-13
 
 ### Français

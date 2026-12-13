@@ -68,7 +68,7 @@ L'app compte neuf écrans, organisés autour de trois onglets en bas : Favoris, 
 
 ### États à prévoir sur chaque écran
 
-- Chargement, avec un message du type « Recherche en cours… ».
+- Chargement : un bandeau « Recherche en cours… » où la mascotte marche sur place, suivi de silhouettes grises de la liste attendue qui battent lentement. Les données arrivent par un fondu court. Ces animations restent discrètes et se figent quand le téléphone est réglé pour supprimer les animations.
 - Liste vide, avec une phrase et la mascotte.
 - Erreur réseau ou serveur, avec un bouton « Réessayer ».
 - Hors connexion : les favoris restent visibles avec les derniers horaires connus et leur heure de mise à jour.
