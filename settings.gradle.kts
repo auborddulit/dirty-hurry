@@ -13,6 +13,11 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Copie de Maven Central : le dépôt d'origine limite le téléchargement
+        // des gros fichiers de Robolectric (erreur 429).
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+            content { includeGroupByRegex("org\\.robolectric.*") }
+        }
         mavenCentral()
     }
 }

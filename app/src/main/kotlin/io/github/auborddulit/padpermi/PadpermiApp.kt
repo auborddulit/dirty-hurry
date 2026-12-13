@@ -11,11 +11,11 @@ import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.motis.MotisConfig
 import io.github.auborddulit.padpermi.notifications.DelayScheduler
 
-class PadpermiApp : Application() {
+open class PadpermiApp : Application() {
     lateinit var store: Store
         private set
     lateinit var motis: MotisClient
-        private set
+        internal set
 
     override fun onCreate() {
         super.onCreate()
