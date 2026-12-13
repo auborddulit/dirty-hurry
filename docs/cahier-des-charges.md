@@ -1,0 +1,261 @@
+# Padpermi — cahier des charges
+
+13 décembre 2026 · auborddulit
+
+## Présentation
+
+Padpermi est une application Android libre qui calcule des itinéraires sans voiture en Occitanie et affiche les prochains départs en temps réel. Elle réunit les cars liO, les trains SNCF et les réseaux urbains dans une seule interface, sans publicité, sans compte et sans pistage.
+
+Signature : « Le plein, c'est pour les autres. »
+
+| Décision | Choix arrêté |
+| --- | --- |
+| Nom | Padpermi, en un mot |
+| Public | Usage personnel d'abord, publication ensuite |
+| Plateforme | Android uniquement |
+| Mascotte | Épingle de carte qui marche, dessinée au trait |
+| Licence du code | AGPL-3.0 ou ultérieure |
+| Licence du logo | Creative Commons BY-SA 4.0 |
+| Titulaire des droits | auborddulit |
+| Nom et icône | Non réservés : une version modifiée peut les garder |
+| Langues | Français et anglais |
+| Diffusion | Fichier APK publié sur GitHub |
+
+Références visuelles : le [prototype cliquable](prototype/index.html) montre les neuf écrans et leurs enchaînements, et le dossier [identite](identite/) contient le logo et ses règles. En cas d'écart, le prototype fait foi pour l'apparence et ce document pour le comportement.
+
+## Périmètre
+
+La version 1 couvre six fonctions ; trois autres sont remises à plus tard.
+
+| Fonction | Version 1 | Détail |
+| --- | --- | --- |
+| Favoris | Oui | Trajets et arrêts enregistrés, avec leur état en direct. C'est l'écran d'accueil. |
+| Calcul d'itinéraire | Oui | De A à B, départ ou arrivée à une date et une heure choisies, filtres par mode. |
+| Prochains départs | Oui | Par arrêt ou gare, avec retards, suppressions et perturbations. |
+| Arrêts autour de moi | Oui | Liste des arrêts proches par géolocalisation, et carte de ces arrêts. |
+| Carte d'un trajet | Oui | Tracé du trajet et de ses correspondances sur une carte. |
+| Notifications | Oui | Alerte en cas de retard ou de suppression sur un favori. |
+| Carte des cars en direct | Plus tard | Position des véhicules liO. Le flux existe, mais le serveur de calcul ne le traite pas. |
+| Widget d'écran d'accueil | Plus tard | Prochains départs d'un arrêt favori. |
+| Achat de billets | Hors projet | Padpermi informe, il ne vend rien. |
+
+Réseaux couverts : cars liO, trains SNCF (TER, Intercités, TGV) et réseaux urbains des villes de correspondance, à commencer par Montpellier (TaM). La voiture n'est proposée dans aucun itinéraire.
+
+## Écrans et parcours
+
+L'app compte neuf écrans, organisés autour de trois onglets en bas : Favoris, Itinéraire, Départs. Les réglages s'ouvrent par la roue en haut de l'accueil et s'affichent en plein écran.
+
+| Écran | Contenu | Actions |
+| --- | --- | --- |
+| Mes favoris (accueil) | Trajets favoris avec prochain départ et état ; arrêts favoris avec leurs prochains passages | Ouvrir un trajet ou un arrêt ; bouton flottant « Nouvel itinéraire » ; roue des réglages |
+| Recherche d'itinéraire | Départ, arrivée, Partir ou Arriver, date et heure, modes de transport, recherches récentes | Inverser départ et arrivée ; choisir date et heure ; Chercher |
+| Trajets proposés | Liste de trajets : heures, durée, modes, correspondances, état | Trajets plus tôt, trajets plus tard ; ouvrir un trajet |
+| Détail d'un trajet | Étapes une à une, heure d'arrivée et attente à chaque correspondance, alerte éventuelle | Voir sur la carte ; ajouter aux favoris ou retirer |
+| Carte du trajet | Tracé par mode, arrêts de correspondance, légende | Retour au détail |
+| Départs | Champ « Arrêt ou gare », arrêts autour de moi avec distance et lignes | Chercher un arrêt ; ouvrir la carte ; ouvrir un arrêt |
+| Prochains départs d'un arrêt | Passages à venir, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris |
+| Carte des arrêts proches | Position de l'utilisateur, arrêts alentour, fiche de l'arrêt sélectionné | Sélectionner un arrêt ; voir ses départs |
+| Réglages et À propos | Couleur d'accent, thème, notifications, langue, version, licence, auteur, code source, sources des données | Changer chaque réglage |
+
+### Règles d'affichage du temps réel
+
+- Un passage **à l'heure** porte la mention verte « À l'heure ».
+- Un passage **en retard** affiche la nouvelle heure en rouge, l'heure prévue barrée dessous et le retard en minutes. Dans une liste de trajets, le retard nomme la ligne concernée, par exemple « Car 608 en retard de 4 min ».
+- Un passage **sans temps réel** porte la mention grise « Théorique » ou « Horaire théorique ».
+- Un passage **supprimé** est barré et porte la mention rouge « Supprimé ».
+- La couleur ne porte jamais seule l'information : chaque état a aussi son texte.
+- Les listes de départs se rafraîchissent seules toutes les 30 secondes et affichent l'heure de dernière mise à jour.
+
+### États à prévoir sur chaque écran
+
+- Chargement, avec un message du type « Recherche en cours… ».
+- Liste vide, avec une phrase et la mascotte.
+- Erreur réseau ou serveur, avec un bouton « Réessayer ».
+- Hors connexion : les favoris restent visibles avec les derniers horaires connus et leur heure de mise à jour.
+- Géolocalisation refusée : l'écran Départs garde la recherche par nom et explique comment activer la position.
+
+## Données et temps réel
+
+L'app n'embarque aucune donnée de transport : elle interroge un serveur de calcul MOTIS, d'abord celui de Transitous, puis un serveur propre au moment de la publication.
+
+| Phase | Serveur | Coût | Condition |
+| --- | --- | --- | --- |
+| Usage personnel | [Transitous](https://transitous.org), service communautaire | Gratuit | S'identifier dans chaque requête et respecter sa politique d'usage |
+| Publication | Serveur MOTIS dédié, chargé avec les réseaux d'Occitanie | Quelques euros par mois, à chiffrer | Ajouter chaque réseau urbain un par un |
+
+L'adresse du serveur est un simple paramètre : passer de l'un à l'autre ne demande aucun changement dans les écrans.
+
+### Sources
+
+| Réseau | Horaires | Temps réel | Licence |
+| --- | --- | --- | --- |
+| liO (cars régionaux) | [Jeu de données liO](https://transport.data.gouv.fr/datasets/reseau-lio-occitanie) | Retards ; positions des véhicules publiées mais non exploitées en version 1 | ODbL |
+| SNCF (TER, Intercités, TGV) | [Horaires SNCF](https://transport.data.gouv.fr/datasets/horaires-sncf) | Retards et perturbations | ODbL |
+| TaM Montpellier et autres réseaux urbains | Jeux de données de chaque réseau | Selon le réseau | Selon le réseau |
+
+La présence de ces trois sources dans Transitous a été vérifiée dans sa configuration le 13 décembre 2026. Les trajets Montpellier Sud de France → Le Vigan et Villefranche – Vernet-les-Bains → Ganges Mairie y ont été testés à la main et donnent des résultats corrects.
+
+### Limites connues
+
+- Les cars liO du secteur Aveyron n'ont pas de temps réel avant 2027.
+- Le temps réel SNCF ne couvre que les trains de l'heure à venir, et la SNCF ne garantit son périmètre que pour TGV et Intercités. Des retards TER peuvent manquer.
+- Un itinéraire entre deux communes passe souvent par un réseau urbain : tout réseau absent du serveur rend ces trajets incomplets.
+- La politique d'usage de Transitous reste à lire en détail avant toute publication.
+
+### Appels au serveur
+
+| Besoin | Appel MOTIS |
+| --- | --- |
+| Chercher un arrêt ou une adresse | `/api/v1/geocode` |
+| Arrêts autour d'une position | `/api/v1/reverse-geocode` ou `/api/v6/map/stops`, à trancher au développement |
+| Prochains départs d'un arrêt | `/api/v5/stoptimes` |
+| Calcul d'itinéraire | `/api/v5/plan` |
+| Détail et tracé d'un trajet | `/api/v5/trip` |
+
+Les numéros de version viennent de la spécification MOTIS lue le 13 décembre 2026 ; ils sont à revérifier au début du développement.
+
+## Identité et interface
+
+L'interface suit Material You (Material 3) sur fond blanc pur, avec une couleur d'accent choisie par l'utilisateur parmi six.
+
+| Accent | Code |
+| --- | --- |
+| Ocre (par défaut) | `#E8B02E` |
+| Sauge | `#7DBA6C` |
+| Terracotta | `#E67F58` |
+| Ardoise | `#78A6D6` |
+| Argile | `#E09A52` |
+| Prune | `#B885CC` |
+
+Cette palette est celle de la maquette et du kit d'identité. Tout nouvel accent doit garder un contraste d'au moins 4,5:1 avec le texte foncé posé dessus.
+
+### Règles de couleur
+
+- **Fond** : blanc `#FFFFFF` en thème clair, `#141218` en thème sombre. Pas de blanc cassé.
+- **Cartes et barre d'onglets** : gris neutre très clair `#F3F3F3`, sans contour ni ombre.
+- **Accent plein** : réservé à l'action principale de l'écran (bouton « Chercher », bouton flottant). Le texte posé dessus est toujours foncé, `#1C1B1F`.
+- **Accent clair** (26 % d'accent mêlé au fond) : éléments sélectionnés, onglet actif, encadrés d'alerte, trajet recommandé.
+- **États** : vert `#146C2E` pour « à l'heure », rouge `#B3261E` pour retard et suppression, gris `#49454F` pour le théorique.
+- **Thème** : clair, sombre ou celui du système, au choix dans les réglages.
+
+### Composants
+
+- Barre de navigation Material 3 à trois onglets, avec pastille sur l'onglet actif.
+- Un seul bouton plein par écran ; les actions secondaires sont en ton clair, en contour ou en texte souligné d'accent.
+- Champs de saisie à contour, boutons segmentés, filtres avec coche, listes à séparateurs fins, interrupteur pour les notifications.
+- Numéro de ligne dans une pastille foncée à coins de 6 ; modes sans numéro (navette, tram) dans une pastille à contour.
+- Zones tactiles d'au moins 48 sur 48, même quand l'élément visible est plus petit, comme les liens « Trajets plus tôt » et « Trajets plus tard ».
+- Police Roboto pour les textes ; le nom « padpermi » reste le lettrage dessiné du logo.
+
+### Ton
+
+L'humour est discret : une phrase par écran au plus, jamais dans un message d'erreur ni une alerte. Phrases validées : « Voiture : option indisponible. C'est voulu. », « Aucune voiture n'a été utilisée pour cette recherche. », « Rien à régler côté moteur. »
+
+### Icône
+
+Mascotte foncée sur fond ocre pour l'icône publiée, avec un calque monochrome pour les icônes à thème d'Android. L'icône ne change pas avec l'accent choisi dans l'app.
+
+## Choix techniques
+
+L'app est écrite en Kotlin avec Jetpack Compose et Material 3, pour Android 8 et versions suivantes. Elle ne dépend d'aucun service Google, ce qui la garde installable partout et compatible avec l'AGPL.
+
+| Sujet | Choix | Raison |
+| --- | --- | --- |
+| Langage et interface | Kotlin, Jetpack Compose, Material 3 | Standard actuel d'Android, composants Material You fournis |
+| Version minimale | Android 8.0 (API 26) | Couvre la quasi-totalité des téléphones en service |
+| Réseau | Client HTTP et lecture JSON en bibliothèques libres | Aucune clé ni compte à gérer |
+| Carte | MapLibre avec un fond OpenStreetMap | Libre, sans service Google ; le fournisseur de tuiles reste à choisir |
+| Position | Service de localisation d'Android, sans Google Play Services | Fonctionne sur tout téléphone |
+| Stockage local | Favoris, recherches récentes et réglages sur le téléphone | Pas de compte, pas de synchronisation |
+| Notifications | Vérification périodique en arrière-plan par l'app elle-même | Pas de serveur de notifications à héberger |
+| Traductions | Tous les textes dans des fichiers de ressources, français et anglais | Ajout d'une langue sans toucher au code |
+| Fabrication | GitHub Actions produit l'APK à chaque version | Aucun outil à installer sur un ordinateur |
+
+### Notifications : fonctionnement et limite
+
+L'app vérifie elle-même l'état des favoris, sans serveur d'envoi. Android n'autorise ces vérifications qu'environ toutes les 15 minutes, et peut les retarder pour économiser la batterie.
+
+- La vérification ne tourne que si les notifications sont activées dans les réglages.
+- Pour un trajet favori, elle commence une heure avant le départ habituel, à préciser avec l'utilisateur.
+- Une alerte part pour un retard d'au moins 5 minutes ou une suppression, une seule fois par changement.
+- Une alerte peut donc arriver avec plusieurs minutes de décalage : l'app le dit dans les réglages.
+
+### Organisation du code
+
+- Un module d'accès au serveur, seul endroit qui connaît l'adresse et le format MOTIS.
+- Un module de données locales pour favoris, récents et réglages.
+- Un dossier par écran, plus un dossier de composants partagés (pastille de ligne, ligne de départ, carte de trajet, encadré d'alerte).
+- Un thème unique qui calcule les couleurs à partir de l'accent choisi.
+- Des tests automatiques sur la lecture des réponses du serveur et sur le calcul des retards, avec des réponses d'exemple enregistrées.
+
+Chaque fichier de code commence par cet en-tête :
+
+```
+Padpermi — itinéraires sans voiture
+Copyright (C) 2026 auborddulit
+SPDX-License-Identifier: AGPL-3.0-or-later
+```
+
+## Licence, mentions et vie privée
+
+Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Creative Commons BY-SA 4.0, au nom de auborddulit.
+
+- Le dépôt contient un fichier `LICENSE` avec le texte officiel de l'AGPL-3.0.
+- Toute bibliothèque ajoutée doit avoir une licence compatible avec l'AGPL-3.0 ; la liste figure dans l'écran « À propos ».
+- L'écran « À propos » affiche la version, la licence, l'auteur, un lien vers le code source et les sources des données avec leur licence.
+- Les marques liO, SNCF et celles des réseaux urbains n'apparaissent ni dans le nom, ni dans l'icône, ni dans les visuels de présentation. Elles ne servent qu'à désigner les réseaux dans les résultats.
+- Le nom Padpermi n'a fait l'objet d'aucune recherche de marque professionnelle ; une vérification sur la base de l'INPI reste à faire avant publication.
+
+### Vie privée
+
+| Donnée | Où elle va | Pourquoi |
+| --- | --- | --- |
+| Favoris, recherches récentes, réglages | Restent sur le téléphone | Fonctionnement de l'app |
+| Départ, arrivée et heure d'une recherche | Envoyés au serveur de calcul | Calculer l'itinéraire |
+| Position du téléphone | Envoyée au serveur de calcul, seulement à l'ouverture de « Autour de moi » | Trouver les arrêts proches |
+| Identité, contacts, publicité, mesure d'audience | Rien n'est collecté | Sans objet |
+
+L'autorisation de localisation n'est demandée qu'au premier usage de « Autour de moi », avec une phrase qui explique l'envoi de la position au serveur. L'app reste utilisable si elle est refusée.
+
+## Diffusion et langues
+
+La version 1 est distribuée en fichier APK sur la page « Releases » du dépôt GitHub `auborddulit/padpermi`, à créer.
+
+- Chaque version publiée porte un numéro (0.1, 0.2…) et une courte liste des changements, en français et en anglais.
+- L'APK est signé avec une clé unique et stable, conservée hors du dépôt dans les secrets GitHub. Sans cela, une mise à jour refuse de s'installer par-dessus la précédente.
+- La perte de cette clé oblige tous les utilisateurs à désinstaller puis réinstaller l'app : une copie de sauvegarde est à garder en lieu sûr.
+- F-Droid et Google Play ne sont pas prévus en version 1. Rien dans les choix techniques ne les empêche ensuite.
+
+### Langues
+
+- L'app suit la langue du téléphone : français si le téléphone est en français, anglais dans tous les autres cas.
+- Un réglage permet de forcer l'une ou l'autre.
+- Les noms d'arrêts, de lignes et les messages de perturbation viennent des réseaux et restent dans leur langue d'origine.
+- Les phrases d'humour sont adaptées en anglais, pas traduites mot à mot.
+
+## Critères d'acceptation
+
+La version 1 est terminée quand chaque point ci-dessous est vérifié sur un vrai téléphone.
+
+- [ ] L'APK fabriqué par GitHub s'installe, et une version suivante s'installe par-dessus sans désinstaller.
+- [ ] Montpellier Sud de France → Le Vigan renvoie au moins un trajet réaliste combinant réseau urbain et car liO.
+- [ ] Villefranche – Vernet-les-Bains → Ganges Mairie renvoie au moins un trajet réaliste combinant train et car liO.
+- [ ] Une recherche avec « Arriver » et une date future donne des trajets qui arrivent avant l'heure demandée.
+- [ ] L'arrêt Ganges Mairie affiche ses prochains départs, et le filtre par ligne ne garde que la ligne choisie.
+- [ ] Un retard réel s'affiche avec la nouvelle heure en rouge, l'heure prévue barrée et le nombre de minutes.
+- [ ] Un passage sans temps réel porte la mention « Théorique ».
+- [ ] Un trajet et un arrêt ajoutés aux favoris réapparaissent à l'accueil après fermeture de l'app.
+- [ ] « Autour de moi » liste les arrêts proches après autorisation, et reste utilisable par recherche si elle est refusée.
+- [ ] La carte d'un trajet montre le tracé de chaque étape et ses correspondances.
+- [ ] Une notification arrive pour un favori en retard d'au moins 5 minutes, notifications activées.
+- [ ] Les six accents et les trois thèmes s'appliquent à tous les écrans, et le choix survit à un redémarrage.
+- [ ] Tous les textes existent en français et en anglais.
+- [ ] Sans connexion, l'app affiche un message clair et les derniers horaires connus des favoris.
+- [ ] L'écran « À propos » affiche licence, auteur, lien vers le code et sources des données.
+- [ ] Le lecteur d'écran TalkBack annonce chaque bouton et chaque état de passage.
+
+### Questions ouvertes
+
+- Quel fournisseur pour le fond de carte OpenStreetMap, et à quelles conditions d'usage ?
+- Faut-il un tutoriel au premier lancement, ou l'accueil vide suffit-il à guider ?
+- À partir de combien d'utilisateurs faut-il basculer de Transitous vers un serveur dédié ?
