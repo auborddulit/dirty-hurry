@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Padpermi — itinéraires sans voiture
+  Copyright (C) 2026 auborddulit
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<resources>
+    <color name="window_background">#141218</color>
+</resources>
