@@ -1,0 +1,156 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.motis
+
+import io.github.auborddulit.padpermi.model.Delays
+import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.GeoPoint
+import io.github.auborddulit.padpermi.model.Itinerary
+import io.github.auborddulit.padpermi.model.Leg
+import io.github.auborddulit.padpermi.model.Line
+import io.github.auborddulit.padpermi.model.ModeFilter
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.StopBoard
+import io.github.auborddulit.padpermi.model.VehicleKind
+import java.time.Instant
+
+/** Traduit les réponses MOTIS en objets de l'app. Aucun autre fichier ne connaît le format du serveur. */
+internal object MotisMapper {
+
+    private val RAIL_MODES = setOf(
+        "RAIL", "HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_FAST_RAIL", "REGIONAL_RAIL", "SUBURBAN",
+    )
+
+    /** Les cars liO sont déclarés comme des bus : on les reconnaît à leur jeu de données. */
+    private const val LIO_FEED_PREFIX = "fr-reseau-lio"
+
+    fun kindOf(mode: String, routeId: String?): VehicleKind = when (mode) {
+        "WALK" -> VehicleKind.WALK
+        "BIKE", "RENTAL" -> VehicleKind.BIKE
+        "TRAM", "CABLE_CAR" -> VehicleKind.TRAM
+        "SUBWAY", "METRO" -> VehicleKind.METRO
+        "FERRY" -> VehicleKind.FERRY
+        "COACH" -> VehicleKind.COACH
+        "BUS" -> if (routeId.orEmpty().startsWith(LIO_FEED_PREFIX)) VehicleKind.COACH else VehicleKind.BUS
+        in RAIL_MODES -> VehicleKind.TRAIN
+        else -> VehicleKind.OTHER
+    }
+
+    /** Modes MOTIS à demander pour un jeu de filtres. Vide : aucun transport en commun. */
+    fun transitModes(filters: Set<ModeFilter>): List<String> {
+        val modes = LinkedHashSet<String>()
+        if (ModeFilter.TRAIN in filters) {
+            modes += listOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN")
+        }
+        if (ModeFilter.COACH in filters) modes += listOf("COACH", "BUS")
+        if (ModeFilter.URBAN in filters) modes += listOf("TRAM", "SUBWAY", "BUS", "FUNICULAR", "AERIAL_LIFT", "FERRY", "OTHER")
+        return modes.toList()
+    }
+
+    /** MOTIS ne distingue pas car et bus urbain : on retire après coup les trajets qui ne respectent pas les filtres. */
+    fun respectsFilters(itinerary: Itinerary, filters: Set<ModeFilter>): Boolean = itinerary.legs.none { leg ->
+        (leg.kind == VehicleKind.COACH && ModeFilter.COACH !in filters) ||
+            (leg.kind == VehicleKind.BUS && ModeFilter.URBAN !in filters)
+    }
+
+    fun line(mode: String, routeId: String?, routeShortName: String?, displayName: String?, agencyName: String?): Line {
+        val kind = kindOf(mode, routeId)
+        val short = routeShortName.orEmpty().trim()
+        val display = displayName.orEmpty().trim()
+        val label = when {
+            // Pour un train, « TER 877654 » devient « TER » : le numéro de circulation n'aide pas le voyageur.
+            kind == VehicleKind.TRAIN -> display.substringBefore(' ').ifBlank { short }
+            short.isNotBlank() -> short
+            else -> display
+        }
+        return Line(kind, label, agencyName.orEmpty().trim())
+    }
+
+    fun time(iso: String?): Long? = iso?.takeIf { it.isNotBlank() }?.let {
+        runCatching { Instant.parse(it).epochSecond }.getOrNull()
+    }
+
+    fun place(match: MatchDto): Place = Place(
+        name = match.name,
+        id = match.id.takeIf { match.type == "STOP" && it.isNotBlank() },
+        lat = match.lat,
+        lon = match.lon,
+        area = match.areas.firstOrNull { it.default }?.name,
+        isStop = match.type == "STOP",
+    )
+
+    fun place(dto: PlaceDto): Place = Place(name = dto.name, id = dto.stopId, lat = dto.lat, lon = dto.lon)
+
+    fun stopBoard(dto: StopTimesDto, fallbackName: String): StopBoard {
+        val departures = dto.stopTimes.mapNotNull { st ->
+            val actual = time(st.place.departure) ?: time(st.place.arrival) ?: return@mapNotNull null
+            val scheduled = time(st.place.scheduledDeparture) ?: time(st.place.scheduledArrival) ?: actual
+            Departure(
+                tripId = st.tripId,
+                time = actual,
+                scheduledTime = scheduled,
+                line = line(st.mode, st.routeId, st.routeShortName, st.displayName, st.agencyName),
+                destination = st.headsign.ifBlank { st.tripTo?.name.orEmpty() },
+                status = Delays.status(st.realTime, st.cancelled || st.tripCancelled || st.place.cancelled, actual, scheduled),
+            )
+        }.distinctBy { Triple(it.tripId, it.scheduledTime, it.line.label) }
+        val alerts = dto.stopTimes.flatMap { it.place.alerts }.map(::alertText).filter { it.isNotBlank() }.distinct()
+        return StopBoard(dto.place?.name?.takeIf { it.isNotBlank() } ?: fallbackName, departures, alerts)
+    }
+
+    private fun alertText(alert: AlertDto): String = alert.headerText.trim().ifBlank { alert.descriptionText.trim() }
+
+    fun lines(dto: StopDto): List<Line> = dto.routes
+        .map { line(it.mode, it.routeId, it.routeShortName, it.routeShortName, it.agencyName) }
+        .filter { it.label.isNotBlank() }
+        .distinctBy { it.kind to it.label }
+
+    fun itinerary(dto: ItineraryDto): Itinerary? {
+        val legs = dto.legs.mapNotNull(::leg)
+        if (legs.isEmpty()) return null
+        return Itinerary(
+            id = dto.id.ifBlank { "${dto.startTime}|${dto.endTime}|${dto.legs.joinToString { it.tripId.orEmpty() }}" },
+            start = time(dto.startTime) ?: legs.first().start,
+            end = time(dto.endTime) ?: legs.last().end,
+            transfers = dto.transfers,
+            legs = legs,
+        )
+    }
+
+    /** Quand le départ ou l'arrivée est une adresse, MOTIS la nomme « START » ou « END » : on remet son vrai nom. */
+    fun withEndpointNames(itinerary: Itinerary, fromName: String, toName: String): Itinerary {
+        if (itinerary.legs.isEmpty()) return itinerary
+        val legs = itinerary.legs.toMutableList()
+        if (legs.first().fromName == "START") legs[0] = legs.first().copy(fromName = fromName)
+        if (legs.last().toName == "END") legs[legs.lastIndex] = legs.last().copy(toName = toName)
+        return itinerary.copy(legs = legs)
+    }
+
+    private fun leg(dto: LegDto): Leg? {
+        val start = time(dto.startTime) ?: return null
+        val end = time(dto.endTime) ?: return null
+        val scheduledStart = time(dto.scheduledStartTime) ?: start
+        val scheduledEnd = time(dto.scheduledEndTime) ?: end
+        val kind = kindOf(dto.mode, dto.routeId)
+        val transit = kind != VehicleKind.WALK && kind != VehicleKind.BIKE
+        return Leg(
+            kind = kind,
+            line = if (transit) line(dto.mode, dto.routeId, dto.routeShortName, dto.displayName, dto.agencyName) else null,
+            fromName = dto.from.name,
+            toName = dto.to.name,
+            from = GeoPoint(dto.from.lat, dto.from.lon),
+            to = GeoPoint(dto.to.lat, dto.to.lon),
+            start = start,
+            scheduledStart = scheduledStart,
+            end = end,
+            scheduledEnd = scheduledEnd,
+            headsign = dto.headsign.orEmpty(),
+            status = if (transit) Delays.status(dto.realTime, dto.cancelled, start, scheduledStart) else null,
+            path = Polyline.decode(dto.legGeometry.points, dto.legGeometry.precision),
+            alerts = dto.alerts.map(::alertText).filter { it.isNotBlank() }.distinct(),
+            distanceMeters = dto.distance?.toInt(),
+        )
+    }
+}

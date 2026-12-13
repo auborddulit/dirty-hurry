@@ -1,0 +1,122 @@
+[
+ {
+  "name": "MOULÈS-ET-BAUCELS - Rond Point Route D",
+  "stopId": "fr-reseau-lio-occitanie_30S15285",
+  "importance": 5.648118076351238e-06,
+  "lat": 43.94440460205078,
+  "lon": 3.7186191082000732,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "LAROQUE - PONTEIL",
+  "stopId": "fr-reseau-lio-occitanie_1001413",
+  "importance": 6.133899660198949e-06,
+  "lat": 43.92675018310547,
+  "lon": 3.715466022491455,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "LAROQUE - VIGNE",
+  "stopId": "fr-reseau-lio-occitanie_1001425",
+  "importance": 6.133899660198949e-06,
+  "lat": 43.93113327026367,
+  "lon": 3.711894989013672,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "GANGES - Lycée Pro Roc Blanc / Coll. la Présentation",
+  "stopId": "fr-reseau-lio-occitanie_30S15283",
+  "importance": 3.3178162084368523e-06,
+  "lat": 43.93318557739258,
+  "lon": 3.7102599143981934,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "GANGES - Av du Mont Aigoual",
+  "stopId": "fr-reseau-lio-occitanie_30S15287",
+  "importance": 5.880132903257618e-06,
+  "lat": 43.93172073364258,
+  "lon": 3.7098379135131836,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "GANGES - MONT AIGOUAL",
+  "stopId": "fr-reseau-lio-occitanie_1001235",
+  "importance": 3.198908416379709e-06,
+  "lat": 43.931724548339844,
+  "lon": 3.7097930908203125,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "GANGES - MAIRIE",
+  "stopId": "fr-reseau-lio-occitanie_1001233",
+  "importance": 6.133899660198949e-06,
+  "lat": 43.935546875,
+  "lon": 3.7085440158843994,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "GANGES - Jeu de Ballon Mairie",
+  "stopId": "fr-reseau-lio-occitanie_30S15278",
+  "importance": 4.466291102289688e-06,
+  "lat": 43.93547058105469,
+  "lon": 3.708400011062622,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "GANGES - GENDARMERIE",
+  "stopId": "fr-reseau-lio-occitanie_1001231",
+  "importance": 1.4616952057622257e-06,
+  "lat": 43.93302536010742,
+  "lon": 3.7028510570526123,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ {
+  "name": "GANGES - Clinique",
+  "stopId": "fr-reseau-lio-occitanie_30S15279",
+  "importance": 5.880132903257618e-06,
+  "lat": 43.933021545410156,
+  "lon": 3.7028400897979736,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ }
+]

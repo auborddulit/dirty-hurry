@@ -1,0 +1,21 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.motis
+
+/**
+ * Seul endroit qui connaît l'adresse du serveur de calcul.
+ * Pour passer de Transitous à un serveur dédié, il suffit de changer BASE_URL.
+ */
+object MotisConfig {
+    const val BASE_URL = "https://api.transitous.org"
+
+    const val SOURCE_URL = "https://github.com/auborddulit/padpermi"
+
+    /** Transitous demande à chaque application de s'identifier. */
+    fun userAgent(version: String): String = "Padpermi/$version (+$SOURCE_URL)"
+
+    /** Centre approximatif de l'Occitanie, pour privilégier les résultats de la région. */
+    const val BIAS_PLACE = "43.7,2.6"
+}

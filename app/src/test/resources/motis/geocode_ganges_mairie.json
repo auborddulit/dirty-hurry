@@ -1,0 +1,280 @@
+[
+ {
+  "type": "STOP",
+  "tokens": [
+   [
+    0.0,
+    6.0
+   ],
+   [
+    7.0,
+    6.0
+   ]
+  ],
+  "name": "GANGES - MAIRIE",
+  "id": "fr-reseau-lio-occitanie_1001233",
+  "lat": 43.935547,
+  "lon": 3.7085440000000003,
+  "country": "FR",
+  "zip": "34190",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Occitanie",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Hérault",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lodève",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Ganges",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -22.600000381469727,
+  "modes": [
+   "BUS"
+  ],
+  "importance": 6.133899660198949e-06
+ },
+ {
+  "type": "STOP",
+  "tokens": [
+   [
+    0.0,
+    6.0
+   ],
+   [
+    7.0,
+    6.0
+   ]
+  ],
+  "name": "GANGES - Jeu de Ballon Mairie",
+  "id": "fr-reseau-lio-occitanie_30S15278",
+  "lat": 43.93547,
+  "lon": 3.7084,
+  "country": "FR",
+  "zip": "34190",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Occitanie",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Hérault",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lodève",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Ganges",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -19.600000381469727,
+  "modes": [
+   "BUS"
+  ],
+  "importance": 4.466291102289688e-06
+ },
+ {
+  "type": "STOP",
+  "tokens": [
+   [
+    0.0,
+    6.0
+   ],
+   [
+    7.0,
+    6.0
+   ]
+  ],
+  "name": "Gandren/Mairie",
+  "id": "fr-offre-de-transport-du-reseau-temob-syndicat-mixte-des-transports-urbains-thionville-fensch_S208165",
+  "lat": 49.468094,
+  "lon": 6.311126,
+  "level": 0.0,
+  "country": "FR",
+  "zip": "57570",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Grand Est",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Moselle",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Thionville",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Beyren-lès-Sierck",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -13.34999942779541,
+  "modes": [
+   "BUS"
+  ],
+  "importance": 2.7624300855677575e-06
+ },
+ {
+  "type": "STOP",
+  "tokens": [
+   [
+    0.0,
+    6.0
+   ],
+   [
+    7.0,
+    6.0
+   ]
+  ],
+  "name": "Garnet Mairie",
+  "id": "fr-remi-offre-theorique-mobilite-reseau-interurbain-regional_REMI28:StopPlace:1943",
+  "lat": 48.489276999999994,
+  "lon": 1.744627,
+  "level": 0.0,
+  "country": "FR",
+  "zip": "28700",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Centre-Val de Loire",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Eure-et-Loir",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Chartres",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Levainville",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -13.34999942779541,
+  "modes": [
+   "BUS"
+  ],
+  "importance": 3.4512248703322257e-07
+ }
+]

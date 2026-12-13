@@ -1,0 +1,272 @@
+[
+ {
+  "type": "PLACE",
+  "category": "place_capital_8",
+  "tokens": [
+   [
+    0.0,
+    2.0
+   ],
+   [
+    3.0,
+    5.0
+   ]
+  ],
+  "name": "Le Vigan",
+  "id": "node/26694624",
+  "lat": 43.9919626,
+  "lon": 3.6062857,
+  "country": "FR",
+  "zip": "30120",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Occitanie",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Gard",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Le Vigan",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Le Vigan",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -20.26799964904785
+ },
+ {
+  "type": "STOP",
+  "tokens": [
+   [
+    0.0,
+    2.0
+   ],
+   [
+    3.0,
+    5.0
+   ]
+  ],
+  "name": "LE VIGAN - Gaujac",
+  "id": "fr-reseau-lio-occitanie_30S15239",
+  "lat": 44.000710000000005,
+  "lon": 3.602163,
+  "country": "FR",
+  "zip": "30120",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Occitanie",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Gard",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Le Vigan",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Le Vigan",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -17.350000381469727,
+  "modes": [
+   "BUS"
+  ],
+  "importance": 1.1600755556173681e-07
+ },
+ {
+  "type": "STOP",
+  "tokens": [
+   [
+    0.0,
+    2.0
+   ],
+   [
+    3.0,
+    5.0
+   ]
+  ],
+  "name": "LE VIGAN - TESSAN",
+  "id": "fr-reseau-lio-occitanie_1006605",
+  "lat": 43.992382000000006,
+  "lon": 3.6285640000000003,
+  "country": "FR",
+  "zip": "30120",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Occitanie",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Gard",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Le Vigan",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Le Vigan",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -17.350000381469727,
+  "modes": [
+   "BUS"
+  ],
+  "importance": 9.271903763874434e-06
+ },
+ {
+  "type": "PLACE",
+  "category": "village",
+  "tokens": [
+   [
+    0.0,
+    2.0
+   ],
+   [
+    3.0,
+    5.0
+   ]
+  ],
+  "name": "Le Vigan",
+  "id": "node/336665366",
+  "lat": 44.7414297,
+  "lon": 1.4385873,
+  "country": "FR",
+  "zip": "46300",
+  "tz": "Europe/Paris",
+  "areas": [
+   {
+    "name": "France",
+    "adminLevel": 2.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "France métropolitaine",
+    "adminLevel": 3.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Occitanie",
+    "adminLevel": 4.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Lot",
+    "adminLevel": 6.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Gourdon",
+    "adminLevel": 7.0,
+    "matched": false,
+    "unique": false,
+    "default": false
+   },
+   {
+    "name": "Le Vigan-en-Quercy",
+    "adminLevel": 8.0,
+    "matched": false,
+    "unique": true,
+    "default": true
+   }
+  ],
+  "score": -17.256999969482422
+ }
+]
