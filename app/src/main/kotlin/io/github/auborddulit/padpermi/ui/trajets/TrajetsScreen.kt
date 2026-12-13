@@ -4,6 +4,7 @@
 
 package io.github.auborddulit.padpermi.ui.trajets
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,12 +27,14 @@ import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
-import io.github.auborddulit.padpermi.ui.components.LoadingBanner
+import io.github.auborddulit.padpermi.ui.components.LoadingList
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.TripCard
+import io.github.auborddulit.padpermi.ui.components.TripCardPlaceholders
 import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
 import io.github.auborddulit.padpermi.ui.components.dayText
+import io.github.auborddulit.padpermi.ui.components.loadingFade
 import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
 import io.github.auborddulit.padpermi.ui.theme.Pad
@@ -59,62 +62,71 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(title, subtitle, onBack)
-        when (val state = results) {
-            ResultsState.Idle, ResultsState.Loading -> LoadingBanner(
-                stringResource(R.string.loading_search), Modifier.padding(horizontal = 16.dp),
-            )
-            is ResultsState.Failed -> ErrorState(offline = state.offline, onRetry = viewModel::search)
-            is ResultsState.Loaded -> LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (state.itineraries.isEmpty()) {
-                    item { EmptyState(stringResource(R.string.results_empty)) }
-                } else {
-                    if (state.previousCursor != null) {
-                        item {
-                            UnderlinedLink(
-                                stringResource(if (state.loadingEarlier) R.string.loading_search else R.string.results_earlier),
-                                PadIcons.ArrowUp,
-                                onClick = { viewModel.loadMore(earlier = true) },
-                                enabled = !state.loadingEarlier,
+        AnimatedContent(
+            targetState = results,
+            // Une page de résultats en plus ne doit pas rejouer le fondu : seul le passage attente → contenu l'anime.
+            contentKey = { if (it is ResultsState.Loaded || it is ResultsState.Failed) it::class else ResultsState.Loading::class },
+            transitionSpec = { loadingFade() },
+            label = "trajets",
+            modifier = Modifier.fillMaxSize(),
+        ) { state ->
+            when (state) {
+                ResultsState.Idle, ResultsState.Loading -> LoadingList(stringResource(R.string.loading_search)) {
+                    TripCardPlaceholders()
+                }
+                is ResultsState.Failed -> ErrorState(offline = state.offline, onRetry = viewModel::search)
+                is ResultsState.Loaded -> LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (state.itineraries.isEmpty()) {
+                        item { EmptyState(stringResource(R.string.results_empty)) }
+                    } else {
+                        if (state.previousCursor != null) {
+                            item {
+                                UnderlinedLink(
+                                    stringResource(if (state.loadingEarlier) R.string.loading_search else R.string.results_earlier),
+                                    PadIcons.ArrowUp,
+                                    onClick = { viewModel.loadMore(earlier = true) },
+                                    enabled = !state.loadingEarlier,
+                                )
+                            }
+                        }
+                        itemsIndexed(state.itineraries, key = { _, it -> it.id }) { index, itinerary ->
+                            TripCard(
+                                itinerary = itinerary,
+                                // Le premier trajet proposé est mis en avant, comme dans la maquette.
+                                highlighted = index == 0,
+                                now = now,
+                                onClick = {
+                                    viewModel.select(itinerary)
+                                    onOpen()
+                                },
                             )
                         }
-                    }
-                    itemsIndexed(state.itineraries, key = { _, it -> it.id }) { index, itinerary ->
-                        TripCard(
-                            itinerary = itinerary,
-                            // Le premier trajet proposé est mis en avant, comme dans la maquette.
-                            highlighted = index == 0,
-                            now = now,
-                            onClick = {
-                                viewModel.select(itinerary)
-                                onOpen()
-                            },
-                        )
-                    }
-                    if (state.nextCursor != null) {
+                        if (state.nextCursor != null) {
+                            item {
+                                UnderlinedLink(
+                                    stringResource(if (state.loadingLater) R.string.loading_search else R.string.results_later),
+                                    PadIcons.ArrowDown,
+                                    onClick = { viewModel.loadMore(earlier = false) },
+                                    enabled = !state.loadingLater,
+                                )
+                            }
+                        }
+                        if (state.pageFailed) {
+                            item { Text(stringResource(R.string.error_offline), style = MaterialTheme.typography.bodyMedium) }
+                        }
                         item {
-                            UnderlinedLink(
-                                stringResource(if (state.loadingLater) R.string.loading_search else R.string.results_later),
-                                PadIcons.ArrowDown,
-                                onClick = { viewModel.loadMore(earlier = false) },
-                                enabled = !state.loadingLater,
+                            Text(
+                                stringResource(R.string.results_no_car),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                             )
                         }
-                    }
-                    if (state.pageFailed) {
-                        item { Text(stringResource(R.string.error_offline), style = MaterialTheme.typography.bodyMedium) }
-                    }
-                    item {
-                        Text(
-                            stringResource(R.string.results_no_car),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                        )
                     }
                 }
             }
