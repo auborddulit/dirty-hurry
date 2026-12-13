@@ -1,0 +1,123 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.ui.trajets
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.ui.components.EmptyState
+import io.github.auborddulit.padpermi.ui.components.ErrorState
+import io.github.auborddulit.padpermi.ui.components.LoadingBanner
+import io.github.auborddulit.padpermi.ui.components.PadIcons
+import io.github.auborddulit.padpermi.ui.components.ScreenHeader
+import io.github.auborddulit.padpermi.ui.components.TripCard
+import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
+import io.github.auborddulit.padpermi.ui.components.dayText
+import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
+import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
+import io.github.auborddulit.padpermi.ui.theme.Pad
+
+@Composable
+fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: () -> Unit) {
+    val results by viewModel.results.collectAsStateWithLifecycle()
+    val request by viewModel.request.collectAsStateWithLifecycle()
+    val form by viewModel.form.collectAsStateWithLifecycle()
+    val now = remember(results) { System.currentTimeMillis() / 1000 }
+    val c = Pad.colors
+
+    val title = stringResource(
+        R.string.route_from_to,
+        request?.from?.name ?: form.fromText,
+        request?.to?.name ?: form.toText,
+    )
+    val subtitle = request?.let {
+        stringResource(
+            if (it.arriveBy) R.string.results_arrive_before else R.string.results_depart_after,
+            dayText(it.time, now),
+            Formats.hourMinute(it.time),
+        )
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(title, subtitle, onBack)
+        when (val state = results) {
+            ResultsState.Idle, ResultsState.Loading -> LoadingBanner(
+                stringResource(R.string.loading_search), Modifier.padding(horizontal = 16.dp),
+            )
+            is ResultsState.Failed -> ErrorState(offline = state.offline, onRetry = viewModel::search)
+            is ResultsState.Loaded -> LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (state.itineraries.isEmpty()) {
+                    item { EmptyState(stringResource(R.string.results_empty)) }
+                } else {
+                    if (state.previousCursor != null) {
+                        item {
+                            UnderlinedLink(
+                                stringResource(if (state.loadingEarlier) R.string.loading_search else R.string.results_earlier),
+                                PadIcons.ArrowUp,
+                                onClick = { viewModel.loadMore(earlier = true) },
+                                enabled = !state.loadingEarlier,
+                            )
+                        }
+                    }
+                    itemsIndexed(state.itineraries, key = { _, it -> it.id }) { index, itinerary ->
+                        TripCard(
+                            itinerary = itinerary,
+                            // Le premier trajet proposé est mis en avant, comme dans la maquette.
+                            highlighted = index == 0,
+                            now = now,
+                            onClick = {
+                                viewModel.select(itinerary)
+                                onOpen()
+                            },
+                        )
+                    }
+                    if (state.nextCursor != null) {
+                        item {
+                            UnderlinedLink(
+                                stringResource(if (state.loadingLater) R.string.loading_search else R.string.results_later),
+                                PadIcons.ArrowDown,
+                                onClick = { viewModel.loadMore(earlier = false) },
+                                enabled = !state.loadingLater,
+                            )
+                        }
+                    }
+                    if (state.pageFailed) {
+                        item { Text(stringResource(R.string.error_offline), style = MaterialTheme.typography.bodyMedium) }
+                    }
+                    item {
+                        Text(
+                            stringResource(R.string.results_no_car),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
