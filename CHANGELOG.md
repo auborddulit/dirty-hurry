@@ -1,0 +1,33 @@
+# Journal des changements · Changelog
+
+## 0.1 — 2026-12-13
+
+### Français
+
+Première version de Padpermi.
+
+- Mes favoris : trajets et arrêts favoris, avec le prochain départ et son état, mis à jour seuls.
+- Itinéraire : départ, arrivée, « Partir » ou « Arriver », date et heure, choix des modes (train, car, bus, tram, métro, marche, vélo), recherches récentes. Jamais de voiture.
+- Trajets proposés : heures, durée, correspondances, état en temps réel, trajets plus tôt et plus tard.
+- Détail d'un trajet : étapes une à une, attente aux correspondances, alerte en cas de retard, ajout aux favoris.
+- Départs : recherche d'un arrêt ou d'une gare, arrêts autour de soi avec distance et lignes.
+- Prochains départs d'un arrêt : temps réel, filtre par ligne, perturbations, ajout aux favoris.
+- Cartes : tracé d'un trajet et arrêts proches, sur fond OpenStreetMap (OpenFreeMap).
+- Notifications : retard d'au moins 5 minutes ou suppression sur un favori.
+- Réglages : six couleurs d'accent, thème clair, sombre ou automatique, langue, À propos.
+- Français et anglais.
+
+### English
+
+First version of Padpermi.
+
+- My favourites: favourite trips and stops, with the next departure and its status, refreshed automatically.
+- Itinerary: origin, destination, "Depart" or "Arrive", date and time, choice of modes (train, coach, bus, tram, metro, walking, cycling), recent searches. Never a car.
+- Suggested trips: times, duration, connections, real-time status, earlier and later trips.
+- Trip details: step by step, waiting time at connections, alert when delayed, add to favourites.
+- Departures: search for a stop or station, stops around you with distance and lines.
+- Next departures at a stop: real time, filter by line, disruptions, add to favourites.
+- Maps: trip route and nearby stops, on an OpenStreetMap background (OpenFreeMap).
+- Notifications: delay of 5 minutes or more, or cancellation, on a favourite.
+- Settings: six accent colours, light, dark or automatic theme, language, About.
+- French and English.
