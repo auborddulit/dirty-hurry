@@ -1,0 +1,28 @@
+{
+ "place": {
+  "name": "GANGES - MAIRIE",
+  "stopId": "fr-reseau-lio-occitanie_1001233",
+  "importance": 6.133899660198949e-06,
+  "lat": 43.935547,
+  "lon": 3.7085440000000003,
+  "tz": "Europe/Paris",
+  "vertexType": "TRANSIT",
+  "modes": [
+   "BUS"
+  ]
+ },
+ "routes": [
+  {
+   "routeId": "fr-reseau-lio-occitanie_608",
+   "routeShortName": "608",
+   "routeLongName": "Montpellier - Ganges - Le Vigan",
+   "mode": "BUS",
+   "agencyId": "134",
+   "agencyName": "Herault Transport",
+   "agencyUrl": "https://www.lio-occitanie.fr/",
+   "routeColor": "ee7f00",
+   "routeTextColor": "000000",
+   "routeType": 3
+  }
+ ]
+}

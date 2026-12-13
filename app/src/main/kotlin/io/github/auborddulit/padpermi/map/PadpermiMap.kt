@@ -1,0 +1,284 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.map
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.auborddulit.padpermi.model.GeoPoint
+import io.github.auborddulit.padpermi.ui.theme.Pad
+import io.github.auborddulit.padpermi.ui.theme.PadpermiColors
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.LineString
+import org.maplibre.geojson.Point
+
+/** Aspect d'un tronçon : pointillé (marche, vélo), trait moyen (réseau urbain), trait fort (car, train). */
+enum class LineStyle { DOTTED, URBAN, MAIN }
+
+enum class MarkerKind { ENDPOINT, TRANSFER, STOP, STOP_SELECTED, USER }
+
+data class MapLine(val points: List<GeoPoint>, val style: LineStyle)
+
+data class MapMarker(val id: String, val position: GeoPoint, val kind: MarkerKind, val label: String? = null)
+
+private const val SOURCE_LINES = "padpermi-lines"
+private const val SOURCE_MARKERS = "padpermi-markers"
+private const val LAYER_STOPS = "padpermi-stops"
+private const val LAYER_STOPS_SELECTED = "padpermi-stops-selected"
+
+/**
+ * Carte MapLibre sur fond OpenStreetMap. Les couleurs viennent du thème.
+ * [fitTo] : points à garder visibles au premier affichage.
+ */
+@Composable
+fun PadpermiMap(
+    lines: List<MapLine>,
+    markers: List<MapMarker>,
+    fitTo: List<GeoPoint>,
+    description: String,
+    modifier: Modifier = Modifier,
+    onMarkerClick: ((String) -> Unit)? = null,
+) {
+    val colors = Pad.colors
+    // La carte est recréée quand le thème change, pour charger le fond clair ou sombre.
+    key(colors.isDark, colors.accent) {
+        MapHost(lines, markers, fitTo, description, colors, modifier, onMarkerClick)
+    }
+}
+
+@Composable
+private fun MapHost(
+    lines: List<MapLine>,
+    markers: List<MapMarker>,
+    fitTo: List<GeoPoint>,
+    description: String,
+    colors: PadpermiColors,
+    modifier: Modifier,
+    onMarkerClick: ((String) -> Unit)?,
+) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val paddingPx = with(LocalDensity.current) { 56.dpToPx() }
+    val currentClick by rememberUpdatedState(onMarkerClick)
+    var style by remember { mutableStateOf<Style?>(null) }
+
+    val mapView = remember {
+        MapLibre.getInstance(context)
+        MapView(context).apply { onCreate(null) }
+    }
+
+    DisposableEffect(lifecycle, mapView) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> mapView.onStart()
+                Lifecycle.Event.ON_RESUME -> mapView.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
+                Lifecycle.Event.ON_STOP -> mapView.onStop()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) mapView.onPause()
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
+            mapView.onDestroy()
+        }
+    }
+
+    LaunchedEffect(mapView) {
+        mapView.getMapAsync { map ->
+            map.uiSettings.isRotateGesturesEnabled = false
+            map.uiSettings.isTiltGesturesEnabled = false
+            map.uiSettings.isLogoEnabled = false
+            map.uiSettings.isAttributionEnabled = true
+            fitCamera(map, fitTo, paddingPx)
+            map.setStyle(Style.Builder().fromUri(if (colors.isDark) MapConfig.STYLE_DARK else MapConfig.STYLE_LIGHT)) { loaded ->
+                addLayers(loaded, colors)
+                style = loaded
+            }
+            map.addOnMapClickListener { point ->
+                val click = currentClick ?: return@addOnMapClickListener false
+                val screen = map.projection.toScreenLocation(point)
+                val touch = android.graphics.RectF(
+                    screen.x - paddingPx / 2, screen.y - paddingPx / 2,
+                    screen.x + paddingPx / 2, screen.y + paddingPx / 2,
+                )
+                val hit = map.queryRenderedFeatures(touch, LAYER_STOPS, LAYER_STOPS_SELECTED).firstOrNull()
+                val id = hit?.getStringProperty("id")
+                if (id != null) {
+                    click(id)
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(style, lines, markers) {
+        val loaded = style ?: return@LaunchedEffect
+        if (!loaded.isFullyLoaded) return@LaunchedEffect
+        loaded.getSourceAs<GeoJsonSource>(SOURCE_LINES)?.setGeoJson(lineFeatures(lines))
+        loaded.getSourceAs<GeoJsonSource>(SOURCE_MARKERS)?.setGeoJson(markerFeatures(markers))
+    }
+
+    AndroidView(factory = { mapView }, modifier = modifier.semantics { contentDescription = description })
+}
+
+private fun Int.dpToPx(): Float = this * android.content.res.Resources.getSystem().displayMetrics.density
+
+private fun fitCamera(map: MapLibreMap, points: List<GeoPoint>, paddingPx: Float) {
+    val distinct = points.distinct()
+    when {
+        distinct.isEmpty() -> Unit
+        distinct.size == 1 -> map.moveCamera(
+            CameraUpdateFactory.newLatLngZoom(LatLng(distinct[0].lat, distinct[0].lon), 15.0),
+        )
+        else -> {
+            val bounds = LatLngBounds.Builder().includes(distinct.map { LatLng(it.lat, it.lon) }).build()
+            map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, paddingPx.toInt()))
+        }
+    }
+}
+
+private fun lineFeatures(lines: List<MapLine>): FeatureCollection = FeatureCollection.fromFeatures(
+    lines.filter { it.points.size >= 2 }.map { line ->
+        Feature.fromGeometry(LineString.fromLngLats(line.points.map { Point.fromLngLat(it.lon, it.lat) })).apply {
+            addStringProperty("style", line.style.name)
+        }
+    },
+)
+
+private fun markerFeatures(markers: List<MapMarker>): FeatureCollection = FeatureCollection.fromFeatures(
+    markers.map { marker ->
+        Feature.fromGeometry(Point.fromLngLat(marker.position.lon, marker.position.lat)).apply {
+            addStringProperty("id", marker.id)
+            addStringProperty("kind", marker.kind.name)
+            addStringProperty("label", marker.label.orEmpty())
+        }
+    },
+)
+
+private fun kindIs(kind: MarkerKind): Expression = Expression.eq(Expression.get("kind"), Expression.literal(kind.name))
+
+private fun styleIs(style: LineStyle): Expression = Expression.eq(Expression.get("style"), Expression.literal(style.name))
+
+private fun addLayers(style: Style, c: PadpermiColors) {
+    val on = c.onSurface.toArgb()
+    val surface = c.surface.toArgb()
+    val outline = c.outline.toArgb()
+    val accent = c.accent.toArgb()
+
+    style.addSource(GeoJsonSource(SOURCE_LINES, FeatureCollection.fromFeatures(emptyList<Feature>())))
+    style.addSource(GeoJsonSource(SOURCE_MARKERS, FeatureCollection.fromFeatures(emptyList<Feature>())))
+
+    style.addLayer(
+        LineLayer("padpermi-line-dotted", SOURCE_LINES).withProperties(
+            PropertyFactory.lineColor(outline),
+            PropertyFactory.lineWidth(5f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineDasharray(arrayOf(0.2f, 2f)),
+        ).withFilter(styleIs(LineStyle.DOTTED)),
+    )
+    style.addLayer(
+        LineLayer("padpermi-line-urban", SOURCE_LINES).withProperties(
+            PropertyFactory.lineColor(outline),
+            PropertyFactory.lineWidth(6f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+        ).withFilter(styleIs(LineStyle.URBAN)),
+    )
+    style.addLayer(
+        LineLayer("padpermi-line-main", SOURCE_LINES).withProperties(
+            PropertyFactory.lineColor(on),
+            PropertyFactory.lineWidth(7f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+        ).withFilter(styleIs(LineStyle.MAIN)),
+    )
+
+    // Position de l'utilisateur : halo d'accent et point cerclé.
+    style.addLayer(
+        CircleLayer("padpermi-user-halo", SOURCE_MARKERS).withProperties(
+            PropertyFactory.circleRadius(26f),
+            PropertyFactory.circleColor(accent),
+            PropertyFactory.circleOpacity(0.3f),
+        ).withFilter(kindIs(MarkerKind.USER)),
+    )
+    style.addLayer(
+        CircleLayer("padpermi-user", SOURCE_MARKERS).withProperties(
+            PropertyFactory.circleRadius(9f),
+            PropertyFactory.circleColor(accent),
+            PropertyFactory.circleStrokeColor(on),
+            PropertyFactory.circleStrokeWidth(3f),
+        ).withFilter(kindIs(MarkerKind.USER)),
+    )
+
+    fun dot(id: String, kind: MarkerKind, radius: Float, fill: Int, stroke: Float) = style.addLayer(
+        CircleLayer(id, SOURCE_MARKERS).withProperties(
+            PropertyFactory.circleRadius(radius),
+            PropertyFactory.circleColor(fill),
+            PropertyFactory.circleStrokeColor(on),
+            PropertyFactory.circleStrokeWidth(stroke),
+        ).withFilter(kindIs(kind)),
+    )
+    dot("padpermi-transfer", MarkerKind.TRANSFER, 6f, surface, 3f)
+    dot("padpermi-endpoint", MarkerKind.ENDPOINT, 8f, accent, 3f)
+    dot(LAYER_STOPS, MarkerKind.STOP, 14f, surface, 2f)
+    dot(LAYER_STOPS_SELECTED, MarkerKind.STOP_SELECTED, 18f, accent, 2f)
+    style.addLayer(
+        CircleLayer("padpermi-stops-center", SOURCE_MARKERS).withProperties(
+            PropertyFactory.circleRadius(4f),
+            PropertyFactory.circleColor(on),
+        ).withFilter(Expression.any(kindIs(MarkerKind.STOP), kindIs(MarkerKind.STOP_SELECTED))),
+    )
+
+    style.addLayer(
+        SymbolLayer("padpermi-labels", SOURCE_MARKERS).withProperties(
+            PropertyFactory.textField(Expression.get("label")),
+            PropertyFactory.textFont(arrayOf(MapConfig.LABEL_FONT)),
+            PropertyFactory.textSize(13f),
+            PropertyFactory.textColor(on),
+            PropertyFactory.textHaloColor(surface),
+            PropertyFactory.textHaloWidth(2f),
+            PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+            PropertyFactory.textOffset(arrayOf(0f, 0.9f)),
+            PropertyFactory.textOptional(true),
+        ).withFilter(Expression.any(kindIs(MarkerKind.ENDPOINT), kindIs(MarkerKind.TRANSFER))),
+    )
+}
+

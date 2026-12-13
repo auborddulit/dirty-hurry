@@ -1,0 +1,639 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.model.Delays
+import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.Itinerary
+import io.github.auborddulit.padpermi.model.ItineraryStatus
+import io.github.auborddulit.padpermi.model.Leg
+import io.github.auborddulit.padpermi.model.Line
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.StatusKind
+import io.github.auborddulit.padpermi.model.VehicleKind
+import io.github.auborddulit.padpermi.ui.theme.Pad
+
+// ----- Mascotte et logo
+
+@Composable
+fun Mascot(size: Dp, modifier: Modifier = Modifier, tint: Color = Pad.colors.onSurface) {
+    Icon(PadIcons.Mascot, contentDescription = null, tint = tint, modifier = modifier.size(size))
+}
+
+@Composable
+fun Wordmark(height: Dp, modifier: Modifier = Modifier) {
+    Icon(
+        PadIcons.Wordmark,
+        contentDescription = stringResource(R.string.app_name),
+        tint = Pad.colors.onSurface,
+        modifier = modifier.height(height).width(height * (826f / 208f)),
+    )
+}
+
+// ----- Titres
+
+/** Grand titre des trois onglets. */
+@Composable
+fun TabTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+/** En-tête des écrans ouverts depuis un onglet : flèche de retour, titre et sous-titre. */
+@Composable
+fun ScreenHeader(title: String, subtitle: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)) {
+        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+            Icon(PadIcons.Back, contentDescription = stringResource(R.string.action_back))
+        }
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Pad.colors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = Pad.colors.onSurfaceVariant,
+        modifier = modifier.semantics { heading() },
+    )
+}
+
+// ----- Pastille de ligne
+
+/**
+ * Numéro de ligne dans une pastille foncée à coins de 6 ;
+ * modes sans numéro (tram, marche, vélo…) dans une pastille à contour.
+ */
+@Composable
+fun LineBadge(line: Line?, kind: VehicleKind = line?.kind ?: VehicleKind.OTHER, modifier: Modifier = Modifier) {
+    val spoken = if (line != null) lineName(line) else kindName(kind)
+    val label = line?.label.orEmpty()
+    val filled = label.isNotBlank() &&
+        kind in setOf(VehicleKind.TRAIN, VehicleKind.COACH, VehicleKind.BUS, VehicleKind.OTHER)
+    val c = Pad.colors
+    if (filled) {
+        Box(
+            modifier
+                .defaultMinSize(minWidth = 40.dp)
+                .height(24.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(c.onSurface)
+                .padding(horizontal = 8.dp)
+                .clearAndSetSemantics { contentDescription = spoken },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(label, color = c.surface, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    } else {
+        Box(
+            modifier
+                .height(24.dp)
+                .border(1.dp, c.outline, RoundedCornerShape(12.dp))
+                .padding(horizontal = 8.dp)
+                .clearAndSetSemantics { contentDescription = spoken },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(spoken, color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        }
+    }
+}
+
+// ----- États du temps réel
+
+@Composable
+fun statusColor(kind: StatusKind): Color = when (kind) {
+    StatusKind.ON_TIME -> Pad.colors.onTime
+    StatusKind.LATE, StatusKind.CANCELLED -> Pad.colors.late
+    StatusKind.THEORETICAL -> Pad.colors.theoretical
+}
+
+/** La couleur ne porte jamais seule l'information : chaque état a son texte. */
+@Composable
+fun StatusLabel(status: RealtimeStatus, modifier: Modifier = Modifier) {
+    val spoken = statusSpoken(status)
+    Text(
+        statusText(status),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = if (status.kind == StatusKind.THEORETICAL) FontWeight.Normal else FontWeight.Medium,
+        color = statusColor(status.kind),
+        maxLines = 1,
+        modifier = modifier.semantics { contentDescription = spoken },
+    )
+}
+
+@Composable
+fun ItineraryStatusLabel(status: ItineraryStatus, modifier: Modifier = Modifier) {
+    Text(
+        itineraryStatusText(status),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = if (status.kind == StatusKind.THEORETICAL) FontWeight.Normal else FontWeight.Medium,
+        color = statusColor(status.kind),
+        textAlign = TextAlign.End,
+        modifier = modifier,
+    )
+}
+
+/** Phrase complète d'un passage pour le lecteur d'écran. */
+@Composable
+fun departureSpoken(departure: Departure): String {
+    val base = stringResource(
+        R.string.a11y_departure,
+        lineName(departure.line),
+        departure.destination,
+        Formats.hourMinute(departure.time),
+        statusSpoken(departure.status),
+    )
+    return if (departure.status.kind == StatusKind.LATE) {
+        base + stringResource(R.string.a11y_scheduled_at, Formats.hourMinute(departure.scheduledTime))
+    } else {
+        base
+    }
+}
+
+/** Ligne de la liste des prochains départs d'un arrêt. */
+@Composable
+fun DepartureRow(departure: Departure, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    val spoken = departureSpoken(departure)
+    val status = departure.status
+    Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.width(48.dp)) {
+                Text(
+                    Formats.hourMinute(departure.time),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (status.kind == StatusKind.LATE || status.kind == StatusKind.CANCELLED) c.late else c.onSurface,
+                    textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
+                )
+                if (status.kind == StatusKind.LATE) {
+                    Text(
+                        Formats.hourMinute(departure.scheduledTime),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.onSurfaceVariant,
+                        textDecoration = TextDecoration.LineThrough,
+                    )
+                }
+            }
+            LineBadge(departure.line)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    departure.destination,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val network = departure.line.network
+                Text(
+                    if (network.isBlank()) kindName(departure.line.kind)
+                    else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            StatusLabel(status)
+        }
+        HorizontalDivider(color = c.outlineVariant)
+    }
+}
+
+/** Version courte, pour les arrêts favoris de l'accueil. */
+@Composable
+fun DepartureCompactRow(departure: Departure, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    val spoken = departureSpoken(departure)
+    val status = departure.status
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 32.dp).clearAndSetSemantics { contentDescription = spoken },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            Formats.hourMinute(departure.time),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (status.kind == StatusKind.LATE || status.kind == StatusKind.CANCELLED) c.late else c.onSurface,
+            textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
+            modifier = Modifier.widthIn(min = 44.dp),
+        )
+        LineBadge(departure.line)
+        Text(
+            departure.destination,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        StatusLabel(status)
+    }
+}
+
+// ----- Carte de trajet
+
+/** Étapes à montrer dans le résumé : les transports, et les marches d'au moins dix minutes. */
+fun summaryLegs(itinerary: Itinerary): List<Leg> {
+    val shown = itinerary.legs.filter { it.isTransit || it.durationSeconds >= 600 }
+    return shown.ifEmpty { itinerary.legs.take(1) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LegBadges(legs: List<Leg>, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        legs.forEachIndexed { index, leg ->
+            if (index > 0) {
+                Text(
+                    "›",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Pad.colors.onSurfaceVariant,
+                    modifier = Modifier.clearAndSetSemantics { },
+                )
+            }
+            LineBadge(leg.line, leg.kind)
+        }
+    }
+}
+
+@Composable
+fun TripCard(
+    itinerary: Itinerary,
+    highlighted: Boolean,
+    now: Long,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = Pad.colors
+    val status = Delays.itineraryStatus(itinerary.legs)
+    val arrivalLate = itinerary.end - itinerary.scheduledEnd >= 60
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (highlighted) c.accentContainer else c.card)
+            .clickable(onClick = onClick, role = Role.Button)
+            .padding(16.dp)
+            .semantics(mergeDescendants = true) { },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                if (arrivalLate) {
+                    val planned = stringResource(R.string.a11y_planned, Formats.hourMinute(itinerary.scheduledEnd))
+                    Text(
+                        Formats.hourMinute(itinerary.scheduledEnd),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.onSurfaceVariant,
+                        textDecoration = TextDecoration.LineThrough,
+                        modifier = Modifier.padding(bottom = 2.dp).semantics { contentDescription = planned },
+                    )
+                }
+            }
+            Text(durationText(itinerary.durationSeconds), style = MaterialTheme.typography.labelLarge)
+        }
+        LegBadges(summaryLegs(itinerary))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val day = Formats.dayOffset(itinerary.start, now)
+            Text(
+                if (day == 0) transfersText(itinerary.transfers)
+                else stringResource(R.string.joined_with_dot, transfersText(itinerary.transfers), dayText(itinerary.start, now)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant,
+            )
+            ItineraryStatusLabel(status, Modifier.weight(1f))
+        }
+    }
+}
+
+// ----- Encadré d'alerte
+
+@Composable
+fun AlertBox(text: String, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(c.accentContainer)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(PadIcons.Warning, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = c.onSurface, modifier = Modifier.weight(1f))
+    }
+}
+
+// ----- États : chargement, vide, erreur
+
+/** Bandeau « Recherche en cours… », avec la mascotte en couleur d'accent. */
+@Composable
+fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(c.inverse)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Mascot(36.dp, tint = c.accent)
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onInverse)
+    }
+}
+
+@Composable
+fun EmptyState(text: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().padding(vertical = 32.dp, horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Mascot(72.dp, tint = Pad.colors.onSurfaceVariant)
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = Pad.colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Message d'erreur sobre, sans humour, avec le bouton « Réessayer ». */
+@Composable
+fun ErrorState(offline: Boolean, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            stringResource(if (offline) R.string.error_offline else R.string.error_server),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        SecondaryButton(stringResource(R.string.action_retry), onClick = onRetry)
+    }
+}
+
+// ----- Boutons et filtres
+
+/** Le bouton plein de l'écran : un seul par écran. Le texte posé dessus est toujours foncé. */
+@Composable
+fun PrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    height: Dp = 56.dp,
+    enabled: Boolean = true,
+) {
+    val c = Pad.colors
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = height),
+        colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent),
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Action secondaire en ton clair. */
+@Composable
+fun TonalButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    val c = Pad.colors
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = c.accentContainer, contentColor = c.onSurface),
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Action secondaire en contour. */
+@Composable
+fun SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    height: Dp = 48.dp,
+) {
+    val c = Pad.colors
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = height),
+        border = BorderStroke(1.dp, c.outline),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onSurface),
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Lien en texte souligné d'accent. La zone tactile fait 48 de haut même si le texte est petit. */
+@Composable
+fun UnderlinedLink(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val c = Pad.colors
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(enabled = enabled, onClick = onClick, role = Role.Button)
+            .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Row(
+            Modifier.drawBehind {
+                val y = size.height + 2.dp.toPx()
+                drawLine(c.accent, Offset(0f, y), Offset(size.width, y), strokeWidth = 2.dp.toPx())
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(14.dp))
+            Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.onSurface)
+        }
+    }
+}
+
+/** Filtre avec coche quand il est sélectionné. */
+@Composable
+fun CheckChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, style = MaterialTheme.typography.labelLarge) },
+        leadingIcon = if (selected) {
+            { Icon(PadIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+        } else null,
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = Color.Transparent,
+            labelColor = c.onSurfaceVariant,
+            selectedContainerColor = c.accentContainer,
+            selectedLabelColor = c.onSurface,
+            selectedLeadingIconColor = c.onSurface,
+        ),
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = c.outline),
+        modifier = modifier.heightIn(min = 48.dp),
+    )
+}
+
+/** Boutons segmentés : un seul choix actif, marqué d'une coche. */
+@Composable
+fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    SingleChoiceSegmentedButtonRow(modifier) {
+        options.forEachIndexed { index, (value, label) ->
+            SegmentedButton(
+                selected = value == selected,
+                onClick = { onSelect(value) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = c.accentContainer,
+                    activeContentColor = c.onSurface,
+                    activeBorderColor = c.outline,
+                    inactiveContainerColor = c.surface,
+                    inactiveContentColor = c.onSurface,
+                    inactiveBorderColor = c.outline,
+                ),
+                icon = {
+                    if (value == selected) Icon(PadIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** Résultat de recherche d'un arrêt ou d'un lieu. */
+@Composable
+fun PlaceRow(place: Place, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    Column(modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Icon(
+                if (place.isStop) PadIcons.Clock else PadIcons.Pin,
+                contentDescription = stringResource(if (place.isStop) R.string.place_stop else R.string.place_address),
+                tint = c.onSurfaceVariant,
+            )
+            Column(Modifier.weight(1f)) {
+                Text(place.name, style = MaterialTheme.typography.bodyLarge)
+                if (!place.area.isNullOrBlank()) {
+                    Text(place.area, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+            }
+        }
+        HorizontalDivider(color = c.outlineVariant)
+    }
+}

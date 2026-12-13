@@ -70,4 +70,14 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 
 ## Notes apprises en cours de route
 
-(À compléter au fil du projet.)
+- **Outils de fabrication (décembre 2026)** : Android Gradle Plugin 9 (Kotlin intégré, pas de plugin `kotlin-android`), Java 21, `compileSdk` 37.2 exigé par les bibliothèques AndroidX récentes, `targetSdk` 36.
+- **Fabriquer dans une session cloud** : l'environnement « padpermi » autorise `api.transitous.org`, `dl.google.com` et `tiles.openfreemap.org`. Le SDK Android s'installe dans `/opt/android-sdk` (`platforms;android-37.2`, `build-tools`) ; lancer ensuite `ANDROID_HOME=/opt/android-sdk ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleRelease`.
+- **MOTIS version 6** : `/api/v6/plan`, `/api/v6/stoptimes`, `/api/v6/map/stops`, `/api/v6/stop`, `/api/v6/trip` ; la recherche de lieux reste `/api/v1/geocode`. Revérifier dans `openapi.yaml` avant d'y toucher.
+- **Cars liO** : le serveur les classe en `BUS`. On les reconnaît à l'identifiant de ligne qui commence par `fr-reseau-lio` (voir `MotisMapper.kindOf`).
+- **Noms « START » et « END »** : le serveur nomme ainsi le départ et l'arrivée donnés en coordonnées ; l'app les remplace par les noms choisis par l'utilisateur.
+- **Heures** : toujours affichées dans le fuseau Europe/Paris (`model/Formats.kt`), jamais celui du téléphone.
+- **Essai de parcours** (`ParcoursTest`) : lance l'app entière avec Robolectric face à un faux serveur et écrit des captures d'écran dans `app/build/captures`. Regarde ces captures après tout changement d'interface. Les cartes MapLibre n'y sont pas rendues.
+- **Robolectric et Maven Central** : Maven Central limite le téléchargement des gros fichiers Robolectric (erreur 429). Le projet passe par la copie hébergée sur `maven-central.storage-download.googleapis.com` pour ces seuls fichiers (`settings.gradle.kts` et `app/build.gradle.kts`).
+- **Dans les essais d'interface**, chercher les textes avec `useUnmergedTree = true` : les boutons fusionnent leur contenu.
+- **Signature** : la fabrication lit quatre secrets GitHub (`PADPERMI_KEYSTORE_BASE64`, `PADPERMI_KEYSTORE_PASSWORD`, `PADPERMI_KEY_ALIAS`, `PADPERMI_KEY_PASSWORD`). Sans eux, l'APK est signé par une clé de test et son nom finit par `-test`.
+- **Durées et heures dans les textes** : utiliser des espaces insécables (`\u00A0`) pour éviter une coupure du type « 1 / h 15 ».

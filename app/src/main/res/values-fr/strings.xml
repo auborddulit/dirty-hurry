@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Padpermi — itinéraires sans voiture
+  Copyright (C) 2026 auborddulit
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<resources>
+    <string name="signature">Le plein, c’est pour les autres.</string>
+
+    <!-- Onglets -->
+    <string name="tab_favorites">Favoris</string>
+    <string name="tab_itinerary">Itinéraire</string>
+    <string name="tab_departures">Départs</string>
+
+    <!-- Communs -->
+    <string name="action_back">Retour</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="loading_search">Recherche en cours…</string>
+    <string name="loading_departures">Chargement des départs…</string>
+    <string name="loading_short">Mise à jour…</string>
+    <string name="error_offline">Pas de connexion. Vérifiez votre réseau, puis réessayez.</string>
+    <string name="error_server">Le serveur d’horaires ne répond pas. Réessayez dans un instant.</string>
+    <string name="updated_at">Mis à jour à %1$s</string>
+    <string name="joined_with_dot">%1$s · %2$s</string>
+    <string name="route_from_to">%1$s → %2$s</string>
+    <string name="time_range">%1$s → %2$s</string>
+    <string name="place_stop">Arrêt</string>
+    <string name="place_address">Lieu</string>
+
+    <!-- Véhicules et lignes -->
+    <string name="kind_train">Train</string>
+    <string name="kind_coach">Car</string>
+    <string name="kind_bus">Bus</string>
+    <string name="kind_tram">Tram</string>
+    <string name="kind_metro">Métro</string>
+    <string name="kind_ferry">Bateau</string>
+    <string name="kind_walk">À pied</string>
+    <string name="kind_bike">Vélo</string>
+    <string name="kind_other">Ligne</string>
+    <string name="line_named">%1$s %2$s</string>
+
+    <!-- Durées, distances, jours -->
+    <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$02d</string>
+    <string name="duration_minutes">%1$d\u00A0min</string>
+    <string name="transfers_none">Direct</string>
+    <plurals name="transfers">
+        <item quantity="one">%d correspondance</item>
+        <item quantity="many">%d correspondances</item>
+        <item quantity="other">%d correspondances</item>
+    </plurals>
+    <string name="day_today">Aujourd’hui</string>
+    <string name="day_tomorrow">Demain</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$s km</string>
+    <string name="approach_walk">%1$d min à pied</string>
+    <string name="approach_bike">%1$d min à vélo</string>
+
+    <!-- États du temps réel -->
+    <string name="status_on_time">À l’heure</string>
+    <string name="status_late_short">+%1$d min</string>
+    <string name="status_late_spoken">en retard de %1$d min</string>
+    <string name="status_theoretical">Théorique</string>
+    <string name="status_theoretical_long">Horaire théorique</string>
+    <string name="status_cancelled">Supprimé</string>
+    <string name="trip_line_late">%1$s en retard de %2$d min</string>
+    <string name="trip_line_cancelled">%1$s supprimé</string>
+    <string name="a11y_departure">%1$s direction %2$s, %3$s, %4$s</string>
+    <string name="a11y_scheduled_at">, prévu à %1$s</string>
+    <string name="a11y_planned">prévu %1$s</string>
+
+    <!-- Favoris (accueil) -->
+    <string name="favorites_title">Mes favoris</string>
+    <string name="favorites_trips">Trajets</string>
+    <string name="favorites_stops">Arrêts</string>
+    <string name="favorites_new_itinerary">Nouvel itinéraire</string>
+    <string name="favorites_empty">Aucun favori pour l’instant. Cherchez un itinéraire ou un arrêt, puis ajoutez-le ici.</string>
+    <string name="favorites_offline">Pas de connexion : voici les derniers horaires connus.</string>
+    <string name="favorites_server_error">Serveur injoignable : voici les derniers horaires connus.</string>
+    <string name="favorites_trip_times">Départ %1$s · arrivée %2$s</string>
+    <string name="favorites_trip_later">Départ %1$s %2$s</string>
+    <string name="favorites_no_trip">Aucun départ trouvé</string>
+    <string name="favorite_add">Ajouter aux favoris</string>
+    <string name="favorite_remove">Retirer des favoris</string>
+    <string name="favorite_in">Dans mes favoris</string>
+    <string name="favorite_trip_added">Trajet ajouté aux favoris.</string>
+    <string name="favorite_trip_removed">Trajet retiré des favoris.</string>
+    <string name="favorite_stop_added">Arrêt ajouté aux favoris.</string>
+    <string name="favorite_stop_removed">Arrêt retiré des favoris.</string>
+
+    <!-- Recherche d'itinéraire -->
+    <string name="search_title">Où allez-vous ?</string>
+    <string name="search_from">Départ</string>
+    <string name="search_to">Arrivée</string>
+    <string name="search_swap">Inverser départ et arrivée</string>
+    <string name="search_depart">Partir</string>
+    <string name="search_arrive">Arriver</string>
+    <string name="search_now">Maintenant</string>
+    <string name="search_today_at">Auj. %1$s</string>
+    <string name="search_day_at">%1$s %2$s</string>
+    <string name="search_date">Date</string>
+    <string name="search_time">Heure</string>
+    <string name="search_modes">Modes de transport</string>
+    <string name="mode_train">Train</string>
+    <string name="mode_coach">Car</string>
+    <string name="mode_urban">Tram et bus</string>
+    <string name="mode_bike">Vélo</string>
+    <string name="search_no_car">Voiture : option indisponible. C’est voulu.</string>
+    <string name="search_action">Chercher</string>
+    <string name="search_recents">Recherches récentes</string>
+    <string name="search_missing_places">Indiquez un départ et une arrivée.</string>
+    <string name="search_no_place">Aucun arrêt ni lieu trouvé à ce nom.</string>
+
+    <!-- Trajets proposés -->
+    <string name="results_depart_after">%1$s, départ après %2$s</string>
+    <string name="results_arrive_before">%1$s, arrivée avant %2$s</string>
+    <string name="results_earlier">Trajets plus tôt</string>
+    <string name="results_later">Trajets plus tard</string>
+    <string name="results_empty">Aucun trajet trouvé. Essayez une autre heure ou d’autres modes de transport.</string>
+    <string name="results_no_car">Aucune voiture n’a été utilisée pour cette recherche.</string>
+
+    <!-- Détail d'un trajet -->
+    <string name="detail_alert_late">%1$s a environ %2$d min de retard.</string>
+    <string name="detail_alert_connection_ok">La correspondance reste possible.</string>
+    <string name="detail_alert_cancelled">%1$s est supprimé. Cherchez un autre trajet.</string>
+    <string name="detail_arrival">Arrivée</string>
+    <string name="detail_arrival_planned">Arrivée · prévue %1$s</string>
+    <string name="detail_arrival_at">Arrivée %1$s</string>
+    <string name="detail_arrival_wait">Arrivée %1$s · %2$d min d’attente</string>
+    <string name="detail_direction">direction %1$s · %2$s</string>
+    <string name="detail_towards">vers %1$s · %2$s</string>
+    <string name="detail_late_planned">Retard de %1$d min · prévu %2$s</string>
+    <string name="detail_see_map">Voir sur la carte</string>
+
+    <!-- Cartes -->
+    <string name="map_trip_description">Tracé du trajet : %1$s</string>
+    <string name="map_stops_description">Carte des %1$d arrêts autour de vous. L’arrêt sélectionné est décrit sous la carte.</string>
+
+    <!-- Départs -->
+    <string name="departures_title">Départs</string>
+    <string name="departures_field">Arrêt ou gare</string>
+    <string name="departures_placeholder">Ex. Ganges Mairie</string>
+    <string name="departures_no_stop">Aucun arrêt trouvé à ce nom.</string>
+    <string name="nearby_title">Autour de moi</string>
+    <string name="nearby_map">Carte</string>
+    <string name="nearby_explain">Pour lister les arrêts proches, Padpermi envoie votre position au serveur de calcul, uniquement à l’ouverture de cet écran. Rien n’est conservé.</string>
+    <string name="nearby_enable">Utiliser ma position</string>
+    <string name="nearby_denied">La position n’est pas autorisée : vous pouvez toujours chercher un arrêt par son nom ci-dessus. Pour l’autoriser : réglages d’Android &gt; Applications &gt; Padpermi &gt; Autorisations &gt; Position.</string>
+    <string name="nearby_open_settings">Ouvrir les réglages</string>
+    <string name="nearby_location_off">La localisation est éteinte sur ce téléphone. Activez-la dans les réglages rapides d’Android, puis réessayez.</string>
+    <string name="nearby_no_position">Le téléphone n’a pas trouvé sa position. Approchez-vous d’une fenêtre ou sortez, puis réessayez.</string>
+    <string name="nearby_locating">Recherche des arrêts autour de vous…</string>
+    <string name="nearby_empty">Aucun arrêt trouvé autour de vous.</string>
+    <string name="nearby_see_departures">Voir les départs</string>
+
+    <!-- Prochains départs d'un arrêt -->
+    <string name="stop_all_lines">Tous</string>
+    <string name="stop_no_departures">Aucun départ à venir.</string>
+    <string name="stop_offline_updated">Pas de connexion · dernière mise à jour à %1$s</string>
+    <string name="stop_error_updated">Serveur injoignable · dernière mise à jour à %1$s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Retards et suppressions</string>
+    <string name="notif_channel_description">Alertes pour vos trajets et arrêts favoris</string>
+    <string name="notif_late_title">%1$s en retard de %2$d min</string>
+    <string name="notif_cancelled_title">%1$s supprimé</string>
+    <string name="notif_stop_late_text">%1$s · départ %2$s au lieu de %3$s · direction %4$s</string>
+    <string name="notif_stop_cancelled_text">%1$s · départ de %2$s · direction %3$s</string>
+    <string name="notif_trip_late_text">%1$s en retard de %2$d min · départ %3$s</string>
+    <string name="notif_trip_cancelled_text">%1$s supprimé</string>
+    <string name="notif_enabled_message">Vous serez prévenu des retards de vos favoris.</string>
+    <string name="notif_disabled_message">Notifications désactivées.</string>
+    <string name="notif_permission_refused">Android bloque les notifications de Padpermi. Autorisez-les dans les réglages du téléphone.</string>
+
+    <!-- Réglages et À propos -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_tagline">Rien à régler côté moteur.</string>
+    <string name="settings_accent">Couleur d’accent</string>
+    <string name="accent_ocre">Ocre</string>
+    <string name="accent_sauge">Sauge</string>
+    <string name="accent_terracotta">Terracotta</string>
+    <string name="accent_ardoise">Ardoise</string>
+    <string name="accent_argile">Argile</string>
+    <string name="accent_prune">Prune</string>
+    <string name="settings_preview_button">Aperçu du bouton</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_system">Système</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notif_title">Retards et suppressions</string>
+    <string name="settings_notif_subtitle">Pour mes trajets et arrêts favoris</string>
+    <string name="settings_notif_note">L’app vérifie elle-même, toutes les 15 minutes environ : une alerte peut arriver avec quelques minutes de décalage.</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_system">Système</string>
+    <string name="settings_about">À propos</string>
+    <string name="about_version">Version</string>
+    <string name="about_license">Licence</string>
+    <string name="about_license_value">AGPL-3.0 ou ultérieure</string>
+    <string name="about_author">Auteur</string>
+    <string name="about_source">Code source</string>
+    <string name="about_data">Données</string>
+    <string name="about_data_value">liO, SNCF, réseaux urbains (données ouvertes, licence ODbL), via Transitous</string>
+    <string name="about_map">Fond de carte</string>
+    <string name="about_map_value">© les contributeurs d’OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap</string>
+    <string name="about_logo">Logo et mascotte</string>
+    <string name="about_logo_value">Creative Commons BY-SA 4.0</string>
+    <string name="about_libraries">Bibliothèques libres utilisées</string>
+    <string name="about_libraries_show">Afficher la liste</string>
+    <string name="about_libraries_hide">Masquer la liste</string>
+</resources>

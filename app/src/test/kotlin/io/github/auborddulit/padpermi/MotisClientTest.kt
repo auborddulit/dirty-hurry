@@ -1,0 +1,280 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi
+
+import io.github.auborddulit.padpermi.model.Delays
+import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.GeoPoint
+import io.github.auborddulit.padpermi.model.ModeFilter
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.PlanRequest
+import io.github.auborddulit.padpermi.model.StatusKind
+import io.github.auborddulit.padpermi.model.VehicleKind
+import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.motis.MotisException
+import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import java.time.Instant
+
+/**
+ * Lecture des réponses du serveur MOTIS, à partir de réponses réelles de Transitous
+ * enregistrées le 13 décembre 2026. Les fichiers « retouche » sont des réponses réelles
+ * modifiées à la main pour contenir un retard ou une suppression.
+ */
+class MotisClientTest {
+    private lateinit var server: MockWebServer
+    private lateinit var client: MotisClient
+
+    private val allModes = setOf(ModeFilter.TRAIN, ModeFilter.COACH, ModeFilter.URBAN)
+    private val sudDeFrance = Place("Montpellier Sud de France", "fr-horaires-sncf_FR::LMO:088d68e0-dfc4-11e9-b6b4-bd729ab025b9:", 43.595146, 3.924009)
+    private val leVigan = Place("Le Vigan", null, 43.9919626, 3.6062857, isStop = false)
+    private val gangesMairie = Place("GANGES - MAIRIE", "fr-reseau-lio-occitanie_1001233", 43.935547, 3.708544)
+
+    @Before
+    fun setUp() {
+        server = MockWebServer()
+        server.start()
+        client = MotisClient(userAgent = "Padpermi/test (+https://example.invalid)", baseUrl = server.url("/").toString())
+    }
+
+    @After
+    fun tearDown() {
+        runCatching { server.shutdown() }
+    }
+
+    private fun enqueue(file: String) {
+        val body = javaClass.getResource("/motis/$file")!!.readText()
+        server.enqueue(MockResponse().setBody(body).setHeader("Content-Type", "application/json"))
+    }
+
+    private fun epoch(iso: String) = Instant.parse(iso).epochSecond
+
+    @Test
+    fun `chercher un arret envoie le bon appel et s'identifie`() = runBlocking {
+        enqueue("geocode_ganges_mairie.json")
+        val places = client.searchPlaces("Ganges Mairie", stopsOnly = true)
+
+        val request = server.takeRequest()
+        assertEquals("/api/v1/geocode", request.requestUrl!!.encodedPath)
+        assertEquals("Ganges Mairie", request.requestUrl!!.queryParameter("text"))
+        assertEquals("STOP", request.requestUrl!!.queryParameter("type"))
+        assertTrue(request.getHeader("User-Agent")!!.startsWith("Padpermi/"))
+
+        assertEquals("GANGES - MAIRIE", places.first().name)
+        assertEquals("fr-reseau-lio-occitanie_1001233", places.first().id)
+        assertTrue(places.first().isStop)
+        assertEquals("Ganges", places.first().area)
+    }
+
+    @Test
+    fun `un lieu qui n'est pas un arret n'a pas d'identifiant d'arret`() = runBlocking {
+        enqueue("geocode_le_vigan.json")
+        val place = client.searchPlaces("Le Vigan", stopsOnly = false).first()
+        assertEquals("Le Vigan", place.name)
+        assertFalse(place.isStop)
+        assertNull(place.id)
+        assertEquals("Le Vigan", place.area)
+    }
+
+    @Test
+    fun `les prochains departs de Ganges Mairie sont lus et sans temps reel sont theoriques`() = runBlocking {
+        enqueue("stoptimes_ganges_mairie.json")
+        val board = client.departures(gangesMairie.id!!, gangesMairie.name)
+
+        assertEquals("/api/v6/stoptimes", server.takeRequest().requestUrl!!.encodedPath)
+        assertEquals("GANGES - MAIRIE", board.stopName)
+        assertTrue(board.departures.isNotEmpty())
+        assertTrue(board.departures.all { it.status.kind == StatusKind.THEORETICAL })
+        assertTrue(board.departures.all { it.line.label == "608" && it.line.kind == VehicleKind.COACH })
+        assertEquals("06:20", Formats.hourMinute(board.departures.first().time))
+        assertEquals("Ganges - Occitanie", board.departures.first().destination)
+        assertEquals(board.departures.sortedBy { it.time }, board.departures)
+        // Aucun passage en double.
+        assertEquals(board.departures.size, board.departures.distinctBy { it.tripId to it.scheduledTime }.size)
+    }
+
+    @Test
+    fun `retard, suppression et perturbation sont reconnus`() = runBlocking {
+        enqueue("stoptimes_retard_suppression_retouche.json")
+        val board = client.departures(gangesMairie.id!!, gangesMairie.name)
+        val (late, onTime, cancelled, theoretical) = board.departures
+
+        assertEquals(StatusKind.LATE, late.status.kind)
+        assertEquals(6, late.status.delayMinutes)
+        assertEquals("06:43", Formats.hourMinute(late.time))
+        assertEquals("06:37", Formats.hourMinute(late.scheduledTime))
+        assertEquals(StatusKind.ON_TIME, onTime.status.kind)
+        assertEquals(StatusKind.CANCELLED, cancelled.status.kind)
+        assertEquals(StatusKind.THEORETICAL, theoretical.status.kind)
+        assertEquals(listOf("Perturbation signalée sur la ligne 608."), board.alerts)
+    }
+
+    @Test
+    fun `les arrets autour d'une position sont lus`() = runBlocking {
+        enqueue("map_stops_ganges.json")
+        val stops = client.stopsAround(GeoPoint(43.9355, 3.7085), 0.01)
+
+        val request = server.takeRequest()
+        assertEquals("/api/v6/map/stops", request.requestUrl!!.encodedPath)
+        assertNotNull(request.requestUrl!!.queryParameter("min"))
+        assertNotNull(request.requestUrl!!.queryParameter("max"))
+        assertEquals(10, stops.size)
+        assertTrue(stops.all { it.id != null && it.name.isNotBlank() })
+    }
+
+    @Test
+    fun `les lignes d'un arret sont lues`() = runBlocking {
+        enqueue("stop_ganges_mairie.json")
+        val lines = client.stopLines(gangesMairie.id!!)
+        assertEquals("/api/v6/stop", server.takeRequest().requestUrl!!.encodedPath)
+        assertEquals(listOf("608"), lines.map { it.label })
+        assertEquals(VehicleKind.COACH, lines.single().kind)
+    }
+
+    @Test
+    fun `Sud de France vers Le Vigan combine reseau urbain et car liO`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        val time = epoch("2026-12-14T07:00:00Z")
+        val result = client.plan(PlanRequest(sudDeFrance, leVigan, time, arriveBy = false, modes = allModes))
+
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("/api/v6/plan", url.encodedPath)
+        assertEquals(sudDeFrance.id, url.queryParameter("fromPlace"))
+        assertEquals("43.9919626,3.6062857", url.queryParameter("toPlace"))
+        assertEquals("false", url.queryParameter("arriveBy"))
+        assertEquals("2026-12-14T07:00:00Z", url.queryParameter("time"))
+        assertEquals("WALK", url.queryParameter("directModes"))
+        assertFalse("La voiture n'est jamais demandée", url.toString().contains("CAR"))
+
+        assertEquals(2, result.itineraries.size)
+        assertNotNull(result.previousCursor)
+        assertNotNull(result.nextCursor)
+
+        val first = result.itineraries.first()
+        assertEquals(
+            listOf(VehicleKind.WALK, VehicleKind.TRAM, VehicleKind.WALK, VehicleKind.COACH, VehicleKind.WALK),
+            first.legs.map { it.kind },
+        )
+        assertEquals(1, first.transfers)
+        assertEquals("11:51", Formats.hourMinute(first.start))
+        assertEquals("14:05", Formats.hourMinute(first.end))
+        assertEquals("1", first.legs[1].line!!.label)
+        assertEquals("Mosson", first.legs[1].headsign)
+        assertEquals("608", first.legs[3].line!!.label)
+        // L'arrivée est une adresse : son nom remplace le « END » du serveur.
+        assertEquals("Le Vigan", first.legs.last().toName)
+        assertTrue("Le tracé du car est décodé", first.legs[3].path.size > 100)
+        val start = first.legs[3].path.first()
+        assertEquals(43.635, start.lat, 0.01)
+        assertEquals(3.848, start.lon, 0.01)
+        assertEquals(StatusKind.THEORETICAL, Delays.itineraryStatus(first.legs).kind)
+    }
+
+    @Test
+    fun `Villefranche vers Ganges en mode Arriver combine train et car et arrive avant l'heure`() = runBlocking {
+        enqueue("plan_villefranche_ganges_arriver.json")
+        val villefranche = Place("Villefranche - Vernet-les-Bains", "fr-horaires-sncf_FR::LMU:633a5980-cb0a-11e8-8bfa-f784c1c7c611:", 42.5917, 2.370354)
+        val arriveBefore = epoch("2026-12-15T17:00:00Z")
+        val result = client.plan(PlanRequest(villefranche, gangesMairie, arriveBefore, arriveBy = true, modes = allModes))
+
+        assertEquals("true", server.takeRequest().requestUrl!!.queryParameter("arriveBy"))
+        assertTrue(result.itineraries.isNotEmpty())
+        result.itineraries.forEach { itinerary ->
+            assertTrue("Arrivée avant l'heure demandée", itinerary.end <= arriveBefore)
+            val kinds = itinerary.legs.map { it.kind }
+            assertTrue(VehicleKind.TRAIN in kinds)
+            assertTrue(VehicleKind.COACH in kinds)
+        }
+        assertEquals("TER", result.itineraries.first().legs.first().line!!.label)
+    }
+
+    @Test
+    fun `le retard d'un car est porte par le trajet et nomme la ligne`() = runBlocking {
+        enqueue("plan_retard_retouche.json")
+        val result = client.plan(PlanRequest(sudDeFrance, leVigan, epoch("2026-12-14T07:00:00Z"), false, allModes))
+        val itinerary = result.itineraries.single()
+        val status = Delays.itineraryStatus(itinerary.legs)
+
+        assertEquals(StatusKind.LATE, status.kind)
+        assertEquals(4, status.delayMinutes)
+        assertEquals("608", status.line!!.label)
+        assertEquals(VehicleKind.COACH, status.line!!.kind)
+        assertEquals(StatusKind.ON_TIME, itinerary.legs[1].status!!.kind)
+        assertEquals("14:09", Formats.hourMinute(itinerary.end))
+        assertEquals("14:05", Formats.hourMinute(itinerary.scheduledEnd))
+    }
+
+    @Test
+    fun `sans le filtre Car, les trajets en car sont retires`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        val result = client.plan(
+            PlanRequest(sudDeFrance, leVigan, epoch("2026-12-14T07:00:00Z"), false, setOf(ModeFilter.TRAIN, ModeFilter.URBAN)),
+        )
+        val modes = server.takeRequest().requestUrl!!.queryParameter("transitModes")!!
+        assertFalse(modes.contains("COACH"))
+        assertTrue(result.itineraries.isEmpty())
+    }
+
+    @Test
+    fun `le velo n'est demande que si le filtre est coche`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, allModes + ModeFilter.BIKE))
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("WALK,BIKE", url.queryParameter("directModes"))
+        assertEquals("WALK,BIKE", url.queryParameter("preTransitModes"))
+    }
+
+    @Test
+    fun `le parcours d'un car est lu`() = runBlocking {
+        enqueue("trip_608.json")
+        val trip = client.trip("20261214_12:45_fr-reseau-lio-occitanie_1005369-1012084")!!
+        assertEquals("/api/v6/trip", server.takeRequest().requestUrl!!.encodedPath)
+        assertEquals(VehicleKind.COACH, trip.legs.single().kind)
+        assertEquals("608", trip.legs.single().line!!.label)
+    }
+
+    @Test
+    fun `une erreur du serveur est signalee comme telle`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(503))
+        try {
+            client.departures("x", "x")
+            fail("Une erreur était attendue")
+        } catch (e: MotisException.Server) {
+            assertEquals(503, e.code)
+        }
+    }
+
+    @Test
+    fun `une reponse illisible est signalee comme telle`() = runBlocking {
+        server.enqueue(MockResponse().setBody("<html>oups</html>"))
+        try {
+            client.departures("x", "x")
+            fail("Une erreur était attendue")
+        } catch (e: MotisException.Format) {
+            // attendu
+        }
+    }
+
+    @Test
+    fun `l'absence de reseau est signalee comme hors connexion`() = runBlocking {
+        server.shutdown()
+        try {
+            client.departures("x", "x")
+            fail("Une erreur était attendue")
+        } catch (e: MotisException.Offline) {
+            // attendu
+        }
+    }
+}

@@ -1,0 +1,149 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.ItineraryStatus
+import io.github.auborddulit.padpermi.model.ModeFilter
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.RealtimeStatus
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+enum class AccentChoice { OCRE, SAUGE, TERRACOTTA, ARDOISE, ARGILE, PRUNE }
+enum class ThemeChoice { LIGHT, DARK, SYSTEM }
+enum class LanguageChoice { SYSTEM, FRENCH, ENGLISH }
+
+@Serializable
+data class Settings(
+    val accent: AccentChoice = AccentChoice.OCRE,
+    val theme: ThemeChoice = ThemeChoice.SYSTEM,
+    val language: LanguageChoice = LanguageChoice.SYSTEM,
+    val notifications: Boolean = false,
+    /** Vrai dès que l'utilisateur a répondu une fois à la demande de position. */
+    val locationAsked: Boolean = false,
+)
+
+/** Trajet favori : un départ, une arrivée, des modes, et l'heure habituelle de départ (minutes depuis minuit). */
+@Serializable
+data class FavoriteTrip(
+    val from: Place,
+    val to: Place,
+    val modes: Set<ModeFilter>,
+    val usualDepartureMinutes: Int,
+) {
+    val key: String get() = from.key + ">" + to.key
+}
+
+@Serializable
+data class RecentSearch(val from: Place, val to: Place) {
+    val key: String get() = from.key + ">" + to.key
+}
+
+/** Dernier état connu d'un trajet favori. */
+@Serializable
+data class TripSnapshot(val start: Long, val end: Long, val status: ItineraryStatus)
+
+/** Derniers horaires connus des favoris, gardés pour l'affichage hors connexion. */
+@Serializable
+data class HomeCache(
+    val updatedAt: Long = 0,
+    val stops: Map<String, List<Departure>> = emptyMap(),
+    val trips: Map<String, TripSnapshot?> = emptyMap(),
+)
+
+/** Ce qui a déjà été signalé par notification, pour ne prévenir qu'une fois par changement. */
+@Serializable
+data class NotifiedEntry(val status: RealtimeStatus, val at: Long)
+
+/**
+ * Données gardées sur le téléphone : réglages, favoris, recherches récentes.
+ * Rien ne quitte l'appareil.
+ */
+class Store(context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private val json = lenientJson
+
+    private val _settings = MutableStateFlow(read(KEY_SETTINGS) ?: Settings())
+    val settings: StateFlow<Settings> = _settings.asStateFlow()
+
+    private val _favoriteTrips = MutableStateFlow(read<List<FavoriteTrip>>(KEY_FAV_TRIPS).orEmpty())
+    val favoriteTrips: StateFlow<List<FavoriteTrip>> = _favoriteTrips.asStateFlow()
+
+    private val _favoriteStops = MutableStateFlow(read<List<Place>>(KEY_FAV_STOPS).orEmpty())
+    val favoriteStops: StateFlow<List<Place>> = _favoriteStops.asStateFlow()
+
+    private val _recents = MutableStateFlow(read<List<RecentSearch>>(KEY_RECENTS).orEmpty())
+    val recents: StateFlow<List<RecentSearch>> = _recents.asStateFlow()
+
+    fun updateSettings(change: (Settings) -> Settings) {
+        _settings.update(change)
+        write(KEY_SETTINGS, _settings.value)
+    }
+
+    fun isFavoriteTrip(from: Place, to: Place): Boolean =
+        _favoriteTrips.value.any { it.key == from.key + ">" + to.key }
+
+    /** Ajoute le trajet s'il n'y est pas, le retire sinon. Renvoie vrai s'il est maintenant favori. */
+    fun toggleFavoriteTrip(trip: FavoriteTrip): Boolean {
+        val existed = _favoriteTrips.value.any { it.key == trip.key }
+        _favoriteTrips.update { list -> if (existed) list.filterNot { it.key == trip.key } else list + trip }
+        write(KEY_FAV_TRIPS, _favoriteTrips.value)
+        return !existed
+    }
+
+    fun toggleFavoriteStop(stop: Place): Boolean {
+        val existed = _favoriteStops.value.any { it.key == stop.key }
+        _favoriteStops.update { list -> if (existed) list.filterNot { it.key == stop.key } else list + stop }
+        write(KEY_FAV_STOPS, _favoriteStops.value)
+        return !existed
+    }
+
+    fun addRecent(search: RecentSearch) {
+        _recents.update { list -> (listOf(search) + list.filterNot { it.key == search.key }).take(MAX_RECENTS) }
+        write(KEY_RECENTS, _recents.value)
+    }
+
+    var homeCache: HomeCache
+        get() = read(KEY_HOME_CACHE) ?: HomeCache()
+        set(value) = write(KEY_HOME_CACHE, value)
+
+    var notified: Map<String, NotifiedEntry>
+        get() = read(KEY_NOTIFIED) ?: emptyMap()
+        set(value) = write(KEY_NOTIFIED, value)
+
+    private inline fun <reified T> read(key: String): T? =
+        prefs.getString(key, null)?.let { runCatching { json.decodeFromString<T>(it) }.getOrNull() }
+
+    private inline fun <reified T> write(key: String, value: T) {
+        prefs.edit().putString(key, json.encodeToString(value)).apply()
+    }
+
+    companion object {
+        private const val FILE = "padpermi"
+        private const val KEY_SETTINGS = "settings"
+        private const val KEY_FAV_TRIPS = "favorite_trips"
+        private const val KEY_FAV_STOPS = "favorite_stops"
+        private const val KEY_RECENTS = "recents"
+        private const val KEY_HOME_CACHE = "home_cache"
+        private const val KEY_NOTIFIED = "notified"
+        private const val MAX_RECENTS = 5
+        private val lenientJson = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+
+        /** Lecture directe de la langue choisie, avant même la création de l'application. */
+        fun languageOf(context: Context): LanguageChoice {
+            val raw = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_SETTINGS, null)
+            return raw?.let {
+                runCatching { lenientJson.decodeFromString<Settings>(it).language }.getOrNull()
+            } ?: LanguageChoice.SYSTEM
+        }
+    }
+}

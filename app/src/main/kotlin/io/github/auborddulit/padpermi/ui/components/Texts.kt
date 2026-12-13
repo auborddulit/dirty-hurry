@@ -1,0 +1,115 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.ui.components
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.ItineraryStatus
+import io.github.auborddulit.padpermi.model.Line
+import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.StatusKind
+import io.github.auborddulit.padpermi.model.VehicleKind
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+// Fabrication des phrases affichées, à partir des ressources de traduction.
+
+fun kindNameRes(kind: VehicleKind): Int = when (kind) {
+    VehicleKind.TRAIN -> R.string.kind_train
+    VehicleKind.COACH -> R.string.kind_coach
+    VehicleKind.BUS -> R.string.kind_bus
+    VehicleKind.TRAM -> R.string.kind_tram
+    VehicleKind.METRO -> R.string.kind_metro
+    VehicleKind.FERRY -> R.string.kind_ferry
+    VehicleKind.WALK -> R.string.kind_walk
+    VehicleKind.BIKE -> R.string.kind_bike
+    VehicleKind.OTHER -> R.string.kind_other
+}
+
+/** « Car 608 », « Train TER », « Tram 1 ». Version utilisable hors de l'interface (notifications). */
+fun lineName(context: Context, line: Line?): String {
+    if (line == null) return ""
+    val kind = context.getString(kindNameRes(line.kind))
+    return if (line.label.isBlank()) kind else context.getString(R.string.line_named, kind, line.label)
+}
+
+@Composable
+fun kindName(kind: VehicleKind): String = stringResource(kindNameRes(kind))
+
+@Composable
+fun lineName(line: Line?): String {
+    if (line == null) return ""
+    val kind = kindName(line.kind)
+    return if (line.label.isBlank()) kind else stringResource(R.string.line_named, kind, line.label)
+}
+
+@Composable
+fun durationText(seconds: Long): String {
+    val (hours, minutes) = Formats.hoursAndMinutes(seconds)
+    return if (hours > 0) stringResource(R.string.duration_hours_minutes, hours, minutes)
+    else stringResource(R.string.duration_minutes, minutes)
+}
+
+@Composable
+fun transfersText(transfers: Int): String =
+    if (transfers <= 0) stringResource(R.string.transfers_none)
+    else pluralStringResource(R.plurals.transfers, transfers, transfers)
+
+@Composable
+fun statusText(status: RealtimeStatus): String = when (status.kind) {
+    StatusKind.ON_TIME -> stringResource(R.string.status_on_time)
+    StatusKind.LATE -> stringResource(R.string.status_late_short, status.delayMinutes)
+    StatusKind.THEORETICAL -> stringResource(R.string.status_theoretical)
+    StatusKind.CANCELLED -> stringResource(R.string.status_cancelled)
+}
+
+/** Version lue par le lecteur d'écran : « en retard de 6 min » plutôt que « +6 min ». */
+@Composable
+fun statusSpoken(status: RealtimeStatus): String = when (status.kind) {
+    StatusKind.LATE -> stringResource(R.string.status_late_spoken, status.delayMinutes)
+    else -> statusText(status)
+}
+
+@Composable
+fun itineraryStatusText(status: ItineraryStatus): String = when (status.kind) {
+    StatusKind.ON_TIME -> stringResource(R.string.status_on_time)
+    StatusKind.THEORETICAL -> stringResource(R.string.status_theoretical_long)
+    StatusKind.LATE -> stringResource(R.string.trip_line_late, lineName(status.line), status.delayMinutes)
+    StatusKind.CANCELLED -> stringResource(R.string.trip_line_cancelled, lineName(status.line))
+}
+
+@Composable
+fun appLocale(): Locale = LocalConfiguration.current.locales[0]
+
+/** « Aujourd'hui », « Demain » ou « lun. 14 déc. ». */
+@Composable
+fun dayText(epochSeconds: Long, now: Long): String =
+    when (Formats.dayOffset(epochSeconds, now)) {
+        0 -> stringResource(R.string.day_today)
+        1 -> stringResource(R.string.day_tomorrow)
+        else -> DateTimeFormatter.ofPattern("EEE d MMM", appLocale()).format(Formats.localDate(epochSeconds))
+    }
+
+/** « 120 m · 2 min à pied » ou « 2,1 km · 9 min à vélo ». */
+@Composable
+fun approachText(distanceMeters: Int): String {
+    val d = Formats.displayDistance(distanceMeters)
+    val distance = if (d.kilometers) {
+        stringResource(R.string.distance_km, String.format(appLocale(), "%.1f", d.value))
+    } else {
+        stringResource(R.string.distance_m, d.value.toInt())
+    }
+    val approach = Formats.approach(distanceMeters)
+    val travel = stringResource(
+        if (approach.byBike) R.string.approach_bike else R.string.approach_walk,
+        approach.minutes,
+    )
+    return stringResource(R.string.joined_with_dot, distance, travel)
+}

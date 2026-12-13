@@ -1,0 +1,214 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.ui
+
+import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import io.github.auborddulit.padpermi.PadpermiApp
+import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.ui.arret.ArretScreen
+import io.github.auborddulit.padpermi.ui.arret.StopViewModel
+import io.github.auborddulit.padpermi.ui.cartearrets.CarteArretsScreen
+import io.github.auborddulit.padpermi.ui.cartetrajet.CarteTrajetScreen
+import io.github.auborddulit.padpermi.ui.components.PadIcons
+import io.github.auborddulit.padpermi.ui.departs.DepartsScreen
+import io.github.auborddulit.padpermi.ui.departs.NearbyViewModel
+import io.github.auborddulit.padpermi.ui.detail.DetailScreen
+import io.github.auborddulit.padpermi.ui.favoris.FavorisScreen
+import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
+import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
+import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
+import io.github.auborddulit.padpermi.ui.reglages.ReglagesScreen
+import io.github.auborddulit.padpermi.ui.theme.Pad
+import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
+import kotlinx.coroutines.launch
+
+/** Les neuf écrans de l'app. */
+object Routes {
+    const val FAVORIS = "favoris"
+    const val ITINERAIRE = "itineraire"
+    const val TRAJETS = "trajets"
+    const val DETAIL = "detail"
+    const val CARTE_TRAJET = "carte-trajet"
+    const val DEPARTS = "departs"
+    const val ARRET = "arret?id={id}&name={name}&lat={lat}&lon={lon}"
+    const val CARTE_ARRETS = "carte-arrets"
+    const val REGLAGES = "reglages"
+
+    fun arret(stop: Place): String =
+        "arret?id=${Uri.encode(stop.id.orEmpty())}&name=${Uri.encode(stop.name)}&lat=${stop.lat}&lon=${stop.lon}"
+}
+
+private enum class Tab(val route: String, val label: Int, val icon: ImageVector, val routes: Set<String>) {
+    FAVORIS(Routes.FAVORIS, R.string.tab_favorites, PadIcons.Star, setOf(Routes.FAVORIS)),
+    ITINERAIRE(Routes.ITINERAIRE, R.string.tab_itinerary, PadIcons.Route, setOf(Routes.ITINERAIRE, Routes.TRAJETS, Routes.DETAIL)),
+    DEPARTS(Routes.DEPARTS, R.string.tab_departures, PadIcons.Clock, setOf(Routes.DEPARTS, Routes.ARRET)),
+}
+
+@Composable
+fun PadpermiRoot(app: PadpermiApp) {
+    val nav = rememberNavController()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    val tab = Tab.entries.firstOrNull { route in it.routes }
+    val c = Pad.colors
+
+    // Ces trois états sont partagés entre plusieurs écrans : ils vivent aussi longtemps que l'activité.
+    val home: HomeViewModel = viewModel { HomeViewModel(app.store, app.motis) }
+    val search: TripSearchViewModel = viewModel { TripSearchViewModel(app.store, app.motis) }
+    val nearby: NearbyViewModel = viewModel { NearbyViewModel(app.store, app.motis) }
+
+    val showMessage: (String) -> Unit = { message ->
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(message)
+        }
+    }
+
+    Scaffold(
+        containerColor = c.surface,
+        contentColor = c.onSurface,
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (tab != null) {
+                NavigationBar(containerColor = c.card, tonalElevation = 0.dp) {
+                    Tab.entries.forEach { item ->
+                        val selected = item == tab
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { nav.openTab(item.route) },
+                            icon = { Icon(item.icon, contentDescription = null) },
+                            label = {
+                                Text(
+                                    stringResource(item.label),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                )
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = c.accentContainer,
+                                selectedIconColor = c.onSurface,
+                                selectedTextColor = c.onSurface,
+                                unselectedIconColor = c.onSurface,
+                                unselectedTextColor = c.onSurfaceVariant,
+                            ),
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+            NavHost(nav, startDestination = Routes.FAVORIS) {
+                composable(Routes.FAVORIS) {
+                    FavorisScreen(
+                        viewModel = home,
+                        onOpenTrip = { trip ->
+                            search.openFavorite(trip)
+                            nav.navigate(Routes.TRAJETS)
+                        },
+                        onOpenStop = { nav.navigate(Routes.arret(it)) },
+                        onNewItinerary = { nav.openTab(Routes.ITINERAIRE) },
+                        onSettings = { nav.navigate(Routes.REGLAGES) },
+                    )
+                }
+                composable(Routes.ITINERAIRE) {
+                    ItineraireScreen(search, onSearch = { nav.navigate(Routes.TRAJETS) }, onMessage = showMessage)
+                }
+                composable(Routes.TRAJETS) {
+                    TrajetsScreen(search, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.DETAIL) })
+                }
+                composable(Routes.DETAIL) {
+                    DetailScreen(
+                        search,
+                        onBack = { nav.popBackStack() },
+                        onMap = { nav.navigate(Routes.CARTE_TRAJET) },
+                        onMessage = showMessage,
+                    )
+                }
+                composable(Routes.CARTE_TRAJET) {
+                    CarteTrajetScreen(search, onBack = { nav.popBackStack() })
+                }
+                composable(Routes.DEPARTS) {
+                    DepartsScreen(
+                        nearby,
+                        onOpenStop = { nav.navigate(Routes.arret(it)) },
+                        onMap = { nav.navigate(Routes.CARTE_ARRETS) },
+                    )
+                }
+                composable(
+                    Routes.ARRET,
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("name") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("lat") { type = NavType.StringType; defaultValue = "0" },
+                        navArgument("lon") { type = NavType.StringType; defaultValue = "0" },
+                    ),
+                ) { stopEntry ->
+                    val args = stopEntry.arguments
+                    val stop = Place(
+                        name = args?.getString("name").orEmpty(),
+                        id = args?.getString("id").orEmpty(),
+                        lat = args?.getString("lat")?.toDoubleOrNull() ?: 0.0,
+                        lon = args?.getString("lon")?.toDoubleOrNull() ?: 0.0,
+                    )
+                    val stopViewModel: StopViewModel = viewModel { StopViewModel(stop, app.store, app.motis) }
+                    ArretScreen(stopViewModel, onBack = { nav.popBackStack() }, onMessage = showMessage)
+                }
+                composable(Routes.CARTE_ARRETS) {
+                    CarteArretsScreen(nearby, onBack = { nav.popBackStack() }, onOpenStop = { nav.navigate(Routes.arret(it)) })
+                }
+                composable(Routes.REGLAGES) {
+                    ReglagesScreen(app.store, onBack = { nav.popBackStack() }, onMessage = showMessage)
+                }
+            }
+        }
+    }
+}
+
+/** Ouvre un onglet en revenant à sa racine, sans empiler les écrans. */
+private fun NavHostController.openTab(route: String) {
+    if (route == Routes.FAVORIS) {
+        popBackStack(Routes.FAVORIS, inclusive = false)
+    } else {
+        navigate(route) {
+            popUpTo(Routes.FAVORIS) { inclusive = false }
+            launchSingleTop = true
+        }
+    }
+}

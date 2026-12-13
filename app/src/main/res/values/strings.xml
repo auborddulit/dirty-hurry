@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Padpermi — itinéraires sans voiture
+  Copyright (C) 2026 auborddulit
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">Padpermi</string>
+    <string name="signature">Filling up is for other people.</string>
+
+    <!-- Tabs -->
+    <string name="tab_favorites">Favourites</string>
+    <string name="tab_itinerary">Route</string>
+    <string name="tab_departures">Departures</string>
+
+    <!-- Shared -->
+    <string name="action_back">Back</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="loading_search">Searching…</string>
+    <string name="loading_departures">Loading departures…</string>
+    <string name="loading_short">Updating…</string>
+    <string name="error_offline">No connection. Check your network, then try again.</string>
+    <string name="error_server">The timetable server is not responding. Try again in a moment.</string>
+    <string name="updated_at">Updated at %1$s</string>
+    <string name="joined_with_dot">%1$s · %2$s</string>
+    <string name="route_from_to">%1$s → %2$s</string>
+    <string name="time_range">%1$s → %2$s</string>
+    <string name="place_stop">Stop</string>
+    <string name="place_address">Place</string>
+
+    <!-- Vehicles and lines -->
+    <string name="kind_train">Train</string>
+    <string name="kind_coach">Coach</string>
+    <string name="kind_bus">Bus</string>
+    <string name="kind_tram">Tram</string>
+    <string name="kind_metro">Metro</string>
+    <string name="kind_ferry">Ferry</string>
+    <string name="kind_walk">Walk</string>
+    <string name="kind_bike">Bike</string>
+    <string name="kind_other">Line</string>
+    <string name="line_named">%1$s %2$s</string>
+
+    <!-- Durations, distances, days -->
+    <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$02d</string>
+    <string name="duration_minutes">%1$d\u00A0min</string>
+    <string name="transfers_none">Direct</string>
+    <plurals name="transfers">
+        <item quantity="one">%d change</item>
+        <item quantity="other">%d changes</item>
+    </plurals>
+    <string name="day_today">Today</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string name="distance_m">%1$d m</string>
+    <string name="distance_km">%1$s km</string>
+    <string name="approach_walk">%1$d min on foot</string>
+    <string name="approach_bike">%1$d min by bike</string>
+
+    <!-- Real-time status -->
+    <string name="status_on_time">On time</string>
+    <string name="status_late_short">+%1$d min</string>
+    <string name="status_late_spoken">%1$d min late</string>
+    <string name="status_theoretical">Scheduled</string>
+    <string name="status_theoretical_long">Scheduled time</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="trip_line_late">%1$s %2$d min late</string>
+    <string name="trip_line_cancelled">%1$s cancelled</string>
+    <string name="a11y_departure">%1$s towards %2$s, %3$s, %4$s</string>
+    <string name="a11y_scheduled_at">, scheduled at %1$s</string>
+    <string name="a11y_planned">scheduled %1$s</string>
+
+    <!-- Favourites (home) -->
+    <string name="favorites_title">My favourites</string>
+    <string name="favorites_trips">Routes</string>
+    <string name="favorites_stops">Stops</string>
+    <string name="favorites_new_itinerary">New route</string>
+    <string name="favorites_empty">No favourites yet. Search for a route or a stop, then add it here.</string>
+    <string name="favorites_offline">No connection: these are the last known times.</string>
+    <string name="favorites_server_error">Server unreachable: these are the last known times.</string>
+    <string name="favorites_trip_times">Departs %1$s · arrives %2$s</string>
+    <string name="favorites_trip_later">Departs %1$s %2$s</string>
+    <string name="favorites_no_trip">No departure found</string>
+    <string name="favorite_add">Add to favourites</string>
+    <string name="favorite_remove">Remove from favourites</string>
+    <string name="favorite_in">In my favourites</string>
+    <string name="favorite_trip_added">Route added to favourites.</string>
+    <string name="favorite_trip_removed">Route removed from favourites.</string>
+    <string name="favorite_stop_added">Stop added to favourites.</string>
+    <string name="favorite_stop_removed">Stop removed from favourites.</string>
+
+    <!-- Route search -->
+    <string name="search_title">Where to?</string>
+    <string name="search_from">From</string>
+    <string name="search_to">To</string>
+    <string name="search_swap">Swap origin and destination</string>
+    <string name="search_depart">Depart</string>
+    <string name="search_arrive">Arrive</string>
+    <string name="search_now">Now</string>
+    <string name="search_today_at">Today %1$s</string>
+    <string name="search_day_at">%1$s %2$s</string>
+    <string name="search_date">Date</string>
+    <string name="search_time">Time</string>
+    <string name="search_modes">Transport modes</string>
+    <string name="mode_train">Train</string>
+    <string name="mode_coach">Coach</string>
+    <string name="mode_urban">Tram and bus</string>
+    <string name="mode_bike">Bike</string>
+    <string name="search_no_car">Car: option unavailable. On purpose.</string>
+    <string name="search_action">Search</string>
+    <string name="search_recents">Recent searches</string>
+    <string name="search_missing_places">Enter an origin and a destination.</string>
+    <string name="search_no_place">No stop or place found with this name.</string>
+
+    <!-- Suggested routes -->
+    <string name="results_depart_after">%1$s, departing after %2$s</string>
+    <string name="results_arrive_before">%1$s, arriving before %2$s</string>
+    <string name="results_earlier">Earlier routes</string>
+    <string name="results_later">Later routes</string>
+    <string name="results_empty">No route found. Try another time or other transport modes.</string>
+    <string name="results_no_car">No car was used in the making of this search.</string>
+
+    <!-- Route detail -->
+    <string name="detail_alert_late">%1$s is about %2$d min late.</string>
+    <string name="detail_alert_connection_ok">The connection is still possible.</string>
+    <string name="detail_alert_cancelled">%1$s is cancelled. Look for another route.</string>
+    <string name="detail_arrival">Arrival</string>
+    <string name="detail_arrival_planned">Arrival · scheduled %1$s</string>
+    <string name="detail_arrival_at">Arrives %1$s</string>
+    <string name="detail_arrival_wait">Arrives %1$s · %2$d min wait</string>
+    <string name="detail_direction">towards %1$s · %2$s</string>
+    <string name="detail_towards">to %1$s · %2$s</string>
+    <string name="detail_late_planned">%1$d min late · scheduled %2$s</string>
+    <string name="detail_see_map">View on map</string>
+
+    <!-- Maps -->
+    <string name="map_trip_description">Map of the route: %1$s</string>
+    <string name="map_stops_description">Map of the %1$d stops around you. The selected stop is described below the map.</string>
+
+    <!-- Departures -->
+    <string name="departures_title">Departures</string>
+    <string name="departures_field">Stop or station</string>
+    <string name="departures_placeholder">E.g. Ganges Mairie</string>
+    <string name="departures_no_stop">No stop found with this name.</string>
+    <string name="nearby_title">Around me</string>
+    <string name="nearby_map">Map</string>
+    <string name="nearby_explain">To list the stops around you, Padpermi sends your position to the routing server, only when this screen opens. Nothing is stored.</string>
+    <string name="nearby_enable">Use my position</string>
+    <string name="nearby_denied">Location is not allowed, so you can still search for a stop by name above. To allow it: Android settings &gt; Apps &gt; Padpermi &gt; Permissions &gt; Location.</string>
+    <string name="nearby_open_settings">Open settings</string>
+    <string name="nearby_location_off">Location is turned off on this phone. Turn it on in Android\'s quick settings, then try again.</string>
+    <string name="nearby_no_position">The phone could not find its position. Move near a window or outside, then try again.</string>
+    <string name="nearby_locating">Finding stops around you…</string>
+    <string name="nearby_empty">No stop found around you.</string>
+    <string name="nearby_see_departures">See departures</string>
+
+    <!-- A stop's next departures -->
+    <string name="stop_all_lines">All</string>
+    <string name="stop_no_departures">No upcoming departure.</string>
+    <string name="stop_offline_updated">No connection · last update at %1$s</string>
+    <string name="stop_error_updated">Server unreachable · last update at %1$s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Delays and cancellations</string>
+    <string name="notif_channel_description">Alerts for your favourite routes and stops</string>
+    <string name="notif_late_title">%1$s %2$d min late</string>
+    <string name="notif_cancelled_title">%1$s cancelled</string>
+    <string name="notif_stop_late_text">%1$s · departs %2$s instead of %3$s · towards %4$s</string>
+    <string name="notif_stop_cancelled_text">%1$s · %2$s departure · towards %3$s</string>
+    <string name="notif_trip_late_text">%1$s %2$d min late · departs %3$s</string>
+    <string name="notif_trip_cancelled_text">%1$s cancelled</string>
+    <string name="notif_enabled_message">You will be told about delays on your favourites.</string>
+    <string name="notif_disabled_message">Notifications turned off.</string>
+    <string name="notif_permission_refused">Android is blocking notifications for Padpermi. Allow them in the phone\'s settings.</string>
+
+    <!-- Settings and About -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_tagline">Nothing to tune under the hood.</string>
+    <string name="settings_accent">Accent colour</string>
+    <string name="accent_ocre">Ochre</string>
+    <string name="accent_sauge">Sage</string>
+    <string name="accent_terracotta">Terracotta</string>
+    <string name="accent_ardoise">Slate</string>
+    <string name="accent_argile">Clay</string>
+    <string name="accent_prune">Plum</string>
+    <string name="settings_preview_button">Button preview</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notif_title">Delays and cancellations</string>
+    <string name="settings_notif_subtitle">For my favourite routes and stops</string>
+    <string name="settings_notif_note">The app checks by itself about every 15 minutes: an alert may arrive a few minutes late.</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="settings_about">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_license">Licence</string>
+    <string name="about_license_value">AGPL-3.0 or later</string>
+    <string name="about_author">Author</string>
+    <string name="about_author_value" translatable="false">© 2026 auborddulit</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_value" translatable="false">github.com/auborddulit/padpermi</string>
+    <string name="about_data">Data</string>
+    <string name="about_data_value">liO, SNCF and urban networks (ODbL open data), via Transitous</string>
+    <string name="about_map">Map background</string>
+    <string name="about_map_value">© OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap</string>
+    <string name="about_logo">Logo and mascot</string>
+    <string name="about_logo_value">Creative Commons BY-SA 4.0</string>
+    <string name="about_libraries">Open-source libraries</string>
+    <string name="about_libraries_show">Show the list</string>
+    <string name="about_libraries_hide">Hide the list</string>
+    <string-array name="libraries" translatable="false">
+        <item>Kotlin, kotlinx.coroutines, kotlinx.serialization — Apache-2.0</item>
+        <item>AndroidX (Compose, Material 3, Navigation, Lifecycle, WorkManager, Core) — Apache-2.0</item>
+        <item>OkHttp — Apache-2.0</item>
+        <item>MapLibre Native Android — BSD-2-Clause</item>
+    </string-array>
+</resources>

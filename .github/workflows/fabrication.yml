@@ -1,0 +1,97 @@
+# Padpermi — itinéraires sans voiture
+# Copyright (C) 2026 auborddulit
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Fabrique l'APK à chaque demande de fusion et à chaque version publiée.
+# L'APK est signé avec la clé stable si les secrets GitHub existent,
+# sinon avec une clé de test (installable, mais sans mise à jour par-dessus).
+name: Fabrication
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fabrication-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Tests et APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      PADPERMI_VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_BASE64: ${{ secrets.PADPERMI_KEYSTORE_BASE64 }}
+      PADPERMI_KEYSTORE_PASSWORD: ${{ secrets.PADPERMI_KEYSTORE_PASSWORD }}
+      PADPERMI_KEY_ALIAS: ${{ secrets.PADPERMI_KEY_ALIAS }}
+      PADPERMI_KEY_PASSWORD: ${{ secrets.PADPERMI_KEY_PASSWORD }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Installer la plateforme Android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"
+
+      - name: Préparer la clé de signature
+        id: cle
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/padpermi.jks"
+            echo "PADPERMI_KEYSTORE_FILE=$RUNNER_TEMP/padpermi.jks" >> "$GITHUB_ENV"
+            echo "suffixe=" >> "$GITHUB_OUTPUT"
+            echo "Signature : clé stable." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "suffixe=-test" >> "$GITHUB_OUTPUT"
+            echo "Signature : clé de test (les secrets de signature n'existent pas encore)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Tests automatiques et vérification du code
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
+
+      - name: Fabriquer l'APK
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Nommer l'APK
+        id: apk
+        run: |
+          version=$(grep -oP 'versionAffichee = "\K[^"]+' app/build.gradle.kts)
+          nom="padpermi-${version}${{ steps.cle.outputs.suffixe }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$nom"
+          echo "nom=$nom" >> "$GITHUB_OUTPUT"
+
+      - name: Déposer l'APK sur la page de la fabrication
+        uses: actions/upload-artifact@v4
+        with:
+          name: padpermi-apk
+          path: ${{ steps.apk.outputs.nom }}
+          if-no-files-found: error
+
+      - name: Joindre l'APK à la version publiée
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.apk.outputs.nom }}" --clobber
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/padpermi.jks"

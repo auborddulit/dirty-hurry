@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Padpermi — itinéraires sans voiture
+  Copyright (C) 2026 auborddulit
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <group android:translateX="0" android:translateY="0" android:scaleX="1" android:scaleY="1">
+        <path android:pathData="M128,184C110,160 64,144 64,104a64,64 0,0 1,128 0c0,40 -46,56 -64,80z" android:strokeColor="#FFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M104,162l-8,54h22" android:strokeColor="#FFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M152,162l8,54h22" android:strokeColor="#FFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M97.5,102a12.5,12.5 0,1 0,25.0 0a12.5,12.5 0,1 0,-25.0 0z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M133.5,102a12.5,12.5 0,1 0,25.0 0a12.5,12.5 0,1 0,-25.0 0z" android:fillColor="#FFFFFF" />
+    </group>
+</vector>

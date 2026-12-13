@@ -1,0 +1,158 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.motis
+
+import io.github.auborddulit.padpermi.model.GeoPoint
+import io.github.auborddulit.padpermi.model.Itinerary
+import io.github.auborddulit.padpermi.model.Line
+import io.github.auborddulit.padpermi.model.ModeFilter
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.PlanRequest
+import io.github.auborddulit.padpermi.model.PlanResult
+import io.github.auborddulit.padpermi.model.StopBoard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.IOException
+import java.time.Instant
+import java.util.concurrent.TimeUnit
+
+/** Erreurs présentées à l'utilisateur : pas de réseau, ou serveur en difficulté. */
+sealed class MotisException(message: String, cause: Throwable? = null) : Exception(message, cause) {
+    class Offline(cause: Throwable) : MotisException("offline", cause)
+    class Server(val code: Int) : MotisException("server $code")
+    class Format(cause: Throwable) : MotisException("format", cause)
+}
+
+/**
+ * Accès au serveur de calcul MOTIS. Chemins et paramètres suivent la version 6 des appels
+ * (openapi.yaml de motis-project/motis, lue le 13 décembre 2026).
+ */
+class MotisClient(
+    private val userAgent: String,
+    private val baseUrl: String = MotisConfig.BASE_URL,
+    private val language: () -> String = { "fr" },
+    private val http: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(40, TimeUnit.SECONDS)
+        .build(),
+) {
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+        explicitNulls = false
+    }
+
+    /** Cherche un arrêt (ou, si [stopsOnly] est faux, aussi un lieu ou une adresse). */
+    suspend fun searchPlaces(text: String, stopsOnly: Boolean): List<Place> {
+        val url = url("/api/v1/geocode") {
+            addQueryParameter("text", text)
+            addQueryParameter("language", language())
+            if (stopsOnly) addQueryParameter("type", "STOP")
+            addQueryParameter("place", MotisConfig.BIAS_PLACE)
+            addQueryParameter("placeBias", "2")
+        }
+        val matches = decode<List<MatchDto>>(get(url))
+        return matches.map(MotisMapper::place).filter { it.name.isNotBlank() }.distinctBy { it.key }
+    }
+
+    /** Arrêts dans un carré de [halfSpanDegrees] autour d'une position. */
+    suspend fun stopsAround(center: GeoPoint, halfSpanDegrees: Double): List<Place> {
+        val url = url("/api/v6/map/stops") {
+            addQueryParameter("min", "${center.lat - halfSpanDegrees},${center.lon + halfSpanDegrees * 1.4}")
+            addQueryParameter("max", "${center.lat + halfSpanDegrees},${center.lon - halfSpanDegrees * 1.4}")
+            addQueryParameter("grouped", "true")
+            addQueryParameter("language", language())
+        }
+        return decode<List<PlaceDto>>(get(url)).map(MotisMapper::place).filter { it.id != null }.distinctBy { it.id }
+    }
+
+    /** Lignes qui desservent un arrêt. */
+    suspend fun stopLines(stopId: String): List<Line> {
+        val url = url("/api/v6/stop") {
+            addQueryParameter("stopId", stopId)
+            addQueryParameter("language", language())
+        }
+        return MotisMapper.lines(decode<StopDto>(get(url)))
+    }
+
+    /** Prochains départs d'un arrêt, avec retards, suppressions et perturbations. */
+    suspend fun departures(stopId: String, stopName: String, count: Int = 30): StopBoard {
+        val url = url("/api/v6/stoptimes") {
+            addQueryParameter("stopId", stopId)
+            addQueryParameter("n", count.toString())
+            addQueryParameter("language", language())
+        }
+        return MotisMapper.stopBoard(decode<StopTimesDto>(get(url)), stopName)
+    }
+
+    /** Calcul d'itinéraire. [pageCursor] sert à demander les trajets plus tôt ou plus tard. */
+    suspend fun plan(request: PlanRequest, pageCursor: String? = null, maxItineraries: Int? = null): PlanResult {
+        val bike = ModeFilter.BIKE in request.modes
+        val street = if (bike) "WALK,BIKE" else "WALK"
+        val url = url("/api/v6/plan") {
+            addQueryParameter("fromPlace", request.from.id ?: "${request.from.lat},${request.from.lon}")
+            addQueryParameter("toPlace", request.to.id ?: "${request.to.lat},${request.to.lon}")
+            addQueryParameter("time", Instant.ofEpochSecond(request.time).toString())
+            addQueryParameter("arriveBy", request.arriveBy.toString())
+            addQueryParameter("transitModes", MotisMapper.transitModes(request.modes).joinToString(","))
+            addQueryParameter("directModes", street)
+            addQueryParameter("preTransitModes", street)
+            addQueryParameter("postTransitModes", street)
+            addQueryParameter("language", language())
+            if (maxItineraries != null) addQueryParameter("maxItineraries", maxItineraries.toString())
+            if (pageCursor != null) addQueryParameter("pageCursor", pageCursor)
+        }
+        val dto = decode<PlanDto>(get(url))
+        val itineraries = (dto.direct + dto.itineraries)
+            .mapNotNull(MotisMapper::itinerary)
+            .map { MotisMapper.withEndpointNames(it, request.from.name, request.to.name) }
+            .filter { MotisMapper.respectsFilters(it, request.modes) }
+            .distinctBy { it.id }
+            .sortedBy { it.start }
+        return PlanResult(
+            itineraries = itineraries,
+            previousCursor = dto.previousPageCursor.takeIf { it.isNotBlank() },
+            nextCursor = dto.nextPageCursor.takeIf { it.isNotBlank() },
+        )
+    }
+
+    /** Parcours complet d'un véhicule (tous ses arrêts et son tracé). */
+    suspend fun trip(tripId: String): Itinerary? {
+        val url = url("/api/v6/trip") {
+            addQueryParameter("tripId", tripId)
+            addQueryParameter("language", language())
+        }
+        return MotisMapper.itinerary(decode<ItineraryDto>(get(url)))
+    }
+
+    private fun url(path: String, build: HttpUrl.Builder.() -> Unit): HttpUrl =
+        (baseUrl.trimEnd('/') + path).toHttpUrl().newBuilder().apply(build).build()
+
+    private suspend fun get(url: HttpUrl): String = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(url).header("User-Agent", userAgent).header("Accept", "application/json").build()
+        try {
+            http.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw MotisException.Server(response.code)
+                response.body?.string() ?: throw MotisException.Server(response.code)
+            }
+        } catch (e: IOException) {
+            throw MotisException.Offline(e)
+        }
+    }
+
+    private inline fun <reified T> decode(body: String): T = try {
+        json.decodeFromString<T>(body)
+    } catch (e: SerializationException) {
+        throw MotisException.Format(e)
+    } catch (e: IllegalArgumentException) {
+        throw MotisException.Format(e)
+    }
+}

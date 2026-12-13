@@ -107,12 +107,12 @@ La présence de ces trois sources dans Transitous a été vérifiée dans sa con
 | Besoin | Appel MOTIS |
 | --- | --- |
 | Chercher un arrêt ou une adresse | `/api/v1/geocode` |
-| Arrêts autour d'une position | `/api/v1/reverse-geocode` ou `/api/v6/map/stops`, à trancher au développement |
-| Prochains départs d'un arrêt | `/api/v5/stoptimes` |
-| Calcul d'itinéraire | `/api/v5/plan` |
-| Détail et tracé d'un trajet | `/api/v5/trip` |
+| Arrêts autour d'une position | `/api/v6/map/stops`, puis `/api/v6/stop` pour les lignes des six arrêts les plus proches |
+| Prochains départs d'un arrêt | `/api/v6/stoptimes` |
+| Calcul d'itinéraire | `/api/v6/plan` |
+| Détail et tracé d'un trajet | `/api/v6/trip` (prévu dans le code, pas encore utilisé à l'écran : le tracé vient déjà avec l'itinéraire) |
 
-Les numéros de version viennent de la spécification MOTIS lue le 13 décembre 2026 ; ils sont à revérifier au début du développement.
+Les numéros de version ont été revérifiés dans la spécification MOTIS au début du développement, le 13 décembre 2026 : le serveur de Transitous sert la version 6 de ces appels.
 
 ## Identité et interface
 
@@ -164,7 +164,7 @@ L'app est écrite en Kotlin avec Jetpack Compose et Material 3, pour Android 8 e
 | Langage et interface | Kotlin, Jetpack Compose, Material 3 | Standard actuel d'Android, composants Material You fournis |
 | Version minimale | Android 8.0 (API 26) | Couvre la quasi-totalité des téléphones en service |
 | Réseau | Client HTTP et lecture JSON en bibliothèques libres | Aucune clé ni compte à gérer |
-| Carte | MapLibre avec un fond OpenStreetMap | Libre, sans service Google ; le fournisseur de tuiles reste à choisir |
+| Carte | MapLibre avec un fond OpenStreetMap | Libre, sans service Google ; fond de carte fourni par OpenFreeMap (voir « Décisions prises au développement ») |
 | Position | Service de localisation d'Android, sans Google Play Services | Fonctionne sur tout téléphone |
 | Stockage local | Favoris, recherches récentes et réglages sur le téléphone | Pas de compte, pas de synchronisation |
 | Notifications | Vérification périodique en arrière-plan par l'app elle-même | Pas de serveur de notifications à héberger |
@@ -176,8 +176,8 @@ L'app est écrite en Kotlin avec Jetpack Compose et Material 3, pour Android 8 e
 L'app vérifie elle-même l'état des favoris, sans serveur d'envoi. Android n'autorise ces vérifications qu'environ toutes les 15 minutes, et peut les retarder pour économiser la batterie.
 
 - La vérification ne tourne que si les notifications sont activées dans les réglages.
-- Pour un trajet favori, elle commence une heure avant le départ habituel, à préciser avec l'utilisateur.
-- Une alerte part pour un retard d'au moins 5 minutes ou une suppression, une seule fois par changement.
+- Pour un trajet favori, elle commence une heure avant le départ habituel : l'heure de départ du trajet au moment où il a été mis en favori, chaque jour.
+- Une alerte part pour un retard d'au moins 5 minutes ou une suppression, une seule fois par changement. Elle repart si le retard s'aggrave d'au moins 5 minutes.
 - Une alerte peut donc arriver avec plusieurs minutes de décalage : l'app le dit dans les réglages.
 
 ### Organisation du code
@@ -256,6 +256,29 @@ La version 1 est terminée quand chaque point ci-dessous est vérifié sur un vr
 
 ### Questions ouvertes
 
-- Quel fournisseur pour le fond de carte OpenStreetMap, et à quelles conditions d'usage ?
 - Faut-il un tutoriel au premier lancement, ou l'accueil vide suffit-il à guider ?
 - À partir de combien d'utilisateurs faut-il basculer de Transitous vers un serveur dédié ?
+
+## Décisions prises au développement (version 0.1)
+
+Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a été retenu à chaque fois ; chacun peut être revu.
+
+| Sujet | Décision | Raison |
+| --- | --- | --- |
+| Fond de carte | OpenFreeMap, styles « positron » (clair) et « dark » (sombre) | Gratuit, sans clé ni compte, sans pistage, usage libre y compris pour une app ; données OpenStreetMap. Mention « © OpenStreetMap, OpenFreeMap » affichée sur les cartes et dans « À propos » |
+| Identifiant de l'app | `io.github.auborddulit.padpermi` | Dérivé de l'adresse GitHub du projet ; il ne doit plus changer après la première installation |
+| Heures affichées | Toujours à l'heure de Paris | L'app ne couvre que l'Occitanie ; évite les erreurs si le téléphone est réglé sur un autre fuseau |
+| Passage en avance | Affiché « À l'heure » | Le cahier des charges ne prévoit pas d'état « en avance » |
+| Retard de moins d'une minute | Affiché « À l'heure » | Évite un « +0 min » |
+| État d'un trajet | Supprimé si une étape l'est ; sinon en retard si une étape l'est (la ligne la plus en retard est nommée) ; sinon théorique si aucune étape n'a de temps réel ; sinon à l'heure | Une seule mention lisible par trajet |
+| Car ou bus | Les lignes du réseau liO sont des « cars », les autres bus sont des « bus » | Les données ne font pas la différence ; le réseau d'origine la donne |
+| Filtre des modes | Les modes décochés sont retirés de la demande, puis les trajets reçus sont refiltrés par l'app | Le serveur ne sait pas séparer car et bus |
+| Premier trajet de la liste | Mis en avant comme dans le prototype | Le serveur les renvoie déjà triés |
+| Heure de la recherche | « Maintenant » par défaut | Usage le plus courant |
+| Étoile de favori d'un arrêt | Dans l'en-tête de l'écran de l'arrêt | Toujours visible, même liste longue |
+| Rafraîchissement de l'accueil | Arrêts toutes les 30 secondes, trajets environ toutes les 2 minutes | Un calcul d'itinéraire coûte plus cher au serveur communautaire qu'une liste de départs |
+| Lignes des arrêts proches | Affichées pour les six arrêts les plus proches seulement | Limite le nombre d'appels au serveur |
+| Fichier APK | Pour téléphones ARM (la quasi-totalité), code non compressé | Fichier plus petit ; les messages d'erreur restent lisibles |
+| Police | Police du téléphone (Roboto) | Aucune police à embarquer ni licence à suivre |
+| APK sans clé stable | Tant que les secrets de signature n'existent pas, l'APK est signé par une clé de test qui change à chaque fabrication, et son nom finit par « -test » | L'app reste installable pour essai ; il faudra désinstaller avant chaque nouvelle version de test |
+

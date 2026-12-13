@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Padpermi — itinéraires sans voiture
+  Copyright (C) 2026 auborddulit
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<resources>
+    <!-- L'icône reste ocre quel que soit l'accent choisi dans l'app. -->
+    <color name="launcher_background">#E8B02E</color>
+    <color name="window_background">#FFFFFF</color>
+</resources>
