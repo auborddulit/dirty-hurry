@@ -294,7 +294,6 @@
     <string name="search_via_add">Passer par</string>
     <string name="search_via_remove">Retirer l’étape</string>
     <string name="detail_share">Partager</string>
-    <string name="detail_calendar">Calendrier</string>
     <string name="detail_refresh">Mettre à jour</string>
     <string name="detail_refreshed">Trajet mis à jour</string>
     <string name="detail_refresh_gone">Le serveur ne propose plus ce trajet.</string>
@@ -326,4 +325,7 @@
     <string name="whats_new_version">Version %1$s</string>
     <string name="whats_new_this_version">Dans cette version (%1$s)</string>
     <string name="whats_new_empty">Le journal des changements est illisible.</string>
+    <string name="results_edit">Modifier cette recherche</string>
+    <string name="detail_calendar_add">Ajouter au calendrier</string>
+    <string name="map_fit_route">Voir tout le trajet</string>
 </resources>

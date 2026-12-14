@@ -116,18 +116,54 @@ fun TabTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 /** En-tête des écrans ouverts depuis un onglet : flèche de retour, titre et sous-titre. */
+/**
+ * En-tête d'écran. [actions] : boutons à icône en haut à droite.
+ * [onEdit] rend le titre touchable, avec un crayon, pour modifier ce qu'il résume ; [editLabel] le dit au lecteur d'écran.
+ */
 @Composable
-fun ScreenHeader(title: String, subtitle: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ScreenHeader(
+    title: String,
+    subtitle: String?,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onEdit: (() -> Unit)? = null,
+    editLabel: String? = null,
+    actions: @Composable () -> Unit = {},
+) {
     Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)) {
-        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(PadIcons.Back, contentDescription = stringResource(R.string.action_back))
-        }
-        Spacer(Modifier.height(12.dp))
-        Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-            if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Pad.colors.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                Icon(PadIcons.Back, contentDescription = stringResource(R.string.action_back))
             }
+            Spacer(Modifier.weight(1f))
+            actions()
+        }
+        Spacer(Modifier.height(if (onEdit != null) 4.dp else 12.dp))
+        val texts: @Composable (Modifier) -> Unit = { textModifier ->
+            Column(textModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+                if (!subtitle.isNullOrBlank()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Pad.colors.onSurfaceVariant)
+                }
+            }
+        }
+        if (onEdit != null) {
+            Row(
+                Modifier
+                    .padding(horizontal = 4.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClickLabel = editLabel, role = Role.Button, onClick = onEdit)
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                texts(Modifier.weight(1f))
+                Icon(PadIcons.Pencil, contentDescription = null, modifier = Modifier.size(22.dp), tint = Pad.colors.onSurfaceVariant)
+            }
+        } else {
+            texts(Modifier.padding(horizontal = 12.dp))
         }
     }
 }
