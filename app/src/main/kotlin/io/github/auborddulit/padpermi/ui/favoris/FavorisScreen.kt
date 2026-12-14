@@ -72,6 +72,12 @@ import io.github.auborddulit.padpermi.ui.components.SectionTitle
 import io.github.auborddulit.padpermi.ui.components.Wordmark
 import io.github.auborddulit.padpermi.ui.components.dayText
 import io.github.auborddulit.padpermi.ui.theme.Pad
+import androidx.compose.ui.platform.LocalContext
+import io.github.auborddulit.padpermi.data.SavedPlace
+import io.github.auborddulit.padpermi.location.Locator
+import io.github.auborddulit.padpermi.ui.components.PlaceNameDialog
+import io.github.auborddulit.padpermi.ui.components.placeAddress
+import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -83,6 +89,7 @@ fun FavorisScreen(
     viewModel: HomeViewModel,
     onOpenTrip: (FavoriteTrip) -> Unit,
     onOpenStop: (Place) -> Unit,
+    onOpenPlace: (SavedPlace) -> Unit,
     onNewItinerary: () -> Unit,
     onSettings: () -> Unit,
     onMessage: (String) -> Unit,
@@ -93,6 +100,12 @@ fun FavorisScreen(
     val trips by viewModel.favoriteTrips.collectAsStateWithLifecycle()
     val stops by viewModel.favoriteStops.collectAsStateWithLifecycle()
     val hiddenLines by viewModel.hiddenLines.collectAsStateWithLifecycle()
+    val places by viewModel.savedPlaces.collectAsStateWithLifecycle()
+    val now = rememberNowSeconds()
+    val context = LocalContext.current
+    var renaming by remember { mutableStateOf<SavedPlace?>(null) }
+    val placeRemoved = stringResource(R.string.place_removed)
+    val placeRenamed = stringResource(R.string.place_saved)
     val scope = rememberCoroutineScope()
     var choosingLines by remember { mutableStateOf<Place?>(null) }
     val tripRemoved = stringResource(R.string.favorite_trip_removed)
@@ -158,7 +171,7 @@ fun FavorisScreen(
                         }
                     }
                 }
-                if (trips.isEmpty() && stops.isEmpty()) {
+                if (trips.isEmpty() && stops.isEmpty() && places.isEmpty()) {
                     item { EmptyState(stringResource(R.string.favorites_empty)) }
                 }
                 if (trips.isNotEmpty()) {
@@ -182,10 +195,38 @@ fun FavorisScreen(
                             stop = stop,
                             departures = state.cache.stops[stop.key],
                             filtered = !hiddenLines[stop.key].isNullOrEmpty(),
+                            now = now,
                             onClick = { onOpenStop(stop) },
                             onChooseLines = { choosingLines = stop },
                             onDelete = { onRemoved(stopRemoved, viewModel.removeStop(stop)) },
                         )
+                    }
+                    item { Spacer(Modifier.height(8.dp)) }
+                }
+                if (places.isNotEmpty()) {
+                    item {
+                        Column {
+                            SectionTitle(stringResource(R.string.favorites_places))
+                            Text(
+                                // Avec l'autorisation de position, toucher un lieu lance la recherche depuis là où l'on est.
+                                stringResource(
+                                    if (Locator.hasPermission(context)) R.string.favorites_places_note_position
+                                    else R.string.favorites_places_note,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    items(places, key = { "place-" + it.key }) { saved ->
+                        FavoriteCard(
+                            title = saved.name,
+                            onClick = { onOpenPlace(saved) },
+                            onDelete = { onRemoved(placeRemoved, viewModel.removePlace(saved)) },
+                            onRename = { renaming = saved },
+                        ) {
+                            Text(placeAddress(saved.place), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -198,6 +239,20 @@ fun FavorisScreen(
             contentColor = c.onAccent,
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 3.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        )
+    }
+
+    renaming?.let { saved ->
+        PlaceNameDialog(
+            title = stringResource(R.string.place_rename_title),
+            address = placeAddress(saved.place),
+            initialName = saved.name,
+            onSave = { name ->
+                viewModel.renamePlace(saved, name)
+                renaming = null
+                onMessage(placeRenamed)
+            },
+            onDismiss = { renaming = null },
         )
     }
 
@@ -224,6 +279,7 @@ private fun FavoriteCard(
     onClick: () -> Unit,
     onDelete: () -> Unit,
     onChooseLines: (() -> Unit)? = null,
+    onRename: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val c = Pad.colors
@@ -262,6 +318,15 @@ private fun FavoriteCard(
                             },
                         )
                     }
+                    if (onRename != null) {
+                        DropdownMenuItem(
+                            text = { MenuText(stringResource(R.string.favorites_rename)) },
+                            onClick = {
+                                menuOpen = false
+                                onRename()
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { MenuText(stringResource(R.string.favorites_delete)) },
                         onClick = {
@@ -294,8 +359,10 @@ private fun FavoriteTripCard(
     onDelete: () -> Unit,
 ) {
     val c = Pad.colors
+    val route = stringResource(R.string.route_from_to, trip.from.name, trip.to.name)
+    val via = trip.via
     FavoriteCard(
-        title = stringResource(R.string.route_from_to, trip.from.name, trip.to.name),
+        title = if (via == null) route else stringResource(R.string.joined_with_dot, route, stringResource(R.string.results_via, via.name)),
         onClick = onClick,
         onDelete = onDelete,
     ) {
@@ -323,6 +390,7 @@ private fun FavoriteStopCard(
     stop: Place,
     departures: List<Departure>?,
     filtered: Boolean,
+    now: Long,
     onClick: () -> Unit,
     onChooseLines: () -> Unit,
     onDelete: () -> Unit,
@@ -342,7 +410,7 @@ private fun FavoriteStopCard(
             departures.isEmpty() -> Text(
                 stringResource(if (filtered) R.string.favorites_lines_no_departures else R.string.stop_no_departures), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
             )
-            else -> departures.forEach { DepartureCompactRow(it) }
+            else -> departures.forEach { DepartureCompactRow(it, now = now) }
         }
         if (filtered) {
             Text(

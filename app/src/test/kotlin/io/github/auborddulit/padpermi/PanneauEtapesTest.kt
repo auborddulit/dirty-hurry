@@ -37,6 +37,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import io.github.auborddulit.padpermi.model.TripProgress
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -113,5 +114,31 @@ class PanneauEtapesTest {
         compose.onNodeWithContentDescription("Afficher les étapes").performClick()
         compose.waitForIdle()
         assertTrue(open)
+    }
+
+    @Test
+    fun `le panneau dit ou l'on se trouve sur le trajet`() {
+        val itinerary = trajet()
+        val legs = detailLegs(itinerary)
+        val index = legs.indexOfFirst { it.isTransit && it.intermediateStops.any { stop -> stop.point != null } }
+        val stop = legs[index].intermediateStops.first { it.point != null }
+        // Une position posée sur un arrêt traversé : le calcul doit retrouver l'étape et l'arrêt.
+        val here = TripProgress.locate(legs, stop.point!!)!!
+        assertEquals(index, here.legIndex)
+        assertEquals(stop.name, here.atStop)
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    TripStepsPanel(
+                        itinerary = itinerary, legs = legs, shownLeg = null, open = true, listMaxHeight = 420.dp,
+                        onToggle = { }, onSetOpen = { }, onShowLeg = { }, here = here,
+                    )
+                }
+            }
+        }
+        assertTrue(
+            compose.onAllNodesWithText("Vous êtes ici, à ${stop.name}", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+        )
+        compose.onRoot().captureRoboImage("build/captures/23-carte-panneau-position.png")
     }
 }

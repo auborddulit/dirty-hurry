@@ -23,7 +23,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -215,32 +227,51 @@ fun departureSpoken(departure: Departure): String {
         Formats.hourMinute(departure.time),
         statusSpoken(departure.status),
     )
-    return if (departure.status.kind == StatusKind.LATE) {
+    val withSchedule = if (departure.status.kind == StatusKind.LATE) {
         base + stringResource(R.string.a11y_scheduled_at, Formats.hourMinute(departure.scheduledTime))
     } else {
         base
     }
+    val track = departure.track ?: return withSchedule
+    return stringResource(R.string.a11y_with_track, withSchedule, trackText(departure.line.kind, track))
 }
 
-/** Ligne de la liste des prochains départs d'un arrêt. */
+/** L'heure qu'il est, en secondes, relue régulièrement pour tenir à jour les « dans 5 min ». */
 @Composable
-fun DepartureRow(departure: Departure, modifier: Modifier = Modifier) {
+fun rememberNowSeconds(periodMillis: Long = 15_000L): Long {
+    val now by produceState(System.currentTimeMillis() / 1000) {
+        while (true) {
+            delay(periodMillis)
+            value = System.currentTimeMillis() / 1000
+        }
+    }
+    return now
+}
+
+/**
+ * Heure d'un départ. À moins d'une heure : « dans 22 min » en grand et l'heure en petit dessous ;
+ * au-delà, l'heure seule. Un départ en retard garde son heure prévue barrée.
+ */
+@Composable
+private fun DepartureTime(departure: Departure, now: Long, modifier: Modifier = Modifier) {
     val c = Pad.colors
-    val spoken = departureSpoken(departure)
     val status = departure.status
-    Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.width(48.dp)) {
-                Text(
-                    Formats.hourMinute(departure.time),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (status.kind == StatusKind.LATE || status.kind == StatusKind.CANCELLED) c.late else c.onSurface,
-                    textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
-                )
+    val troubled = status.kind == StatusKind.LATE || status.kind == StatusKind.CANCELLED
+    val minutes = if (status.kind == StatusKind.CANCELLED) null else Formats.minutesUntil(departure.time, now)
+    Column(modifier) {
+        Text(
+            if (minutes != null) stringResource(R.string.departure_in_minutes, minutes) else Formats.hourMinute(departure.time),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (troubled) c.late else c.onSurface,
+            textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
+            maxLines = 1,
+            softWrap = false,
+        )
+        if (minutes != null || status.kind == StatusKind.LATE) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (minutes != null) {
+                    Text(Formats.hourMinute(departure.time), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                }
                 if (status.kind == StatusKind.LATE) {
                     Text(
                         Formats.hourMinute(departure.scheduledTime),
@@ -250,6 +281,23 @@ fun DepartureRow(departure: Departure, modifier: Modifier = Modifier) {
                     )
                 }
             }
+        }
+    }
+}
+
+/** Ligne de la liste des prochains départs d'un arrêt. */
+@Composable
+fun DepartureRow(departure: Departure, modifier: Modifier = Modifier, now: Long = System.currentTimeMillis() / 1000) {
+    val c = Pad.colors
+    val spoken = departureSpoken(departure)
+    val status = departure.status
+    Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DepartureTime(departure, now, Modifier.widthIn(min = 48.dp))
             LineBadge(departure.line)
             Column(Modifier.weight(1f)) {
                 Text(
@@ -260,9 +308,12 @@ fun DepartureRow(departure: Departure, modifier: Modifier = Modifier) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 val network = departure.line.network
+                val kindAndNetwork = if (network.isBlank()) kindName(departure.line.kind)
+                else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network)
+                val track = departure.track
                 Text(
-                    if (network.isBlank()) kindName(departure.line.kind)
-                    else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network),
+                    if (track == null) kindAndNetwork
+                    else stringResource(R.string.joined_with_dot, kindAndNetwork, trackText(departure.line.kind, track)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.onSurfaceVariant,
                     maxLines = 1,
@@ -277,7 +328,7 @@ fun DepartureRow(departure: Departure, modifier: Modifier = Modifier) {
 
 /** Version courte, pour les arrêts favoris de l'accueil. */
 @Composable
-fun DepartureCompactRow(departure: Departure, modifier: Modifier = Modifier) {
+fun DepartureCompactRow(departure: Departure, modifier: Modifier = Modifier, now: Long = System.currentTimeMillis() / 1000) {
     val c = Pad.colors
     val spoken = departureSpoken(departure)
     val status = departure.status
@@ -286,13 +337,7 @@ fun DepartureCompactRow(departure: Departure, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            Formats.hourMinute(departure.time),
-            style = MaterialTheme.typography.titleMedium,
-            color = if (status.kind == StatusKind.LATE || status.kind == StatusKind.CANCELLED) c.late else c.onSurface,
-            textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
-            modifier = Modifier.widthIn(min = 44.dp),
-        )
+        DepartureTime(departure, now, Modifier.widthIn(min = 44.dp))
         LineBadge(departure.line)
         Text(
             departure.destination,
@@ -343,6 +388,8 @@ fun TripCard(
     now: Long,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Étiquettes gagnées par ce trajet : « Le plus rapide », « Moins de marche »… */
+    labels: List<String> = emptyList(),
 ) {
     val c = Pad.colors
     val status = Delays.itineraryStatus(itinerary.legs)
@@ -387,7 +434,27 @@ fun TripCard(
             )
             ItineraryStatusLabel(status, Modifier.weight(1f))
         }
+        if (labels.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                labels.forEach { OutlineChip(it) }
+            }
+        }
     }
+}
+
+/** Petite étiquette à bord fin : « Le plus rapide », « Voie 2 ». Le texte porte l'information, pas la couleur. */
+@Composable
+fun OutlineChip(text: String, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = c.onSurface,
+        modifier = modifier
+            .border(1.5.dp, c.onSurface, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+    )
 }
 
 // ----- Encadré d'alerte
@@ -614,7 +681,13 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
 
 /** Résultat de recherche d'un arrêt ou d'un lieu. */
 @Composable
-fun PlaceRow(place: Place, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PlaceRow(
+    place: Place,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Bouton placé en bout de ligne (l'étoile « Enregistrer ce lieu »). */
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val c = Pad.colors
     Column(modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button)) {
         Row(
@@ -633,7 +706,73 @@ fun PlaceRow(place: Place, onClick: () -> Unit, modifier: Modifier = Modifier) {
                     Text(place.area, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 }
             }
+            trailing?.invoke()
         }
         HorizontalDivider(color = c.outlineVariant)
     }
+}
+
+/** Ligne à toucher avec une icône ronde, un titre et une précision : « Ma position », un lieu enregistré. */
+@Composable
+fun ShortcutRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    Column(modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(c.card), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (!subtitle.isNullOrBlank()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+            }
+        }
+        HorizontalDivider(color = c.outlineVariant)
+    }
+}
+
+/** Adresse d'un lieu sur une ligne : « 12 rue des Lilas, Ganges ». */
+fun placeAddress(place: Place): String = listOfNotNull(place.name, place.area?.takeIf { it.isNotBlank() }).joinToString(", ")
+
+/** Fenêtre qui demande le nom à donner à un lieu (« Maison », « Chez Mamie »). */
+@Composable
+fun PlaceNameDialog(title: String, address: String, initialName: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    val c = Pad.colors
+    // Champ « à état » : c'est la forme de champ qui se laisse essayer dans une fenêtre sans téléphone.
+    val state = rememberTextFieldState(initialName)
+    val name = state.text.toString()
+    val canSave = name.isNotBlank()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.surface,
+        titleContentColor = c.onSurface,
+        textContentColor = c.onSurface,
+        title = { Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(address, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                OutlinedTextField(
+                    state = state,
+                    label = { Text(stringResource(R.string.place_name_field)) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    inputTransformation = InputTransformation.maxLength(40),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(stringResource(R.string.place_name_hint), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = canSave, onClick = { onSave(name.trim()) }) {
+                Text(stringResource(R.string.action_save), color = if (canSave) c.onSurface else c.onSurfaceVariant)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.onSurface) }
+        },
+    )
 }

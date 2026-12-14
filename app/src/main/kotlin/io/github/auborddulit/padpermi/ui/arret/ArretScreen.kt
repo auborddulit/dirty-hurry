@@ -50,6 +50,7 @@ import io.github.auborddulit.padpermi.motis.MotisException
 import io.github.auborddulit.padpermi.ui.components.AlertBox
 import io.github.auborddulit.padpermi.ui.components.CheckChip
 import io.github.auborddulit.padpermi.ui.components.DepartureRow
+import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import io.github.auborddulit.padpermi.ui.components.DepartureRowPlaceholders
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
@@ -107,6 +108,7 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
     val favorites by viewModel.favoriteStops.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
+    val now = rememberNowSeconds()
     val c = Pad.colors
     val isFavorite = favorites.any { it.key == viewModel.stop.key }
     val added = stringResource(R.string.favorite_stop_added)
@@ -210,7 +212,7 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
                     if (shown.isEmpty()) {
                         item { EmptyState(stringResource(R.string.stop_no_departures)) }
                     }
-                    items(shown, key = { it.tripId + it.scheduledTime + it.line.label }) { departure -> DepartureRow(departure) }
+                    items(shown, key = { it.tripId + it.scheduledTime + it.line.label }) { departure -> DepartureRow(departure, now = now) }
                 }
             }
         }

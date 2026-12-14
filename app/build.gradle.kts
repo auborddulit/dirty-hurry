@@ -89,6 +89,30 @@ android {
     }
 }
 
+// « Quoi de neuf » : CHANGELOG.md est copié dans l'app à chaque fabrication, pour y être lu tel quel.
+abstract class CopierJournal : DefaultTask() {
+    @get:InputFile
+    abstract val journal: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val dossier: DirectoryProperty
+
+    @TaskAction
+    fun copier() {
+        journal.get().asFile.copyTo(dossier.get().asFile.resolve("CHANGELOG.md"), overwrite = true)
+    }
+}
+
+val copierJournal = tasks.register<CopierJournal>("copierJournal") {
+    journal.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+}
+
+androidComponents {
+    onVariants { variante ->
+        variante.sources.assets?.addGeneratedSourceDirectory(copierJournal, CopierJournal::dossier)
+    }
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")

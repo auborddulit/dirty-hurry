@@ -5,6 +5,20 @@
 package io.github.auborddulit.padpermi.ui.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import io.github.auborddulit.padpermi.model.TripPosition
+import io.github.auborddulit.padpermi.model.TripProgress
+import io.github.auborddulit.padpermi.ui.components.OutlineChip
+import io.github.auborddulit.padpermi.ui.components.trackText
+import io.github.auborddulit.padpermi.ui.itineraire.RefreshOutcome
+import kotlinx.coroutines.launch
 import io.github.auborddulit.padpermi.model.StopPass
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -85,7 +99,7 @@ import io.github.auborddulit.padpermi.ui.theme.Pad
 fun detailLegs(itinerary: Itinerary): List<Leg> =
     itinerary.legs.filter { it.isTransit || it.durationSeconds >= 60 }.ifEmpty { itinerary.legs }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
     viewModel: TripSearchViewModel,
@@ -102,16 +116,46 @@ fun DetailScreen(
         LaunchedEffect(Unit) { onBack() }
         return
     }
-    val isFavorite = request?.let { r -> favorites.any { it.key == r.from.key + ">" + r.to.key } } ?: false
+    val isFavorite = viewModel.isFavorite(favorites)
     val added = stringResource(R.string.favorite_trip_added)
     val removed = stringResource(R.string.favorite_trip_removed)
+    val refreshed = stringResource(R.string.detail_refreshed)
+    val refreshGone = stringResource(R.string.detail_refresh_gone)
+    val refreshFailed = stringResource(R.string.detail_refresh_failed)
+    val noCalendar = stringResource(R.string.detail_calendar_none)
     val status = Delays.itineraryStatus(itinerary.legs)
     val legs = detailLegs(itinerary)
     val communes by viewModel.communes.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val updatedAt by viewModel.updatedAt.collectAsStateWithLifecycle()
+    val position by viewModel.position.collectAsStateWithLifecycle()
+    val here = remember(position, legs) { position?.let { TripProgress.locate(legs, it) } }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val fromName = request?.from?.name ?: legs.first().fromName
+    val toName = request?.to?.name ?: legs.last().toName
     val walkSeconds = itinerary.legs.filter { it.kind == VehicleKind.WALK }.sumOf { it.durationSeconds }
     val summary = stringResource(
         R.string.joined_with_dot, durationText(itinerary.durationSeconds), transfersText(itinerary.transfers),
     )
+
+    // La position n'est lue que tant que cet écran est affiché, et seulement autour des heures du trajet.
+    LaunchedEffect(lifecycle, itinerary.id) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.trackPosition() }
+    }
+
+    fun refresh() {
+        scope.launch {
+            onMessage(
+                when (viewModel.refreshSelected()) {
+                    RefreshOutcome.UPDATED -> refreshed
+                    RefreshOutcome.GONE -> refreshGone
+                    RefreshOutcome.FAILED -> refreshFailed
+                },
+            )
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
@@ -123,74 +167,154 @@ fun DetailScreen(
             },
             onBack = onBack,
         )
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            when (status.kind) {
-                StatusKind.LATE -> {
-                    val lateIndex = itinerary.legs.indexOfFirst { it.line == status.line && it.status?.kind == StatusKind.LATE }
-                    val hasNext = itinerary.legs.drop(lateIndex + 1).any { it.isTransit }
-                    val base = stringResource(R.string.detail_alert_late, lineName(status.line), status.delayMinutes)
-                    AlertBox(if (hasNext) base + " " + stringResource(R.string.detail_alert_connection_ok) else base)
-                }
-                StatusKind.CANCELLED -> AlertBox(stringResource(R.string.detail_alert_cancelled, lineName(status.line)))
-                else -> Unit
-            }
-            itinerary.legs.flatMap { it.alerts }.distinct().take(3).forEach { AlertBox(it) }
-
-            Column(Modifier.padding(horizontal = 4.dp)) {
-                legs.forEachIndexed { index, leg ->
-                    val previous = legs.getOrNull(index - 1)
-                    TimelineStep(
-                        leg = leg,
-                        previous = previous,
-                        first = index == 0,
-                        commune = communes[Formats.pointKey(leg.from)],
-                    )
-                }
-                val last = legs.last()
-                val late = last.end - last.scheduledEnd >= 60
-                TimelineRow(
-                    time = Formats.hourMinute(last.end),
-                    timeColor = if (late) Pad.colors.late else Pad.colors.onSurface,
-                    endpoint = true,
-                    railKind = null,
+        PullToRefreshBox(isRefreshing = refreshing, onRefresh = ::refresh, modifier = Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    StopName(last.toName, communes[Formats.pointKey(last.to)])
+                    SecondaryButton(
+                        stringResource(R.string.detail_share),
+                        onClick = { TripExport.share(context, TripExport.shareText(context, itinerary, fromName, toName)) },
+                        icon = PadIcons.Share,
+                    )
+                    SecondaryButton(
+                        stringResource(R.string.detail_calendar),
+                        onClick = { if (!TripExport.openCalendar(context, itinerary, fromName, toName)) onMessage(noCalendar) },
+                        icon = PadIcons.Calendar,
+                    )
+                    SecondaryButton(stringResource(R.string.detail_see_map), onClick = onMap, icon = PadIcons.Map)
+                }
+
+                when (status.kind) {
+                    StatusKind.LATE -> {
+                        val lateIndex = itinerary.legs.indexOfFirst { it.line == status.line && it.status?.kind == StatusKind.LATE }
+                        val hasNext = itinerary.legs.drop(lateIndex + 1).any { it.isTransit }
+                        val base = stringResource(R.string.detail_alert_late, lineName(status.line), status.delayMinutes)
+                        AlertBox(if (hasNext) base + " " + stringResource(R.string.detail_alert_connection_ok) else base)
+                    }
+                    StatusKind.CANCELLED -> AlertBox(stringResource(R.string.detail_alert_cancelled, lineName(status.line)))
+                    else -> Unit
+                }
+                itinerary.legs.flatMap { it.alerts }.distinct().take(3).forEach { AlertBox(it) }
+
+                TripTimeline(legs, communes, here)
+
+                if (updatedAt > 0) {
                     Text(
-                        if (late) stringResource(R.string.detail_arrival_planned, Formats.hourMinute(last.scheduledEnd))
-                        else stringResource(R.string.detail_arrival),
-                        style = MaterialTheme.typography.bodyMedium,
+                        stringResource(R.string.detail_updated_pull, Formats.hourMinute(updatedAt)),
+                        style = MaterialTheme.typography.bodySmall,
                         color = Pad.colors.onSurfaceVariant,
                     )
                 }
-            }
 
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SecondaryButton(stringResource(R.string.detail_see_map), onClick = onMap, icon = PadIcons.Map)
-                TonalButton(
-                    stringResource(if (isFavorite) R.string.favorite_in else R.string.favorite_add),
-                    onClick = {
-                        when (viewModel.toggleFavorite(itinerary)) {
-                            true -> onMessage(added)
-                            false -> onMessage(removed)
-                            null -> Unit
-                        }
-                    },
-                    icon = PadIcons.Star,
-                )
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // Le tirer vers le bas a toujours son bouton, pour qui ne peut pas faire ce geste.
+                    SecondaryButton(stringResource(R.string.detail_refresh), onClick = ::refresh, icon = PadIcons.Refresh)
+                    if (viewModel.canBeFavorite()) {
+                        TonalButton(
+                            stringResource(if (isFavorite) R.string.favorite_in else R.string.favorite_add),
+                            onClick = {
+                                when (viewModel.toggleFavorite(itinerary)) {
+                                    true -> onMessage(added)
+                                    false -> onMessage(removed)
+                                    null -> Unit
+                                }
+                            },
+                            icon = PadIcons.Star,
+                        )
+                    }
+                }
             }
         }
     }
 }
 
+/** « Vous êtes ici, après Prades », « Vous êtes ici, à Prades » ou « Vous êtes ici » pendant une marche. */
 @Composable
-private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: String?) {
+fun hereText(here: TripPosition, leg: Leg): String = when {
+    here.atStop != null -> stringResource(R.string.here_at, here.atStop)
+    leg.isTransit && here.afterStop != null -> stringResource(R.string.here_after, here.afterStop)
+    else -> stringResource(R.string.here)
+}
+
+/** La frise du trajet : une étape après l'autre, puis l'arrivée. [here] : où se trouve l'utilisateur, s'il est sur le trajet. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TripTimeline(legs: List<Leg>, communes: Map<String, String>, here: TripPosition?) {
+    Column(Modifier.padding(horizontal = 4.dp)) {
+        legs.forEachIndexed { index, leg ->
+            TimelineStep(
+                leg = leg,
+                previous = legs.getOrNull(index - 1),
+                first = index == 0,
+                commune = communes[Formats.pointKey(leg.from)],
+                here = here?.takeIf { it.legIndex == index },
+            )
+        }
+        val last = legs.last()
+        val late = last.end - last.scheduledEnd >= 60
+        TimelineRow(
+            time = Formats.hourMinute(last.end),
+            timeColor = if (late) Pad.colors.late else Pad.colors.onSurface,
+            endpoint = true,
+            railKind = null,
+        ) {
+            StopLine(last.toName, communes[Formats.pointKey(last.to)], last.toTrack?.let { trackText(last.kind, it) })
+            Text(
+                if (late) stringResource(R.string.detail_arrival_planned, Formats.hourMinute(last.scheduledEnd))
+                else stringResource(R.string.detail_arrival),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Pad.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Nom de l'arrêt et, quand elle est connue, sa voie ou son quai dans une étiquette. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StopLine(name: String, commune: String?, track: String?) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        StopName(name, commune)
+        if (track != null) OutlineChip(track)
+    }
+}
+
+/** Ligne « Vous êtes ici » : un repère rond, puis la phrase. Le texte dit tout : la couleur n'est qu'un plus. */
+@Composable
+private fun HereLabel(text: String) {
+    Row(
+        Modifier.semantics(mergeDescendants = true) { },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(PadIcons.Target, contentDescription = null, tint = Pad.colors.onSurface, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Repère de position sur le trait : un halo, un disque de la couleur d'accent, un cercle sombre. */
+private fun DrawScope.hereDot(center: Offset, accent: Color, ring: Color) {
+    drawCircle(accent.copy(alpha = 0.35f), radius = 13.dp.toPx(), center = center)
+    drawCircle(accent, radius = 8.dp.toPx(), center = center)
+    drawCircle(ring, radius = 8.dp.toPx(), center = center, style = Stroke(width = 2.5.dp.toPx()))
+}
+
+@Composable
+private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: String?, here: TripPosition? = null) {
     val c = Pad.colors
     val status = leg.status
     val late = status?.kind == StatusKind.LATE || status?.kind == StatusKind.CANCELLED
@@ -202,16 +326,21 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: Stri
         endpoint = first,
         railKind = leg.kind,
         joinBelow = showStops,
+        // Arrêts dépliés : le repère est placé entre les arrêts, plus bas.
+        hereFraction = if (showStops) null else here?.fraction,
     ) {
-        StopName(leg.fromName, commune)
+        StopLine(leg.fromName, commune, leg.fromTrack?.let { trackText(leg.kind, it) })
         if (previous != null) {
             val waitMinutes = ((leg.start - previous.end) / 60).toInt()
+            val arrival = if (waitMinutes >= 1) {
+                stringResource(R.string.detail_arrival_wait, Formats.hourMinute(previous.end), waitMinutes)
+            } else {
+                stringResource(R.string.detail_arrival_at, Formats.hourMinute(previous.end))
+            }
+            val arrivalTrack = previous.toTrack
             Text(
-                if (waitMinutes >= 1) {
-                    stringResource(R.string.detail_arrival_wait, Formats.hourMinute(previous.end), waitMinutes)
-                } else {
-                    stringResource(R.string.detail_arrival_at, Formats.hourMinute(previous.end))
-                },
+                if (arrivalTrack == null) arrival
+                else stringResource(R.string.joined_with_dot, arrival, trackText(previous.kind, arrivalTrack)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant,
             )
@@ -254,12 +383,19 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: Stri
                 StatusLabel(status)
             }
         }
+        if (here != null && !showStops) HereLabel(hereText(here, leg))
         if (leg.intermediateStops.isNotEmpty()) {
             StopsToggle(count = leg.intermediateStops.size, open = stopsOpen, onToggle = { stopsOpen = !stopsOpen })
         }
     }
     if (showStops) {
-        leg.intermediateStops.forEach { stop -> StopPassRow(stop) }
+        // Le repère vient après le dernier arrêt dépassé ; avant le premier si aucun ne l'est encore.
+        val hereAfter = here?.let { h -> leg.intermediateStops.indexOfLast { it.name == h.afterStop } }
+        if (here != null && hereAfter == -1) HereRow(hereText(here, leg))
+        leg.intermediateStops.forEachIndexed { index, stop ->
+            StopPassRow(stop)
+            if (here != null && hereAfter == index) HereRow(hereText(here, leg))
+        }
         // Fin du trait jusqu'à l'étape suivante.
         Row(Modifier.height(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Spacer(Modifier.width(48.dp))
@@ -302,6 +438,26 @@ private fun StopPassRow(stop: StopPass) {
             color = c.onSurfaceVariant,
             modifier = Modifier.weight(1f).padding(vertical = 4.dp),
         )
+    }
+}
+
+/** « Vous êtes ici » entre deux arrêts traversés : le repère sur le trait, la phrase à droite. */
+@Composable
+private fun HereRow(text: String) {
+    val c = Pad.colors
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Spacer(Modifier.width(48.dp))
+        Box(
+            Modifier.width(26.dp).fillMaxHeight().drawBehind {
+                transitRail(c.onSurface)
+                hereDot(center, c.accent, c.onSurface)
+            },
+        )
+        Box(Modifier.weight(1f).padding(vertical = 8.dp)) { HereLabel(text) }
     }
 }
 
@@ -360,6 +516,8 @@ private fun TimelineRow(
     endpoint: Boolean,
     railKind: VehicleKind?,
     joinBelow: Boolean = false,
+    /** Part du trait déjà parcourue par l'utilisateur, s'il se trouve sur cette étape. */
+    hereFraction: Float? = null,
     content: @Composable () -> Unit,
 ) {
     val c = Pad.colors
@@ -402,6 +560,12 @@ private fun TimelineRow(
                                     cap = StrokeCap.Round,
                                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(0f, dot * 2.2f)),
                                 )
+                            }
+                            if (hereFraction != null) {
+                                // Sous le pictogramme du mode, et jamais au-delà du bas du trait.
+                                val top = minOf(54.dp.toPx(), size.height - 10.dp.toPx())
+                                val y = (size.height * hereFraction).coerceIn(top, maxOf(top, size.height - 10.dp.toPx()))
+                                hereDot(Offset(x, y), c.accent, c.onSurface)
                             }
                         },
                     contentAlignment = Alignment.TopCenter,

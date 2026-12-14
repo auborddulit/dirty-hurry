@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Padpermi — itinéraires sans voiture
+  Copyright (C) 2026 auborddulit
+  SPDX-License-Identifier: AGPL-3.0-or-later
+
+  Seul dossier que l'app peut confier à une autre application : celui du fichier calendrier d'un trajet.
+-->
+<paths>
+    <cache-path name="calendrier" path="calendar/" />
+</paths>

@@ -57,7 +57,16 @@ import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.map.LineStyle
 import io.github.auborddulit.padpermi.map.MapLine
 import io.github.auborddulit.padpermi.map.MapMarker
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.auborddulit.padpermi.map.MarkerKind
+import io.github.auborddulit.padpermi.model.TripPosition
+import io.github.auborddulit.padpermi.model.TripProgress
+import io.github.auborddulit.padpermi.ui.components.PadIcons
+import io.github.auborddulit.padpermi.ui.detail.hereText
 import io.github.auborddulit.padpermi.map.PadpermiMap
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Formats
@@ -99,6 +108,13 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
         return
     }
     val legs = remember(itinerary) { detailLegs(itinerary) }
+    val position by viewModel.position.collectAsStateWithLifecycle()
+    val here = remember(position, legs) { position?.let { TripProgress.locate(legs, it) } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // La position n'est lue que tant que la carte est affichée, et seulement autour des heures du trajet.
+    LaunchedEffect(lifecycle, itinerary.id) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.trackPosition() }
+    }
     val lines = remember(itinerary) { itinerary.legs.map { leg -> MapLine(legPoints(leg), lineStyleOf(leg.kind)) } }
     val markers = remember(itinerary) {
         val first = legs.first()
@@ -133,7 +149,8 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             )
             PadpermiMap(
                 lines = lines,
-                markers = markers,
+                // Le point « Vous êtes ici » n'est posé que si l'utilisateur est bien sur le trajet.
+                markers = if (here != null) markers + listOfNotNull(position?.let { MapMarker("here", it, MarkerKind.USER) }) else markers,
                 fitTo = fit,
                 focus = shownLeg?.let { legs.getOrNull(it) }?.let(::legPoints),
                 description = stringResource(R.string.map_trip_description, legNames),
@@ -143,6 +160,7 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
                 itinerary = itinerary,
                 legs = legs,
                 shownLeg = shownLeg,
+                here = here,
                 open = panelOpen,
                 listMaxHeight = listMaxHeight,
                 onToggle = { panelOpen = !panelOpen },
@@ -168,6 +186,8 @@ fun TripStepsPanel(
     onToggle: () -> Unit,
     onSetOpen: (Boolean) -> Unit,
     onShowLeg: (Int?) -> Unit,
+    /** Où se trouve l'utilisateur, s'il est sur le trajet. */
+    here: TripPosition? = null,
 ) {
     val c = Pad.colors
     val status = Delays.itineraryStatus(itinerary.legs)
@@ -223,6 +243,7 @@ fun TripStepsPanel(
                         leg = leg,
                         previous = legs.getOrNull(index - 1),
                         selected = shownLeg == index,
+                        here = here?.takeIf { it.legIndex == index },
                         onClick = { onShowLeg(index) },
                     )
                 }
@@ -242,7 +263,15 @@ fun TripStepsPanel(
 
 /** Une ligne du panneau : heure, point sur la frise, lieu, puis la ligne empruntée. [leg] nul : l'arrivée. [previous] : l'étape d'avant. */
 @Composable
-private fun StepRow(time: String, name: String, leg: Leg?, previous: Leg?, selected: Boolean, onClick: () -> Unit) {
+private fun StepRow(
+    time: String,
+    name: String,
+    leg: Leg?,
+    previous: Leg?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    here: TripPosition? = null,
+) {
     val c = Pad.colors
     val shown = stringResource(R.string.map_step_shown)
     Row(
@@ -281,6 +310,12 @@ private fun StepRow(time: String, name: String, leg: Leg?, previous: Leg?, selec
             if (leg != null) rail(leg, dot, size.height)
             drawCircle(c.surface, radius = 5.5.dp.toPx(), center = Offset(x, dot))
             drawCircle(c.onSurface, radius = 5.5.dp.toPx(), center = Offset(x, dot), style = Stroke(2.5.dp.toPx()))
+            if (here != null) {
+                val top = minOf(dot + 16.dp.toPx(), size.height - 8.dp.toPx())
+                val y = (dot + (size.height - dot) * here.fraction).coerceIn(top, maxOf(top, size.height - 8.dp.toPx()))
+                drawCircle(c.accent, radius = 6.5.dp.toPx(), center = Offset(x, y))
+                drawCircle(c.onSurface, radius = 6.5.dp.toPx(), center = Offset(x, y), style = Stroke(2.dp.toPx()))
+            }
         }
         Column(Modifier.weight(1f).padding(top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
@@ -302,6 +337,12 @@ private fun StepRow(time: String, name: String, leg: Leg?, previous: Leg?, selec
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.onSurfaceVariant,
                     )
+                }
+                if (here != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(PadIcons.Target, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(18.dp))
+                        Text(hereText(here, leg), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }

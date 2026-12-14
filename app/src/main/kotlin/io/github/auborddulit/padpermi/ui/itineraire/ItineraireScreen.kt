@@ -4,7 +4,18 @@
 
 package io.github.auborddulit.padpermi.ui.itineraire
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.platform.LocalContext
+import io.github.auborddulit.padpermi.location.Locator
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.ui.components.PlaceNameDialog
+import io.github.auborddulit.padpermi.ui.components.ShortcutRow
+import io.github.auborddulit.padpermi.ui.components.placeAddress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,6 +96,21 @@ fun ItineraireScreen(
     val form by viewModel.form.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
+    val savedPlaces by viewModel.savedPlaces.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val positionName = stringResource(R.string.place_my_position)
+    val positionDenied = stringResource(R.string.position_denied)
+    val savePlaceHelp = stringResource(R.string.place_save_help)
+    val placeSaved = stringResource(R.string.place_saved)
+    var naming by remember { mutableStateOf<Place?>(null) }
+    var positionField by remember { mutableStateOf<Field?>(null) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        viewModel.onPositionAsked()
+        val field = positionField
+        positionField = null
+        if (result.values.any { it } && field != null) viewModel.pickPosition(field, positionName) else onMessage(positionDenied)
+    }
     val focusManager = LocalFocusManager.current
     val c = Pad.colors
     var whenPanelOpen by rememberSaveable { mutableStateOf(false) }
@@ -100,18 +126,38 @@ fun ItineraireScreen(
         }
     }
 
+    fun usePosition(field: Field) {
+        focusManager.clearFocus()
+        if (Locator.hasPermission(context)) {
+            viewModel.pickPosition(field, positionName)
+        } else {
+            positionField = field
+            permissionLauncher.launch(
+                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
+            )
+        }
+    }
+
     val activeField = suggestions.field
-    val activeText = when (activeField) {
-        Field.FROM -> form.fromText
-        Field.TO -> form.toText
-        null -> ""
-    }
-    val activePlace = when (activeField) {
-        Field.FROM -> form.from
-        Field.TO -> form.to
-        null -> null
-    }
+    val activeText = activeField?.let(form::text).orEmpty()
+    val activePlace = activeField?.let(form::place)
     val showSuggestions = activeField != null && activePlace == null && activeText.trim().length >= 2
+    // Champ Départ ou Arrivée touché mais encore vide : « Ma position » et les lieux enregistrés sont proposés.
+    val showShortcuts = activeField != null && activeField != Field.VIA && activePlace == null && !showSuggestions
+
+    naming?.let { place ->
+        PlaceNameDialog(
+            title = stringResource(R.string.place_save_title),
+            address = placeAddress(place),
+            initialName = savedPlaces.firstOrNull { it.key == place.key }?.name.orEmpty(),
+            onSave = { name ->
+                viewModel.savePlace(name, place)
+                naming = null
+                onMessage(placeSaved)
+            },
+            onDismiss = { naming = null },
+        )
+    }
 
     Column(Modifier.fillMaxSize()) {
         TabTitle(stringResource(R.string.search_title))
@@ -129,6 +175,22 @@ fun ItineraireScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.FROM) },
                     )
+                    if (form.viaOpen) {
+                        OutlinedTextField(
+                            value = form.viaText,
+                            onValueChange = { viewModel.onText(Field.VIA, it) },
+                            label = { Text(stringResource(R.string.search_via)) },
+                            supportingText = { Text(stringResource(R.string.search_via_hint)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            trailingIcon = {
+                                IconButton(onClick = { viewModel.setViaOpen(false) }, modifier = Modifier.size(48.dp)) {
+                                    Icon(PadIcons.Close, contentDescription = stringResource(R.string.search_via_remove))
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.VIA) },
+                        )
+                    }
                     OutlinedTextField(
                         value = form.toText,
                         onValueChange = { viewModel.onText(Field.TO, it) },
@@ -151,6 +213,15 @@ fun ItineraireScreen(
 
             if (showSuggestions) {
                 Column {
+                    // Les lieux enregistrés dont le nom correspond passent avant les réponses du serveur.
+                    if (activeField != Field.VIA) {
+                        savedPlaces.filter { matches(it.name, activeText) }.forEach { saved ->
+                            ShortcutRow(PadIcons.StarFilled, saved.name, placeAddress(saved.place), onClick = {
+                                viewModel.pickSaved(activeField, saved)
+                                focusManager.clearFocus()
+                            })
+                        }
+                    }
                     when {
                         suggestions.failed -> Text(
                             stringResource(R.string.error_offline),
@@ -163,14 +234,73 @@ fun ItineraireScreen(
                             color = c.onSurfaceVariant,
                         )
                         else -> suggestions.places.take(8).forEach { place ->
-                            PlaceRow(place, onClick = {
-                                viewModel.pick(activeField, place)
-                                focusManager.clearFocus()
-                            })
+                            PlaceRow(
+                                place,
+                                onClick = {
+                                    viewModel.pick(activeField, place)
+                                    focusManager.clearFocus()
+                                },
+                                trailing = if (activeField == Field.VIA) null else {
+                                    {
+                                        val saved = savedPlaces.firstOrNull { it.key == place.key }
+                                        IconButton(onClick = { naming = place }, modifier = Modifier.size(48.dp)) {
+                                            Icon(
+                                                if (saved != null) PadIcons.StarFilled else PadIcons.Star,
+                                                contentDescription = if (saved != null) {
+                                                    stringResource(R.string.place_saved_as, saved.name)
+                                                } else {
+                                                    stringResource(R.string.place_save_this, place.name)
+                                                },
+                                                tint = c.onSurface,
+                                            )
+                                        }
+                                    }
+                                },
+                            )
                         }
                     }
                 }
             } else {
+                if (showShortcuts && activeField != null) {
+                    Column {
+                        ShortcutRow(
+                            PadIcons.Target,
+                            positionName,
+                            stringResource(R.string.place_my_position_note),
+                            onClick = { usePosition(activeField) },
+                        )
+                        savedPlaces.forEach { saved ->
+                            ShortcutRow(PadIcons.StarFilled, saved.name, placeAddress(saved.place), onClick = {
+                                viewModel.pickSaved(activeField, saved)
+                                focusManager.clearFocus()
+                            })
+                        }
+                        ShortcutRow(PadIcons.Plus, stringResource(R.string.place_save_new), null, onClick = { onMessage(savePlaceHelp) })
+                    }
+                }
+                if (!form.viaOpen) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, c.outline, RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button) { viewModel.setViaOpen(true) }
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(PadIcons.Plus, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                        Column {
+                            Text(stringResource(R.string.search_via_add), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                stringResource(R.string.search_via_hint),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Segmented(
                         options = listOf(
@@ -205,7 +335,7 @@ fun ItineraireScreen(
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.options_title), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            modesSummary(form.modes),
+                            optionsSummary(form.modes, settings.preference),
                             style = MaterialTheme.typography.bodyMedium,
                             color = c.onSurfaceVariant,
                         )
@@ -237,8 +367,11 @@ fun ItineraireScreen(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
                                 Icon(PadIcons.History, contentDescription = null, tint = c.onSurfaceVariant)
+                                val route = stringResource(R.string.route_from_to, recent.from.name, recent.to.name)
+                                val via = recent.via
                                 Text(
-                                    stringResource(R.string.route_from_to, recent.from.name, recent.to.name),
+                                    if (via == null) route
+                                    else stringResource(R.string.joined_with_dot, route, stringResource(R.string.results_via, via.name)),
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -251,6 +384,9 @@ fun ItineraireScreen(
         }
     }
 }
+
+/** Pour retrouver les lieux enregistrés dont le nom contient ce qui est tapé. */
+private fun matches(name: String, typed: String): Boolean = name.contains(typed.trim(), ignoreCase = true)
 
 /** « Maintenant », « Auj. 17:30 » ou « 14 déc. 17:30 ». */
 @Composable

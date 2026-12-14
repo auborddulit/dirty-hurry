@@ -108,6 +108,19 @@ fun distanceText(distanceMeters: Int): String {
     }
 }
 
+/** « Voie 2 » pour ce qui roule sur rails, « Quai 7 » pour les cars et les bus. */
+@Composable
+fun trackText(kind: VehicleKind, track: String): String = stringResource(
+    if (kind == VehicleKind.TRAIN || kind == VehicleKind.METRO || kind == VehicleKind.TRAM) R.string.track_rail else R.string.track_road,
+    track,
+)
+
+fun preferenceLabelRes(preference: io.github.auborddulit.padpermi.model.TripPreference): Int = when (preference) {
+    io.github.auborddulit.padpermi.model.TripPreference.FASTEST -> R.string.label_fastest
+    io.github.auborddulit.padpermi.model.TripPreference.FEWEST_TRANSFERS -> R.string.label_fewest_transfers
+    io.github.auborddulit.padpermi.model.TripPreference.LEAST_WALKING -> R.string.label_least_walking
+}
+
 /** Pictogramme d'un mode de transport, pour la frise du détail. */
 fun kindIcon(kind: VehicleKind): androidx.compose.ui.graphics.vector.ImageVector = when (kind) {
     VehicleKind.WALK -> PadIcons.Walk
