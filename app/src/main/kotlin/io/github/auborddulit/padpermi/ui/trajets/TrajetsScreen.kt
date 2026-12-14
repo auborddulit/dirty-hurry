@@ -83,6 +83,16 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                     if (state.itineraries.isEmpty()) {
                         item { EmptyState(stringResource(R.string.results_empty)) }
                     } else {
+                        if (state.longWalk) {
+                            item {
+                                Text(
+                                    stringResource(R.string.results_long_walk),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Pad.colors.onSurfaceVariant,
+                                    modifier = Modifier.padding(bottom = 4.dp),
+                                )
+                            }
+                        }
                         if (state.previousCursor != null) {
                             item {
                                 UnderlinedLink(

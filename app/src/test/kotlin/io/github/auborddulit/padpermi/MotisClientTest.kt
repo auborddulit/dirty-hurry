@@ -284,12 +284,74 @@ class MotisClientTest {
     @Test
     fun `sans le filtre Car, les trajets en car sont retires`() = runBlocking {
         enqueue("plan_sud_de_france_le_vigan.json")
+        // L'arrivée est une adresse et rien ne reste : l'app retente avec une longue marche.
+        enqueue("plan_sud_de_france_le_vigan.json")
         val result = client.plan(
             PlanRequest(sudDeFrance, leVigan, epoch("2026-12-14T07:00:00Z"), false, setOf(ModeFilter.TRAIN, ModeFilter.URBAN)),
         )
         val modes = server.takeRequest().requestUrl!!.queryParameter("transitModes")!!
         assertFalse(modes.contains("COACH"))
         assertTrue(result.itineraries.isEmpty())
+    }
+
+    @Test
+    fun `chaque sorte de train se demande separement`() {
+        assertEquals(listOf("HIGHSPEED_RAIL"), MotisMapper.transitModes(setOf(ModeFilter.HIGH_SPEED)))
+        assertEquals(listOf("LONG_DISTANCE", "NIGHT_RAIL"), MotisMapper.transitModes(setOf(ModeFilter.INTERCITY)))
+        assertEquals(listOf("REGIONAL_RAIL", "SUBURBAN"), MotisMapper.transitModes(setOf(ModeFilter.REGIONAL)))
+        assertEquals(listOf("SUBWAY"), MotisMapper.transitModes(setOf(ModeFilter.METRO)))
+        assertEquals(listOf("TRAM"), MotisMapper.transitModes(setOf(ModeFilter.TRAM)))
+        assertTrue(MotisMapper.transitModes(setOf(ModeFilter.BIKE)).isEmpty())
+        val tout = MotisMapper.transitModes(ModeFilter.ALL_TRANSIT)
+        assertFalse("La voiture n'est jamais demandée", tout.any { it.contains("CAR") })
+        assertTrue(tout.containsAll(listOf("HIGHSPEED_RAIL", "REGIONAL_RAIL", "COACH", "BUS", "TRAM", "SUBWAY")))
+    }
+
+    @Test
+    fun `les anciens filtres des favoris gardent leur sens`() {
+        assertEquals(
+            setOf(ModeFilter.HIGH_SPEED, ModeFilter.INTERCITY, ModeFilter.REGIONAL, ModeFilter.METRO, ModeFilter.TRAM, ModeFilter.BUS),
+            ModeFilter.normalize(setOf(ModeFilter.TRAIN, ModeFilter.URBAN)),
+        )
+        assertEquals(
+            MotisMapper.transitModes(ModeFilter.TRAINS.toSet()),
+            MotisMapper.transitModes(setOf(ModeFilter.TRAIN)),
+        )
+    }
+
+    @Test
+    fun `une adresse sans arret proche relance la recherche avec une longue marche`() = runBlocking {
+        server.enqueue(MockResponse().setBody("""{"direct":[],"itineraries":[]}""").setHeader("Content-Type", "application/json"))
+        enqueue("plan_sud_de_france_le_vigan.json")
+        val result = client.plan(PlanRequest(sudDeFrance, leVigan, epoch("2026-12-14T07:00:00Z"), false, ModeFilter.ALL_TRANSIT))
+
+        val premiere = server.takeRequest().requestUrl!!
+        assertEquals(null, premiere.queryParameter("maxPreTransitTime"))
+        val seconde = server.takeRequest().requestUrl!!
+        assertEquals("3600", seconde.queryParameter("maxPreTransitTime"))
+        assertEquals("3600", seconde.queryParameter("maxPostTransitTime"))
+        assertEquals("3600", seconde.queryParameter("maxDirectTime"))
+        assertEquals("WALK", seconde.queryParameter("directModes"))
+        assertTrue(result.longWalk)
+        assertEquals(2, result.itineraries.size)
+    }
+
+    @Test
+    fun `entre deux arrets, pas de seconde recherche`() = runBlocking {
+        server.enqueue(MockResponse().setBody("""{"direct":[],"itineraries":[]}""").setHeader("Content-Type", "application/json"))
+        val result = client.plan(PlanRequest(sudDeFrance, gangesMairie, 0, false, ModeFilter.ALL_TRANSIT))
+        assertEquals(1, server.requestCount)
+        assertFalse(result.longWalk)
+        assertTrue(result.itineraries.isEmpty())
+    }
+
+    @Test
+    fun `les pages suivantes gardent la longue marche`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, ModeFilter.ALL_TRANSIT), pageCursor = "suite", longWalk = true)
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("suite", url.queryParameter("pageCursor"))
+        assertEquals("3600", url.queryParameter("maxPreTransitTime"))
     }
 
     @Test

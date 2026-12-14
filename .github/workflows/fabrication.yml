@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Fabrique l'APK à chaque demande de fusion et à chaque version publiée.
+# À chaque fusion dans la branche principale, publie toute seule une version
+# numérotée à trois chiffres (0.1.1, 0.1.2…) avec son APK.
 # L'APK est signé avec la clé stable si les secrets GitHub existent,
 # sinon avec une clé de test (installable, mais sans mise à jour par-dessus).
 name: Fabrication
@@ -20,7 +22,8 @@ permissions:
 
 concurrency:
   group: fabrication-${{ github.ref }}
-  cancel-in-progress: true
+  # Sur la branche principale, on laisse finir chaque fabrication : chacune publie une version.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   apk:
@@ -37,6 +40,26 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
+
+      - name: Choisir le numéro de version
+        id: version
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          ETIQUETTE: ${{ github.event.release.tag_name }}
+        run: |
+          base=$(grep -oP 'versionAffichee = "\K[^"]+' app/build.gradle.kts)
+          version="$base"
+          if [ "$EVENEMENT" = "push" ]; then
+            # Fusion dans la branche principale : numéro suivant après la dernière version v<base>.N publiée.
+            dernier=$(git ls-remote --tags origin "refs/tags/v${base}.*" \
+              | sed -n "s#.*refs/tags/v${base}\.\([0-9][0-9]*\)\$#\1#p" | sort -n | tail -1)
+            version="${base}.$(( ${dernier:-0} + 1 ))"
+          elif [ "$EVENEMENT" = "release" ]; then
+            version="${ETIQUETTE#v}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "PADPERMI_VERSION_NAME=$version" >> "$GITHUB_ENV"
+          echo "Version : $version" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Installer Java
         uses: actions/setup-java@v4
@@ -74,7 +97,7 @@ jobs:
       - name: Nommer l'APK
         id: apk
         run: |
-          version=$(grep -oP 'versionAffichee = "\K[^"]+' app/build.gradle.kts)
+          version="${{ steps.version.outputs.version }}"
           nom="padpermi-${version}${{ steps.cle.outputs.suffixe }}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$nom"
           echo "nom=$nom" >> "$GITHUB_OUTPUT"
@@ -91,6 +114,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.apk.outputs.nom }}" --clobber
+
+      - name: Publier la version
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          gh release create "v$version" "${{ steps.apk.outputs.nom }}" \
+            --target "$GITHUB_SHA" --title "Padpermi $version" --generate-notes
 
       - name: Effacer la clé
         if: always()

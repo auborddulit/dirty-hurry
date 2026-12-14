@@ -5,12 +5,14 @@
 package io.github.auborddulit.padpermi.ui.itineraire
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,8 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.Formats
-import io.github.auborddulit.padpermi.model.ModeFilter
-import io.github.auborddulit.padpermi.ui.components.CheckChip
 import io.github.auborddulit.padpermi.ui.components.LoadingBanner
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.PlaceRow
@@ -78,6 +78,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun ItineraireScreen(
     viewModel: TripSearchViewModel,
+    onOptions: () -> Unit,
     onSearch: () -> Unit,
     onMessage: (String) -> Unit,
 ) {
@@ -190,23 +191,26 @@ fun ItineraireScreen(
                     WhenPanel(dateTime = form.dateTime, onChange = viewModel::setDateTime)
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionTitle(stringResource(R.string.search_modes))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            ModeFilter.TRAIN to R.string.mode_train,
-                            ModeFilter.COACH to R.string.mode_coach,
-                            ModeFilter.URBAN to R.string.mode_urban,
-                            ModeFilter.BIKE to R.string.mode_bike,
-                        ).forEach { (mode, label) ->
-                            CheckChip(stringResource(label), selected = mode in form.modes, onClick = { viewModel.toggleMode(mode) })
-                        }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(c.card)
+                        .clickable(onClick = onOptions, role = Role.Button)
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.options_title), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            modesSummary(form.modes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.onSurfaceVariant,
+                        )
                     }
-                    Text(
-                        stringResource(R.string.search_no_car),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.onSurfaceVariant,
-                    )
+                    Icon(PadIcons.ChevronRight, contentDescription = null, tint = c.onSurfaceVariant)
                 }
 
                 PrimaryButton(

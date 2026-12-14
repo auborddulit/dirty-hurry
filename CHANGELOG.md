@@ -4,12 +4,18 @@
 
 ### Français
 
+- Options de trajet : un nouvel écran, ouvert depuis la recherche, avec un interrupteur par mode. Le train est séparé en trois : grande vitesse (TGV, Ouigo), grandes lignes (Intercités), régional (TER). Métro, tram et bus sont séparés aussi. Le choix est gardé d'une recherche à l'autre.
+- Adresse loin de tout arrêt : l'app propose maintenant des trajets avec une marche plus longue (jusqu'à une heure) pour rejoindre un arrêt, au lieu de ne rien trouver.
+- Une version est publiée automatiquement à chaque changement accepté (0.1.1, 0.1.2…).
 - Mes favoris : le bouton « ⋮ » de chaque favori permet de le supprimer, avec « Annuler » pendant quelques secondes.
 - Arrêts favoris : « Choisir les lignes » permet de cocher les lignes et les directions à suivre. Seules celles-ci apparaissent à l'accueil et dans les notifications.
 - Suggestions de recherche : seuls les lieux de France sont proposés, classés du plus proche au plus lointain de votre dernière position connue. Ce classement se fait sur le téléphone : la position n'est pas envoyée.
 
 ### English
 
+- Trip options: a new screen, opened from the search, with one switch per mode. Trains are split in three: high-speed (TGV, Ouigo), long-distance (Intercités), regional (TER). Metro, tram and bus are separate too. The choice is kept between searches.
+- Address far from any stop: the app now offers trips with a longer walk (up to one hour) to reach a stop, instead of finding nothing.
+- A version is published automatically for each accepted change (0.1.1, 0.1.2…).
 - My favourites: the “⋮” button on each favourite lets you delete it, with “Cancel” available for a few seconds.
 - Favourite stops: “Choose lines” lets you tick the lines and directions to follow. Only those appear on the home screen and in notifications.
 - Search suggestions: only places in France are offered, sorted from nearest to farthest from your last known position. Sorting happens on the phone: the position is not sent.

@@ -71,6 +71,7 @@ object PadIcons {
     val ArrowDown = icon("arrow-down", listOf("M12 5v14M6 13l6 6 6-6"), strokeWidth = 2.5f)
     val ChevronDown = icon("chevron-down", listOf("M6 9.5l6 6 6-6"))
     val ChevronUp = icon("chevron-up", listOf("M6 14.5l6-6 6 6"))
+    val ChevronRight = icon("chevron-right", listOf("M9.5 6l6 6-6 6"))
     val Walk = icon("walk", listOf(circle(13f, 4.5f, 1.6f), "M13 8.5l-3 3.5 3 3v5.5M10 12l-3 1M13 8.5l3 3 3 .8M10.5 16L8 21"))
     val Train = icon("train", listOf("M8 3.5h8a2.5 2.5 0 0 1 2.5 2.5v8.5a2.5 2.5 0 0 1-2.5 2.5H8a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 8 3.5z", "M5.5 10.5h13M9 14h.2M15 14h.2M8.5 17l-2 3.5M15.5 17l2 3.5"))
     val Tram = icon("tram", listOf("M8.5 6.5h7A2.5 2.5 0 0 1 18 9v6a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 15V9a2.5 2.5 0 0 1 2.5-2.5z", "M9 2.5h6M12 2.5v4M6 12h12M9.5 17.5l-1.5 3M14.5 17.5l1.5 3"))

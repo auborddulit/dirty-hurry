@@ -105,8 +105,32 @@ class MotisClient(
         return MotisMapper.stopBoard(decode<StopTimesDto>(get(url)), stopName)
     }
 
-    /** Calcul d'itinéraire. [pageCursor] sert à demander les trajets plus tôt ou plus tard. */
-    suspend fun plan(request: PlanRequest, pageCursor: String? = null, maxItineraries: Int? = null): PlanResult {
+    /**
+     * Calcul d'itinéraire. [pageCursor] sert à demander les trajets plus tôt ou plus tard.
+     *
+     * Quand le départ ou l'arrivée est une adresse et que rien ne ressort, c'est le plus souvent qu'aucun arrêt
+     * n'est à un quart d'heure de marche : la recherche est alors refaite en acceptant une longue marche
+     * ([longWalk]). Pour les pages suivantes, repasser le [PlanResult.longWalk] de la première réponse.
+     */
+    suspend fun plan(
+        request: PlanRequest,
+        pageCursor: String? = null,
+        maxItineraries: Int? = null,
+        longWalk: Boolean = false,
+    ): PlanResult {
+        val result = planOnce(request, pageCursor, maxItineraries, longWalk)
+        val hasAddress = request.from.id == null || request.to.id == null
+        if (longWalk || pageCursor != null || !hasAddress || result.itineraries.isNotEmpty()) return result
+        val wider = planOnce(request, null, maxItineraries, longWalk = true)
+        return if (wider.itineraries.isEmpty()) result else wider
+    }
+
+    private suspend fun planOnce(
+        request: PlanRequest,
+        pageCursor: String?,
+        maxItineraries: Int?,
+        longWalk: Boolean,
+    ): PlanResult {
         val bike = ModeFilter.BIKE in request.modes
         val street = if (bike) "WALK,BIKE" else "WALK"
         val url = url("/api/v6/plan") {
@@ -118,6 +142,11 @@ class MotisClient(
             addQueryParameter("directModes", street)
             addQueryParameter("preTransitModes", street)
             addQueryParameter("postTransitModes", street)
+            if (longWalk) {
+                addQueryParameter("maxPreTransitTime", MotisConfig.LONG_WALK_SECONDS.toString())
+                addQueryParameter("maxPostTransitTime", MotisConfig.LONG_WALK_SECONDS.toString())
+                addQueryParameter("maxDirectTime", MotisConfig.LONG_WALK_SECONDS.toString())
+            }
             addQueryParameter("language", language())
             if (maxItineraries != null) addQueryParameter("maxItineraries", maxItineraries.toString())
             if (pageCursor != null) addQueryParameter("pageCursor", pageCursor)
@@ -133,6 +162,7 @@ class MotisClient(
             itineraries = itineraries,
             previousCursor = dto.previousPageCursor.takeIf { it.isNotBlank() },
             nextCursor = dto.nextPageCursor.takeIf { it.isNotBlank() },
+            longWalk = longWalk,
         )
     }
 
