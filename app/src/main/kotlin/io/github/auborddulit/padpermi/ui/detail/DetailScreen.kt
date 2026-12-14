@@ -5,6 +5,25 @@
 package io.github.auborddulit.padpermi.ui.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import io.github.auborddulit.padpermi.ui.components.distanceText
+import io.github.auborddulit.padpermi.ui.components.kindIcon
+import io.github.auborddulit.padpermi.ui.components.kindName
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,13 +104,20 @@ fun DetailScreen(
     val removed = stringResource(R.string.favorite_trip_removed)
     val status = Delays.itineraryStatus(itinerary.legs)
     val legs = detailLegs(itinerary)
+    val communes by viewModel.communes.collectAsStateWithLifecycle()
+    val walkSeconds = itinerary.legs.filter { it.kind == VehicleKind.WALK }.sumOf { it.durationSeconds }
+    val summary = stringResource(
+        R.string.joined_with_dot, durationText(itinerary.durationSeconds), transfersText(itinerary.transfers),
+    )
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
             title = stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
-            subtitle = stringResource(
-                R.string.joined_with_dot, durationText(itinerary.durationSeconds), transfersText(itinerary.transfers),
-            ),
+            subtitle = if (walkSeconds >= 60) {
+                stringResource(R.string.joined_with_dot, summary, stringResource(R.string.detail_walk_total, durationText(walkSeconds)))
+            } else {
+                summary
+            },
             onBack = onBack,
         )
         Column(
@@ -113,7 +139,12 @@ fun DetailScreen(
             Column(Modifier.padding(horizontal = 4.dp)) {
                 legs.forEachIndexed { index, leg ->
                     val previous = legs.getOrNull(index - 1)
-                    TimelineStep(leg = leg, previous = previous, first = index == 0)
+                    TimelineStep(
+                        leg = leg,
+                        previous = previous,
+                        first = index == 0,
+                        commune = communes[Formats.pointKey(leg.from)],
+                    )
                 }
                 val last = legs.last()
                 val late = last.end - last.scheduledEnd >= 60
@@ -121,9 +152,9 @@ fun DetailScreen(
                     time = Formats.hourMinute(last.end),
                     timeColor = if (late) Pad.colors.late else Pad.colors.onSurface,
                     endpoint = true,
-                    railColor = null,
+                    railKind = null,
                 ) {
-                    Text(last.toName, style = MaterialTheme.typography.titleMedium)
+                    StopName(last.toName, communes[Formats.pointKey(last.to)])
                     Text(
                         if (late) stringResource(R.string.detail_arrival_planned, Formats.hourMinute(last.scheduledEnd))
                         else stringResource(R.string.detail_arrival),
@@ -156,7 +187,7 @@ fun DetailScreen(
 }
 
 @Composable
-private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean) {
+private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: String?) {
     val c = Pad.colors
     val status = leg.status
     val late = status?.kind == StatusKind.LATE || status?.kind == StatusKind.CANCELLED
@@ -164,9 +195,9 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean) {
         time = Formats.hourMinute(leg.start),
         timeColor = if (late) c.late else c.onSurface,
         endpoint = first,
-        railColor = if (leg.kind == VehicleKind.COACH || leg.kind == VehicleKind.TRAIN) c.onSurface else c.outline,
+        railKind = leg.kind,
     ) {
-        Text(leg.fromName, style = MaterialTheme.typography.titleMedium)
+        StopName(leg.fromName, commune)
         if (previous != null) {
             val waitMinutes = ((leg.start - previous.end) / 60).toInt()
             Text(
@@ -189,10 +220,20 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean) {
             Text(
                 if (leg.isTransit && leg.headsign.isNotBlank()) {
                     stringResource(R.string.detail_direction, leg.headsign, duration)
+                } else if (!leg.isTransit && leg.distanceMeters != null && leg.distanceMeters > 0) {
+                    stringResource(R.string.detail_towards_distance, leg.toName, distanceText(leg.distanceMeters), duration)
                 } else {
                     stringResource(R.string.detail_towards, leg.toName, duration)
                 },
                 style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        val network = leg.line?.network.orEmpty()
+        if (leg.isTransit && network.isNotBlank()) {
+            Text(
+                stringResource(R.string.joined_with_dot, kindName(leg.kind), network),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant,
             )
         }
         if (status != null) {
@@ -207,22 +248,86 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean) {
                 StatusLabel(status)
             }
         }
+        if (leg.intermediateStops.isNotEmpty()) IntermediateStops(leg)
     }
 }
 
-/** Une ligne de la frise : heure, point, trait vers l'étape suivante, contenu. */
+/** Nom d'un arrêt, suivi de sa commune en gris quand le nom ne la dit pas déjà. */
+@Composable
+private fun StopName(name: String, commune: String?) {
+    val shown = Formats.communeToShow(name, commune)
+    val suffix = if (shown != null) stringResource(R.string.place_area_suffix, shown) else ""
+    Text(
+        buildAnnotatedString {
+            append(name)
+            withStyle(SpanStyle(color = Pad.colors.onSurfaceVariant, fontWeight = FontWeight.Normal)) { append(suffix) }
+        },
+        style = MaterialTheme.typography.titleMedium,
+    )
+}
+
+/** Ligne à toucher qui déplie la liste des arrêts traversés, avec leur heure de passage. */
+@Composable
+private fun IntermediateStops(leg: Leg) {
+    val c = Pad.colors
+    var open by rememberSaveable(leg.start, leg.fromName) { mutableStateOf(false) }
+    val count = leg.intermediateStops.size
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(
+                    onClickLabel = stringResource(if (open) R.string.detail_stops_hide else R.string.detail_stops_show),
+                    role = Role.Button,
+                ) { open = !open },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                if (open) PadIcons.ChevronUp else PadIcons.ChevronDown,
+                contentDescription = null,
+                tint = c.onSurface,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                pluralStringResource(R.plurals.detail_stops, count, count),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        if (open) {
+            leg.intermediateStops.forEach { stop ->
+                HorizontalDivider(color = c.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) { },
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(Formats.hourMinute(stop.time), style = MaterialTheme.typography.bodyMedium)
+                    Text(stop.name, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Une ligne de la frise : heure, point, trait vers l'étape suivante avec le pictogramme du mode, contenu.
+ * La marche et le vélo sont en pointillé, les transports en trait plein épais.
+ */
 @Composable
 private fun TimelineRow(
     time: String,
     timeColor: Color,
     endpoint: Boolean,
-    railColor: Color?,
+    railKind: VehicleKind?,
     content: @Composable () -> Unit,
 ) {
     val c = Pad.colors
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(time, style = MaterialTheme.typography.titleMedium, color = timeColor, modifier = Modifier.width(48.dp))
-        Column(Modifier.width(14.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.width(26.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier
                     .padding(top = 5.dp)
@@ -231,19 +336,49 @@ private fun TimelineRow(
                     .background(if (endpoint) c.accent else c.surface)
                     .border(2.dp, c.onSurface, CircleShape),
             )
-            if (railColor != null) {
+            if (railKind != null) {
+                val transit = railKind != VehicleKind.WALK && railKind != VehicleKind.BIKE
+                val railColor = if (transit) c.onSurface else c.outline
                 Box(
                     Modifier
                         .padding(vertical = 2.dp)
-                        .width(4.dp)
+                        .fillMaxWidth()
                         .weight(1f)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(railColor),
-                )
+                        .drawBehind {
+                            val x = size.width / 2
+                            if (transit) {
+                                drawLine(railColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 6.dp.toPx(), cap = StrokeCap.Round)
+                            } else {
+                                val dot = 4.dp.toPx()
+                                drawLine(
+                                    railColor,
+                                    Offset(x, dot / 2),
+                                    Offset(x, size.height - dot / 2),
+                                    strokeWidth = dot,
+                                    cap = StrokeCap.Round,
+                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(0f, dot * 2.2f)),
+                                )
+                            }
+                        },
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    // Décoratif : le mode est déjà écrit dans l'étape.
+                    Box(
+                        Modifier
+                            .padding(top = 14.dp)
+                            .size(26.dp)
+                            .clip(CircleShape)
+                            .background(c.surface)
+                            .border(2.dp, c.onSurface, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(kindIcon(railKind), contentDescription = null, tint = c.onSurface, modifier = Modifier.size(16.dp))
+                    }
+                }
             }
         }
         Column(
-            Modifier.weight(1f).padding(bottom = if (railColor != null) 20.dp else 0.dp),
+            Modifier.weight(1f).padding(bottom = if (railKind != null) 20.dp else 0.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             content()

@@ -94,6 +94,7 @@ internal data class LegDto(
     val legGeometry: PolylineDto = PolylineDto(),
     val alerts: List<AlertDto> = emptyList(),
     val distance: Double? = null,
+    val intermediateStops: List<PlaceDto> = emptyList(),
 )
 
 @Serializable

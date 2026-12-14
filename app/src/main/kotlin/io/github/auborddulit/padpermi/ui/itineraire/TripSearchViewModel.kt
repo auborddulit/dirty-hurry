@@ -6,6 +6,7 @@ package io.github.auborddulit.padpermi.ui.itineraire
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.auborddulit.padpermi.ui.detail.detailLegs
 import io.github.auborddulit.padpermi.data.FavoriteTrip
 import io.github.auborddulit.padpermi.data.RecentSearch
 import io.github.auborddulit.padpermi.data.Store
@@ -75,6 +76,12 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
 
     private val _selected = MutableStateFlow<Itinerary?>(null)
     val selected: StateFlow<Itinerary?> = _selected.asStateFlow()
+
+    private val _communes = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    /** Communes des arrêts du trajet affiché, par clé de point (voir Formats.pointKey). */
+    val communes: StateFlow<Map<String, String>> = _communes.asStateFlow()
+    private var communeJob: Job? = null
 
     val recents = store.recents
     val favoriteTrips = store.favoriteTrips
@@ -198,6 +205,26 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
 
     fun select(itinerary: Itinerary) {
         _selected.value = itinerary
+        loadCommunes(itinerary)
+    }
+
+    /** Demande au serveur la commune de chaque arrêt du trajet, l'une après l'autre. Sans réponse, rien ne s'affiche. */
+    private fun loadCommunes(itinerary: Itinerary) {
+        communeJob?.cancel()
+        val legs = detailLegs(itinerary)
+        val points = (legs.map { it.from } + listOfNotNull(legs.lastOrNull()?.to)).distinctBy(Formats::pointKey)
+        communeJob = viewModelScope.launch {
+            for (point in points) {
+                val key = Formats.pointKey(point)
+                if (key in _communes.value) continue
+                val commune = try {
+                    motis.communeAt(point)
+                } catch (_: MotisException) {
+                    null
+                } ?: continue
+                _communes.value = _communes.value + (key to commune)
+            }
+        }
     }
 
     /** Ajoute ou retire le trajet affiché des favoris. Renvoie vrai s'il est maintenant favori. */

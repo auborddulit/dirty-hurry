@@ -63,6 +63,16 @@ class MotisClient(
         return matches.map(MotisMapper::place).filter { it.name.isNotBlank() }.distinctBy { it.key }
     }
 
+    /** Nom de la commune où se trouve un point, ou rien si le serveur ne la connaît pas. */
+    suspend fun communeAt(point: GeoPoint): String? {
+        val url = url("/api/v1/reverse-geocode") {
+            addQueryParameter("place", "${point.lat},${point.lon}")
+            addQueryParameter("numResults", "1")
+            addQueryParameter("language", language())
+        }
+        return MotisMapper.commune(decode<List<MatchDto>>(get(url)))
+    }
+
     /** Arrêts dans un carré de [halfSpanDegrees] autour d'une position. */
     suspend fun stopsAround(center: GeoPoint, halfSpanDegrees: Double): List<Place> {
         val url = url("/api/v6/map/stops") {

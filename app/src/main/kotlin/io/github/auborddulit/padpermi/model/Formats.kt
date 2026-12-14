@@ -70,6 +70,22 @@ object Formats {
     /** Distance arrondie pour l'affichage : mètres à la dizaine, puis kilomètres à une décimale. */
     data class DisplayDistance(val kilometers: Boolean, val value: Double)
 
+    /** Clé d'un point, pour retrouver sa commune déjà demandée au serveur. */
+    fun pointKey(point: GeoPoint): String = "%.4f,%.4f".format(java.util.Locale.ROOT, point.lat, point.lon)
+
+    private fun plain(text: String): String =
+        java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .lowercase(java.util.Locale.ROOT)
+            .replace(Regex("[^a-z0-9]+"), " ")
+            .trim()
+
+    /** La commune à écrire après un nom d'arrêt, ou rien si le nom la contient déjà (« LE VIGAN - Gaujac »). */
+    fun communeToShow(stopName: String, commune: String?): String? {
+        if (commune.isNullOrBlank()) return null
+        return commune.takeUnless { " ${plain(stopName)} ".contains(" ${plain(commune)} ") }
+    }
+
     fun displayDistance(distanceMeters: Int): DisplayDistance =
         if (distanceMeters < 1000) {
             DisplayDistance(false, ((distanceMeters / 10.0).roundToInt() * 10).toDouble())

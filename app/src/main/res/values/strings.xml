@@ -52,8 +52,8 @@
     </plurals>
     <string name="day_today">Today</string>
     <string name="day_tomorrow">Tomorrow</string>
-    <string name="distance_m">%1$d m</string>
-    <string name="distance_km">%1$s km</string>
+    <string name="distance_m">%1$d\u00A0m</string>
+    <string name="distance_km">%1$s\u00A0km</string>
     <string name="approach_walk">%1$d min on foot</string>
     <string name="approach_bike">%1$d min by bike</string>
 
@@ -219,4 +219,15 @@
         <item>OkHttp — Apache-2.0</item>
         <item>MapLibre Native Android — BSD-2-Clause</item>
     </string-array>
+
+    <!-- Trip details: walking, town, intermediate stops -->
+    <string name="detail_walk_total">%1$s on foot</string>
+    <string name="detail_towards_distance">to %1$s · %2$s · %3$s</string>
+    <string name="place_area_suffix">, %1$s</string>
+    <plurals name="detail_stops">
+        <item quantity="one">%d intermediate stop</item>
+        <item quantity="other">%d intermediate stops</item>
+    </plurals>
+    <string name="detail_stops_show">Show stops</string>
+    <string name="detail_stops_hide">Hide stops</string>
 </resources>

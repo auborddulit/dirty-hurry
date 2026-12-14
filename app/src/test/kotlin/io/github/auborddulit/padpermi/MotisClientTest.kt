@@ -201,6 +201,35 @@ class MotisClientTest {
     }
 
     @Test
+    fun `les arrets intermediaires et la distance a pied d'un trajet sont lus`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        val time = epoch("2026-12-14T07:00:00Z")
+        val legs = client.plan(PlanRequest(sudDeFrance, leVigan, time, arriveBy = false, modes = allModes)).itineraries.first().legs
+
+        val tram = legs.first { it.isTransit }
+        assertEquals(21, tram.intermediateStops.size)
+        assertEquals("Odysseum", tram.intermediateStops.first().name)
+        assertEquals(epoch("2026-12-14T10:59:00Z"), tram.intermediateStops.first().time)
+        assertEquals("TaM", tram.line?.network)
+        assertTrue(tram.intermediateStops.zipWithNext().all { (a, b) -> a.time <= b.time })
+
+        val walk = legs.first()
+        assertEquals(310, walk.distanceMeters)
+        assertTrue(walk.intermediateStops.isEmpty())
+    }
+
+    @Test
+    fun `la commune d'un arret est demandee par ses coordonnees`() = runBlocking {
+        enqueue("reverse_geocode_gare_sud_de_france.json")
+        val commune = client.communeAt(GeoPoint(43.597042, 3.9220638))
+
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("/api/v1/reverse-geocode", url.encodedPath)
+        assertEquals("43.597042,3.9220638", url.queryParameter("place"))
+        assertEquals("Montpellier", commune)
+    }
+
+    @Test
     fun `le retard d'un car est porte par le trajet et nomme la ligne`() = runBlocking {
         enqueue("plan_retard_retouche.json")
         val result = client.plan(PlanRequest(sudDeFrance, leVigan, epoch("2026-12-14T07:00:00Z"), false, allModes))
