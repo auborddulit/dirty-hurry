@@ -64,6 +64,8 @@ private const val LAYER_STOPS_SELECTED = "padpermi-stops-selected"
  * Carte MapLibre sur fond OpenStreetMap. Les couleurs viennent du thème.
  * [fitTo] : points à garder visibles au premier affichage.
  * [focus] : quand il change, la carte glisse pour montrer ces points ; nul, elle revient à [fitTo].
+ * [refit] : chaque fois que ce nombre change, la carte revient à [focus] ou, à défaut, à [fitTo].
+ * [onMovedByUser] : appelé quand l'utilisateur déplace ou zoome la carte du doigt.
  */
 @Composable
 fun PadpermiMap(
@@ -74,11 +76,13 @@ fun PadpermiMap(
     modifier: Modifier = Modifier,
     onMarkerClick: ((String) -> Unit)? = null,
     focus: List<GeoPoint>? = null,
+    refit: Int = 0,
+    onMovedByUser: (() -> Unit)? = null,
 ) {
     val colors = Pad.colors
     // La carte est recréée quand le thème change, pour charger le fond clair ou sombre.
     key(colors.isDark, colors.accent) {
-        MapHost(lines, markers, fitTo, description, colors, modifier, onMarkerClick, focus)
+        MapHost(lines, markers, fitTo, description, colors, modifier, onMarkerClick, focus, refit, onMovedByUser)
     }
 }
 
@@ -92,6 +96,8 @@ private fun MapHost(
     modifier: Modifier,
     onMarkerClick: ((String) -> Unit)?,
     focus: List<GeoPoint>?,
+    refit: Int,
+    onMovedByUser: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -101,6 +107,8 @@ private fun MapHost(
     var readyMap by remember { mutableStateOf<MapLibreMap?>(null) }
     // Le premier cadrage est fait à la création ; on ne bouge ensuite que si [focus] change.
     var lastFocus by remember { mutableStateOf(focus) }
+    var lastRefit by remember { mutableStateOf(refit) }
+    val currentMoved by rememberUpdatedState(onMovedByUser)
 
     val mapView = remember {
         MapLibre.getInstance(context)
@@ -138,6 +146,9 @@ private fun MapHost(
                 addLayers(loaded, colors)
                 style = loaded
             }
+            map.addOnCameraMoveStartedListener { reason ->
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) currentMoved?.invoke()
+            }
             map.addOnMapClickListener { point ->
                 val click = currentClick ?: return@addOnMapClickListener false
                 val screen = map.projection.toScreenLocation(point)
@@ -168,6 +179,13 @@ private fun MapHost(
         val map = readyMap ?: return@LaunchedEffect
         if (focus == lastFocus) return@LaunchedEffect
         lastFocus = focus
+        fitCamera(map, focus ?: fitTo, paddingPx, animated = true)
+    }
+
+    LaunchedEffect(readyMap, refit) {
+        val map = readyMap ?: return@LaunchedEffect
+        if (refit == lastRefit) return@LaunchedEffect
+        lastRefit = refit
         fitCamera(map, focus ?: fitTo, paddingPx, animated = true)
     }
 
