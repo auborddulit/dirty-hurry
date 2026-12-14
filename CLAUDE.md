@@ -101,5 +101,7 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Clé d'un trajet enregistré** : toujours `tripKey(from, to, via)` (`data/Store.kt`), jamais une concaténation à la main.
 - **Quoi de neuf** : `CHANGELOG.md` est copié dans l'app à la fabrication (tâche `copierJournal`) et lu par `Changelog.parse`. Garde sa forme : `## version — date`, puis `### Français` et `### English`, une ligne par changement commençant par `- `.
 - **Fichier calendrier** : fabriqué par `CalendarFile` (texte pur, essayé sans téléphone) et prêté à l'agenda par le `FileProvider` déclaré dans le manifeste (dossier `cache/calendar` seulement).
+- **En-tête d'écran** (`ScreenHeader`) : `actions` pour des boutons à icône en haut à droite, `onEdit` pour rendre le titre touchable (crayon). Dans les essais, on trouve ce titre touchable par le libellé de son action (`SemanticsActions.OnClick`), pas par un texte.
+- **Revenir à la vue d'ensemble d'une carte** : paramètre `refit` de `PadpermiMap` (un compteur) ; `onMovedByUser` signale un déplacement au doigt. Le bouton rond `FitRouteButton` est essayé seul dans `PanneauEtapesTest`.
 - **Essais qui dépendent de l'heure ou de la position** : `DetailEtDepartsTest` affiche seuls la frise, les lignes de départ et les cartes de trajet, avec une heure et une position données ; `ParcoursTest` a un second parcours avec l'autorisation de position accordée.
 
