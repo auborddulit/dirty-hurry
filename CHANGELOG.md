@@ -1,5 +1,15 @@
 # Journal des changements · Changelog
 
+## À venir · Unreleased
+
+### Français
+
+- Suggestions de recherche : seuls les lieux de France sont proposés, classés du plus proche au plus lointain de votre dernière position connue. Ce classement se fait sur le téléphone : la position n'est pas envoyée.
+
+### English
+
+- Search suggestions: only places in France are offered, sorted from nearest to farthest from your last known position. Sorting happens on the phone: the position is not sent.
+
 ## 0.1 — 2026-12-14
 
 ### Français

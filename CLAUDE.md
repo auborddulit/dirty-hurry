@@ -85,3 +85,5 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Dates des réponses d'exemple** : elles datent du 14 décembre 2026. `ParcoursTest` décale leurs dates à demain (`demain()`), sinon l'app écarte les départs passés et l'essai échoue selon le jour. Fais de même pour tout nouvel essai qui dépend de « maintenant ».
 - **Commune d'un arrêt** : `/api/v6/plan` ne la donne pas. Elle vient de `/api/v1/reverse-geocode` (zone marquée `default`), un appel par arrêt, gardé en mémoire dans `TripSearchViewModel`. `Formats.communeToShow` évite de la répéter quand le nom de l'arrêt la contient.
 - **Distances dans les textes** : espace insécable aussi (« 310 m »).
+- **Suggestions de recherche** : `MotisMapper.suggestions` ne garde que la France (zone de niveau administratif 2 nommée « France ») et classe par distance à `Locator.lastKnown`. Ce tri se fait sur le téléphone : ne jamais envoyer cette position au serveur depuis la recherche.
+- **Branche de travail déjà en demande de fusion** : avant de repartir de `main`, vérifie que la branche n'a pas une demande de fusion encore ouverte, sinon tu écraserais son contenu.

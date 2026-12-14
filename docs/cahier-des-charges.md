@@ -214,6 +214,7 @@ Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Cr
 | Favoris, recherches récentes, réglages | Restent sur le téléphone | Fonctionnement de l'app |
 | Départ, arrivée et heure d'une recherche | Envoyés au serveur de calcul | Calculer l'itinéraire |
 | Position du téléphone | Envoyée au serveur de calcul, seulement à l'ouverture de « Autour de moi » | Trouver les arrêts proches |
+| Dernière position connue du téléphone | Reste sur le téléphone ; lue seulement si l'autorisation de position a déjà été donnée | Classer les suggestions de recherche par proximité |
 | Identité, contacts, publicité, mesure d'audience | Rien n'est collecté | Sans objet |
 
 L'autorisation de localisation n'est demandée qu'au premier usage de « Autour de moi », avec une phrase qui explique l'envoi de la position au serveur. L'app reste utilisable si elle est refusée.
@@ -285,3 +286,4 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Commune d'un arrêt | Écrite en gris après le nom de l'arrêt, sauf si le nom la contient déjà (« LE VIGAN - Gaujac ») ; rien ne s'affiche si le serveur ne répond pas | Le calcul d'itinéraire ne donne pas la commune : il faut la demander à part, arrêt par arrêt |
 | Arrêts intermédiaires | Le nombre affiché compte les arrêts traversés, sans la montée ni la descente ; la liste est repliée par défaut | Garde le détail court |
 | Réseau d'une ligne | Écrit en toutes lettres tel que le serveur le donne (« TaM », « Herault Transport »), sans logo ni couleur de réseau | Respecte la règle sur les marques des réseaux |
+| Suggestions de recherche | Seuls les lieux de France sont proposés. Ils sont classés du plus proche au plus lointain de la dernière position connue du téléphone, quand l'autorisation de position a déjà été donnée ; sinon l'ordre du serveur est gardé. Vaut pour Départ, Arrivée et « Arrêt ou gare » | Évite les homonymes à l'étranger et met en tête ce qui est près de soi. Conséquence : une gare étrangère (Barcelone, Portbou) ne peut plus être choisie |
