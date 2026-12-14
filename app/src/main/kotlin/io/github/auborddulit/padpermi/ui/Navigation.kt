@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,8 +58,10 @@ import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
 import io.github.auborddulit.padpermi.location.Locator
 import io.github.auborddulit.padpermi.ui.reglages.NouveautesScreen
 import io.github.auborddulit.padpermi.ui.reglages.ReglagesScreen
+import io.github.auborddulit.padpermi.model.SearchLinks
 import io.github.auborddulit.padpermi.ui.theme.Pad
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Les onze écrans de l'app. */
@@ -86,7 +89,7 @@ private enum class Tab(val route: String, val label: Int, val icon: ImageVector,
 }
 
 @Composable
-fun PadpermiRoot(app: PadpermiApp) {
+fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Unit = {}) {
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -109,6 +112,21 @@ fun PadpermiRoot(app: PadpermiApp) {
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(message)
         }
+    }
+
+    // Lien reçu d'une autre application : lisible, il ouvre la recherche déjà remplie ; sinon, l'accueil.
+    LaunchedEffect(link) {
+        if (link == null) return@LaunchedEffect
+        // À l'ouverture de l'app, les écrans ne sont pas encore en place : on attend le premier.
+        nav.currentBackStackEntryFlow.first()
+        val wanted = SearchLinks.parse(link)
+        if (wanted != null) {
+            search.openLink(wanted)
+            nav.openTab(Routes.ITINERAIRE)
+        } else {
+            nav.openTab(Routes.FAVORIS)
+        }
+        onLinkHandled()
     }
 
     Scaffold(

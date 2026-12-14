@@ -1,0 +1,794 @@
+[
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "MONTPELLIER - Gare St Roch",
+        "id": "fr-reseau-lio-occitanie_34S03392",
+        "lat": 43.60442,
+        "lon": 3.878821,
+        "country": "FR",
+        "zip": "34000;34070;34080;34090",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hérault",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Centre",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gares",
+                "adminLevel": 11.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -28.350000381469727,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 2.607269834697945e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "Montpellier Saint-Roch",
+        "id": "es-RENFE-Larga-Distancia-y-AVE_87173",
+        "lat": 43.60485,
+        "lon": 3.880491,
+        "level": 0.0,
+        "country": "FR",
+        "zip": "34000;34070;34080;34090",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hérault",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Centre",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gares",
+                "adminLevel": 11.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -20.328027725219727,
+        "modes": [
+            "HIGHSPEED_RAIL",
+            "LONG_DISTANCE",
+            "REGIONAL_RAIL",
+            "TRAM",
+            "BUS"
+        ],
+        "importance": 0.002346933586522937
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "Montpellier - Sabines Bus Station",
+        "id": "eu-blablacar-bus_XMT",
+        "lat": 43.584232,
+        "lon": 3.860007,
+        "country": "FR",
+        "zip": "34000;34070;34080;34090",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hérault",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Croix d'Argent",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Croix d'Argent",
+                "adminLevel": 11.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -12.34999942779541,
+        "modes": [
+            "COACH"
+        ],
+        "importance": 8.580934081692249e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "MONTPELLIER - STATION TRAMWAY OCCI",
+        "id": "fr-reseau-lio-occitanie_1001973",
+        "lat": 43.63526,
+        "lon": 3.847873,
+        "country": "FR",
+        "zip": "34000;34070;34080;34090",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hérault",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Hôpitaux-Facultés",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hôpitaux-Facultés",
+                "adminLevel": 11.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -12.09999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.3854202734364662e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "CHAPELLE ST ROCH",
+        "id": "fr-ce-jeu-de-donnees-contient-la-liste-des-arrets-des-horaires-et-des-parcours-theoriques-du-reseau-de-transport-urbain-et-interurbain-de-vrm_1:L_PCSR16",
+        "lat": 45.11923,
+        "lon": 5.047801,
+        "country": "FR",
+        "zip": "26380",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Auvergne-Rhône-Alpes",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Drôme",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Valence",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Peyrins",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -11.09999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.9344261090736836e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "Chapelle St Roch",
+        "id": "fr-ilevia-localisation-des-arrets-bus-metro-et-tram-gtfs_1155",
+        "lat": 50.66809000000001,
+        "lon": 3.072411,
+        "country": "FR",
+        "zip": "59520",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hauts-de-France",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Département du Nord",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Lille",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Marquette-lez-Lille",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -11.09999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.5054881259857211e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "FROIDTHIER Chapelle St-Roch",
+        "id": "be-tec_tec:s-froidthierchapellestroch",
+        "lat": 50.68511200000001,
+        "lon": 5.8809594999999995,
+        "country": "BE",
+        "zip": "4890",
+        "tz": "Europe/Brussels",
+        "areas": [
+            {
+                "name": "Belgique",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Wallonie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Liège",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Verviers",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Thimister-Clermont",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Clermont",
+                "adminLevel": 9.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -8.949999809265137,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 2.3781549884915876e-07
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "SAINT-HUBERT Chapelle St-Roch",
+        "id": "be-tec_tec:s-sainthubertchapellestroch",
+        "lat": 50.01898,
+        "lon": 5.375884999999999,
+        "country": "BE",
+        "zip": "6870",
+        "tz": "Europe/Brussels",
+        "areas": [
+            {
+                "name": "Belgique",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Wallonie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Luxembourg",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Neufchâteau",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Saint-Hubert",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Saint-Hubert",
+                "adminLevel": 9.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -8.699999809265137,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.370339305140078e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "Grés de Montpellier",
+        "id": "fr-offre-de-transport-tam-en-temps-reel-gtfs-rt-urbain-et-suburbain_45119",
+        "lat": 43.592957000000006,
+        "lon": 3.8234365,
+        "country": "FR",
+        "zip": "34430",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hérault",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Saint-Jean-de-Védas",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -8.100000381469727,
+        "modes": [
+            "TRAM",
+            "BUS"
+        ],
+        "importance": 6.402021972462535e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                11.0
+            ],
+            [
+                12.0,
+                2.0
+            ],
+            [
+                15.0,
+                4.0
+            ]
+        ],
+        "name": "Avenue de Montpellier",
+        "id": "fr-reseau-bus-sete-agglopole-mobilite_GIGAMON1",
+        "lat": 43.499550000000006,
+        "lon": 3.714209,
+        "country": "FR",
+        "zip": "34770",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hérault",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montpellier",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gigean",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -7.599999904632568,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 2.7682303880283143e-06
+    }
+]

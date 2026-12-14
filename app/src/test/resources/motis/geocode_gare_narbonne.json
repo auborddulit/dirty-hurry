@@ -1,0 +1,653 @@
+[
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "Narbonne",
+        "id": "es-RENFE-Larga-Distancia-y-AVE_87088",
+        "lat": 43.190254,
+        "lon": 3.005716,
+        "country": "FR",
+        "zip": "11100",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Aude",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -21.21908950805664,
+        "modes": [
+            "HIGHSPEED_RAIL",
+            "LONG_DISTANCE",
+            "REGIONAL_RAIL",
+            "BUS"
+        ],
+        "importance": 0.0019162461394444108
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "Narbonne",
+        "id": "fr-eveole-douai-reseau-bus-du-syndicat-mixte-des-transports-du-douaisis-smtd_11104",
+        "lat": 50.35669699999999,
+        "lon": 3.0975230000000002,
+        "country": "FR",
+        "zip": "59450",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Hauts-de-France",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Département du Nord",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Douai",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Sin-le-Noble",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -18.600000381469727,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.8191434719483368e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "Narbonne",
+        "id": "fr-fil-bleu-syndicat-des-mobilites-gtfs-gtfs-rt_TTR:AC-NARBB",
+        "lat": 47.327034,
+        "lon": 0.6486575000000001,
+        "country": "FR",
+        "zip": "37300",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Centre-Val de Loire",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Indre-et-Loire",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Tours",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Joué-lès-Tours",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -18.600000381469727,
+        "modes": [],
+        "importance": 0.0
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "Narbonne",
+        "id": "fr-lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-scolaire-1-3_ZOS:02444-8308100C",
+        "lat": 43.60334,
+        "lon": 6.78388,
+        "country": "FR",
+        "zip": "83440",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Provence-Alpes-Côte d'Azur",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Var",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Draguignan",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Montauroux",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -18.600000381469727,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.8082678252540063e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "Narbonne - Croix Sud",
+        "id": "eu-blablacar-bus_NRB",
+        "lat": 43.165257000000004,
+        "lon": 2.988403,
+        "country": "FR",
+        "zip": "11100",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Aude",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -17.599998474121094,
+        "modes": [
+            "COACH"
+        ],
+        "importance": 0.00017096614465117455
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "NARBONNE - Les Halles",
+        "id": "fr-reseau-lio-occitanie_11S03238",
+        "lat": 43.18113,
+        "lon": 3.0056439999999998,
+        "country": "FR",
+        "zip": "11100",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Aude",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -17.349998474121094,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 7.772506478431751e-07
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "Narbonne - Bus Station",
+        "id": "eu-flixbus_dcc2e668-9603-11e6-9066-549f350fcb0c",
+        "lat": 43.188328000000006,
+        "lon": 3.003347,
+        "country": "FR",
+        "zip": "11100",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Aude",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -17.099998474121094,
+        "modes": [
+            "COACH"
+        ],
+        "importance": 0.00015117235307116061
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "Les Hauts de Narbonne",
+        "id": "fr-offre-de-transport-communaute-dagglomeration-le-grand-narbonne__2742",
+        "lat": 43.164170000000006,
+        "lon": 2.9728299999999996,
+        "country": "FR",
+        "zip": "11100",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Aude",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -16.849998474121094,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.3069701708445791e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "NARBONNE PLAGE Théâtre",
+        "id": "fr-offre-de-transport-communaute-dagglomeration-le-grand-narbonne__2891",
+        "lat": 43.16176,
+        "lon": 3.16529,
+        "country": "FR",
+        "zip": "11100",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Aude",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -16.599998474121094,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 2.9857444587833015e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ]
+        ],
+        "name": "NARBONNE - Gare Routière",
+        "id": "fr-reseau-lio-occitanie_11S03152",
+        "lat": 43.188297,
+        "lon": 3.0035600000000002,
+        "country": "FR",
+        "zip": "11100",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Aude",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Narbonne",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -16.599998474121094,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.1435445230745245e-05
+    }
+]

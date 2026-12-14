@@ -97,6 +97,9 @@ internal object MotisMapper {
         return if (near == null) french else french.sortedBy { Formats.distanceMeters(near, GeoPoint(it.lat, it.lon)) }
     }
 
+    /** Vrai si des trains s'arrêtent à cet arrêt. */
+    fun hasTrains(match: MatchDto): Boolean = match.modes.any { it in RAIL_MODES }
+
     fun place(match: MatchDto): Place = Place(
         name = match.name,
         id = match.id.takeIf { match.type == "STOP" && it.isNotBlank() },

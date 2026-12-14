@@ -24,6 +24,8 @@ internal data class MatchDto(
     val lat: Double = 0.0,
     val lon: Double = 0.0,
     val areas: List<AreaDto> = emptyList(),
+    /** Modes de transport qui desservent l'arrêt. */
+    val modes: List<String> = emptyList(),
 )
 
 @Serializable
