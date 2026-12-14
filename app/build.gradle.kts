@@ -27,7 +27,8 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = (System.getenv("PADPERMI_VERSION_CODE") ?: "1").toInt()
-        versionName = versionAffichee
+        // La fabrication GitHub donne le numéro complet (0.1.3) ; ailleurs, on garde le numéro de base.
+        versionName = System.getenv("PADPERMI_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: versionAffichee
         // Téléphones et tablettes ARM seulement : l'APK pèse deux fois moins lourd.
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
