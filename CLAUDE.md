@@ -92,3 +92,4 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Filtres de modes** : `ModeFilter` garde les anciens noms `TRAIN` et `URBAN` uniquement pour relire les favoris enregistrés avant ; ne les supprime pas, et passe toujours par `ModeFilter.normalize`.
 - **Longue marche** : `MotisClient.plan` relance seul la recherche avec une heure de marche quand une adresse ne donne rien ; pour les pages « plus tôt / plus tard », repasser `longWalk` de la première réponse.
 - **Version publiée par la fabrication** : une version créée par GitHub Actions ne déclenche pas d'autre fabrication ; l'APK est donc joint dans la même fabrication (étape « Publier la version »).
+- **Carte du trajet** : le panneau des étapes (`TripStepsPanel`) est essayé seul dans `PanneauEtapesTest`, puisque la carte MapLibre ne s'affiche pas sans téléphone. Le déplacement de la carte vers une étape passe par le paramètre `focus` de `PadpermiMap`.
