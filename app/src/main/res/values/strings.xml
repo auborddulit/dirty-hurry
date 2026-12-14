@@ -169,6 +169,9 @@
 
     <!-- Maps -->
     <string name="map_trip_description">Map of the route: %1$s</string>
+    <string name="map_steps_hide">Hide steps</string>
+    <string name="map_steps_show">Show steps</string>
+    <string name="map_step_shown">Step shown on the map</string>
     <string name="map_stops_description">Map of the %1$d stops around you. The selected stop is described below the map.</string>
 
     <!-- Departures -->

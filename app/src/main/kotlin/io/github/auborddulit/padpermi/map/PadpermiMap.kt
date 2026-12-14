@@ -48,7 +48,8 @@ import org.maplibre.geojson.Point
 /** Aspect d'un tronçon : pointillé (marche, vélo), trait moyen (réseau urbain), trait fort (car, train). */
 enum class LineStyle { DOTTED, URBAN, MAIN }
 
-enum class MarkerKind { ENDPOINT, TRANSFER, STOP, STOP_SELECTED, USER }
+/** LINE : numéro de ligne écrit sur le tracé, sans point. */
+enum class MarkerKind { ENDPOINT, TRANSFER, STOP, STOP_SELECTED, USER, LINE }
 
 data class MapLine(val points: List<GeoPoint>, val style: LineStyle)
 
@@ -62,6 +63,7 @@ private const val LAYER_STOPS_SELECTED = "padpermi-stops-selected"
 /**
  * Carte MapLibre sur fond OpenStreetMap. Les couleurs viennent du thème.
  * [fitTo] : points à garder visibles au premier affichage.
+ * [focus] : quand il change, la carte glisse pour montrer ces points ; nul, elle revient à [fitTo].
  */
 @Composable
 fun PadpermiMap(
@@ -71,11 +73,12 @@ fun PadpermiMap(
     description: String,
     modifier: Modifier = Modifier,
     onMarkerClick: ((String) -> Unit)? = null,
+    focus: List<GeoPoint>? = null,
 ) {
     val colors = Pad.colors
     // La carte est recréée quand le thème change, pour charger le fond clair ou sombre.
     key(colors.isDark, colors.accent) {
-        MapHost(lines, markers, fitTo, description, colors, modifier, onMarkerClick)
+        MapHost(lines, markers, fitTo, description, colors, modifier, onMarkerClick, focus)
     }
 }
 
@@ -88,12 +91,16 @@ private fun MapHost(
     colors: PadpermiColors,
     modifier: Modifier,
     onMarkerClick: ((String) -> Unit)?,
+    focus: List<GeoPoint>?,
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val paddingPx = with(LocalDensity.current) { 56.dpToPx() }
     val currentClick by rememberUpdatedState(onMarkerClick)
     var style by remember { mutableStateOf<Style?>(null) }
+    var readyMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    // Le premier cadrage est fait à la création ; on ne bouge ensuite que si [focus] change.
+    var lastFocus by remember { mutableStateOf(focus) }
 
     val mapView = remember {
         MapLibre.getInstance(context)
@@ -125,7 +132,8 @@ private fun MapHost(
             map.uiSettings.isTiltGesturesEnabled = false
             map.uiSettings.isLogoEnabled = false
             map.uiSettings.isAttributionEnabled = true
-            fitCamera(map, fitTo, paddingPx)
+            fitCamera(map, focus ?: fitTo, paddingPx)
+            readyMap = map
             map.setStyle(Style.Builder().fromUri(if (colors.isDark) MapConfig.STYLE_DARK else MapConfig.STYLE_LIGHT)) { loaded ->
                 addLayers(loaded, colors)
                 style = loaded
@@ -156,23 +164,28 @@ private fun MapHost(
         loaded.getSourceAs<GeoJsonSource>(SOURCE_MARKERS)?.setGeoJson(markerFeatures(markers))
     }
 
+    LaunchedEffect(readyMap, focus) {
+        val map = readyMap ?: return@LaunchedEffect
+        if (focus == lastFocus) return@LaunchedEffect
+        lastFocus = focus
+        fitCamera(map, focus ?: fitTo, paddingPx, animated = true)
+    }
+
     AndroidView(factory = { mapView }, modifier = modifier.semantics { contentDescription = description })
 }
 
 private fun Int.dpToPx(): Float = this * android.content.res.Resources.getSystem().displayMetrics.density
 
-private fun fitCamera(map: MapLibreMap, points: List<GeoPoint>, paddingPx: Float) {
+private fun fitCamera(map: MapLibreMap, points: List<GeoPoint>, paddingPx: Float, animated: Boolean = false) {
     val distinct = points.distinct()
-    when {
-        distinct.isEmpty() -> Unit
-        distinct.size == 1 -> map.moveCamera(
-            CameraUpdateFactory.newLatLngZoom(LatLng(distinct[0].lat, distinct[0].lon), 15.0),
+    val update = when {
+        distinct.isEmpty() -> return
+        distinct.size == 1 -> CameraUpdateFactory.newLatLngZoom(LatLng(distinct[0].lat, distinct[0].lon), 15.0)
+        else -> CameraUpdateFactory.newLatLngBounds(
+            LatLngBounds.Builder().includes(distinct.map { LatLng(it.lat, it.lon) }).build(), paddingPx.toInt(),
         )
-        else -> {
-            val bounds = LatLngBounds.Builder().includes(distinct.map { LatLng(it.lat, it.lon) }).build()
-            map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, paddingPx.toInt()))
-        }
     }
+    if (animated) map.animateCamera(update, 600) else map.moveCamera(update)
 }
 
 private fun lineFeatures(lines: List<MapLine>): FeatureCollection = FeatureCollection.fromFeatures(
@@ -279,6 +292,20 @@ private fun addLayers(style: Style, c: PadpermiColors) {
             PropertyFactory.textOffset(arrayOf(0f, 0.9f)),
             PropertyFactory.textOptional(true),
         ).withFilter(Expression.any(kindIs(MarkerKind.ENDPOINT), kindIs(MarkerKind.TRANSFER))),
+    )
+
+    // Numéro de ligne posé sur son tronçon : texte clair cerné de sombre, comme une pastille.
+    style.addLayer(
+        SymbolLayer("padpermi-line-labels", SOURCE_MARKERS).withProperties(
+            PropertyFactory.textField(Expression.get("label")),
+            PropertyFactory.textFont(arrayOf(MapConfig.LABEL_FONT_BOLD)),
+            PropertyFactory.textSize(14f),
+            PropertyFactory.textColor(surface),
+            PropertyFactory.textHaloColor(on),
+            PropertyFactory.textHaloWidth(3f),
+            PropertyFactory.textAllowOverlap(true),
+            PropertyFactory.textIgnorePlacement(true),
+        ).withFilter(kindIs(MarkerKind.LINE)),
     )
 }
 

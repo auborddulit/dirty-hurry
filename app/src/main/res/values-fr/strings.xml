@@ -170,6 +170,9 @@
 
     <!-- Cartes -->
     <string name="map_trip_description">Tracé du trajet : %1$s</string>
+    <string name="map_steps_hide">Réduire les étapes</string>
+    <string name="map_steps_show">Afficher les étapes</string>
+    <string name="map_step_shown">Étape montrée sur la carte</string>
     <string name="map_stops_description">Carte des %1$d arrêts autour de vous. L’arrêt sélectionné est décrit sous la carte.</string>
 
     <!-- Départs -->
