@@ -97,6 +97,27 @@ fun dayText(epochSeconds: Long, now: Long): String =
         else -> DateTimeFormatter.ofPattern("EEE d MMM", appLocale()).format(Formats.localDate(epochSeconds))
     }
 
+/** « 310 m » ou « 2,1 km ». */
+@Composable
+fun distanceText(distanceMeters: Int): String {
+    val d = Formats.displayDistance(distanceMeters)
+    return if (d.kilometers) {
+        stringResource(R.string.distance_km, String.format(appLocale(), "%.1f", d.value))
+    } else {
+        stringResource(R.string.distance_m, d.value.toInt())
+    }
+}
+
+/** Pictogramme d'un mode de transport, pour la frise du détail. */
+fun kindIcon(kind: VehicleKind): androidx.compose.ui.graphics.vector.ImageVector = when (kind) {
+    VehicleKind.WALK -> PadIcons.Walk
+    VehicleKind.BIKE -> PadIcons.Bike
+    VehicleKind.TRAIN, VehicleKind.METRO -> PadIcons.Train
+    VehicleKind.TRAM -> PadIcons.Tram
+    VehicleKind.COACH, VehicleKind.BUS -> PadIcons.Bus
+    VehicleKind.FERRY, VehicleKind.OTHER -> PadIcons.Route
+}
+
 /** « 120 m · 2 min à pied » ou « 2,1 km · 9 min à vélo ». */
 @Composable
 fun approachText(distanceMeters: Int): String {

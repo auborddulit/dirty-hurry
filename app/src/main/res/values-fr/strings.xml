@@ -52,8 +52,8 @@
     </plurals>
     <string name="day_today">Aujourd’hui</string>
     <string name="day_tomorrow">Demain</string>
-    <string name="distance_m">%1$d m</string>
-    <string name="distance_km">%1$s km</string>
+    <string name="distance_m">%1$d\u00A0m</string>
+    <string name="distance_km">%1$s\u00A0km</string>
     <string name="approach_walk">%1$d min à pied</string>
     <string name="approach_bike">%1$d min à vélo</string>
 
@@ -209,4 +209,16 @@
     <string name="about_libraries">Bibliothèques libres utilisées</string>
     <string name="about_libraries_show">Afficher la liste</string>
     <string name="about_libraries_hide">Masquer la liste</string>
+
+    <!-- Détail d'un trajet : marche, commune, arrêts intermédiaires -->
+    <string name="detail_walk_total">%1$s à pied</string>
+    <string name="detail_towards_distance">vers %1$s · %2$s · %3$s</string>
+    <string name="place_area_suffix">, %1$s</string>
+    <plurals name="detail_stops">
+        <item quantity="one">%d arrêt intermédiaire</item>
+        <item quantity="many">%d arrêts intermédiaires</item>
+        <item quantity="other">%d arrêts intermédiaires</item>
+    </plurals>
+    <string name="detail_stops_show">Afficher les arrêts</string>
+    <string name="detail_stops_hide">Masquer les arrêts</string>
 </resources>

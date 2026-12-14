@@ -50,7 +50,7 @@ L'app compte neuf écrans, organisés autour de trois onglets en bas : Favoris, 
 | Mes favoris (accueil) | Trajets favoris avec prochain départ et état ; arrêts favoris avec leurs prochains passages | Ouvrir un trajet ou un arrêt ; bouton flottant « Nouvel itinéraire » ; roue des réglages |
 | Recherche d'itinéraire | Départ, arrivée, Partir ou Arriver, date et heure, modes de transport, recherches récentes | Inverser départ et arrivée ; choisir date et heure ; Chercher |
 | Trajets proposés | Liste de trajets : heures, durée, modes, correspondances, état | Trajets plus tôt, trajets plus tard ; ouvrir un trajet |
-| Détail d'un trajet | Étapes une à une, heure d'arrivée et attente à chaque correspondance, alerte éventuelle | Voir sur la carte ; ajouter aux favoris ou retirer |
+| Détail d'un trajet | Durée, correspondances et temps total à pied ; étapes une à une sur une frise (pictogramme du mode, marche en pointillé, transport en trait plein) ; commune de chaque arrêt ; distance des marches ; réseau de chaque ligne ; heure d'arrivée et attente à chaque correspondance ; alerte éventuelle | Déplier les arrêts intermédiaires d'une étape ; voir sur la carte ; ajouter aux favoris ou retirer |
 | Carte du trajet | Tracé par mode, arrêts de correspondance, légende | Retour au détail |
 | Départs | Champ « Arrêt ou gare », arrêts autour de moi avec distance et lignes | Chercher un arrêt ; ouvrir la carte ; ouvrir un arrêt |
 | Prochains départs d'un arrêt | Passages à venir, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris |
@@ -108,6 +108,7 @@ La présence de ces trois sources dans Transitous a été vérifiée dans sa con
 | --- | --- |
 | Chercher un arrêt ou une adresse | `/api/v1/geocode` |
 | Arrêts autour d'une position | `/api/v6/map/stops`, puis `/api/v6/stop` pour les lignes des six arrêts les plus proches |
+| Commune d'un arrêt, dans le détail d'un trajet | `/api/v1/reverse-geocode`, un appel par arrêt du trajet, gardé en mémoire |
 | Prochains départs d'un arrêt | `/api/v6/stoptimes` |
 | Calcul d'itinéraire | `/api/v6/plan` |
 | Détail et tracé d'un trajet | `/api/v6/trip` (prévu dans le code, pas encore utilisé à l'écran : le tracé vient déjà avec l'itinéraire) |
@@ -281,4 +282,6 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Fichier APK | Pour téléphones ARM (la quasi-totalité), code non compressé | Fichier plus petit ; les messages d'erreur restent lisibles |
 | Police | Police du téléphone (Roboto) | Aucune police à embarquer ni licence à suivre |
 | APK sans clé stable | Tant que les secrets de signature n'existent pas, l'APK est signé par une clé de test qui change à chaque fabrication, et son nom finit par « -test » | L'app reste installable pour essai ; il faudra désinstaller avant chaque nouvelle version de test |
-
+| Commune d'un arrêt | Écrite en gris après le nom de l'arrêt, sauf si le nom la contient déjà (« LE VIGAN - Gaujac ») ; rien ne s'affiche si le serveur ne répond pas | Le calcul d'itinéraire ne donne pas la commune : il faut la demander à part, arrêt par arrêt |
+| Arrêts intermédiaires | Le nombre affiché compte les arrêts traversés, sans la montée ni la descente ; la liste est repliée par défaut | Garde le détail court |
+| Réseau d'une ligne | Écrit en toutes lettres tel que le serveur le donne (« TaM », « Herault Transport »), sans logo ni couleur de réseau | Respecte la règle sur les marques des réseaux |

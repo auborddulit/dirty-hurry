@@ -24,6 +24,9 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -61,14 +64,26 @@ class ParcoursTest {
                     "/api/v6/plan" -> "plan_retard_retouche.json"
                     "/api/v6/stop" -> "stop_ganges_mairie.json"
                     "/api/v6/map/stops" -> "map_stops_ganges.json"
+                    "/api/v1/reverse-geocode" -> "reverse_geocode_gare_sud_de_france.json"
                     else -> return MockResponse().setResponseCode(404)
                 }
-                return MockResponse().setBody(javaClass.getResource("/motis/$file")!!.readText())
+                return MockResponse().setBody(demain(javaClass.getResource("/motis/$file")!!.readText()))
             }
         }
         server.start()
         app = ApplicationProvider.getApplicationContext()
         app.motis = MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString())
+    }
+
+    /**
+     * Les réponses d'exemple datent du 14 décembre 2026. On décale leurs dates à demain,
+     * sinon l'app écarte à juste titre des départs déjà passés et l'essai dépend du jour où il tourne.
+     */
+    private fun demain(body: String): String {
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(1))
+        return Regex("""(\d{4}-\d{2}-\d{2})T""").replace(body) { match ->
+            LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
+        }
     }
 
     @After
@@ -118,7 +133,15 @@ class ParcoursTest {
             compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
             waitForText("Retard de 4 min", substring = true)
             compose.onNodeWithText("608 a environ 4 min de retard", substring = true, ignoreCase = true, useUnmergedTree = true).assertExists()
+            // Total à pied, distance, réseau, commune et arrêts intermédiaires.
+            compose.onNodeWithText("à pied", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("vers Gare Sud de France · 310", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Tram · TaM", useUnmergedTree = true).assertExists()
+            waitForText("Gare Sud de France, Montpellier")
             capture("05-detail")
+            compose.onNodeWithText("21 arrêts intermédiaires", useUnmergedTree = true).performClick()
+            waitForText("Odysseum")
+            capture("05b-detail-arrets")
             compose.onNodeWithText("Ajouter aux favoris", useUnmergedTree = true).performScrollTo().performClick()
             waitForText("Dans mes favoris")
             capture("06-detail-favori")

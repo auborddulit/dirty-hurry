@@ -13,6 +13,7 @@ import io.github.auborddulit.padpermi.model.Line
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.StopBoard
+import io.github.auborddulit.padpermi.model.StopPass
 import io.github.auborddulit.padpermi.model.VehicleKind
 import java.time.Instant
 
@@ -80,6 +81,10 @@ internal object MotisMapper {
         area = match.areas.firstOrNull { it.default }?.name,
         isStop = match.type == "STOP",
     )
+
+    /** Commune d'un lieu : la zone que le serveur marque comme zone par défaut. */
+    fun commune(matches: List<MatchDto>): String? =
+        matches.firstNotNullOfOrNull { match -> match.areas.firstOrNull { it.default }?.name?.takeIf { it.isNotBlank() } }
 
     fun place(dto: PlaceDto): Place = Place(name = dto.name, id = dto.stopId, lat = dto.lat, lon = dto.lon)
 
@@ -151,6 +156,10 @@ internal object MotisMapper {
             path = Polyline.decode(dto.legGeometry.points, dto.legGeometry.precision),
             alerts = dto.alerts.map(::alertText).filter { it.isNotBlank() }.distinct(),
             distanceMeters = dto.distance?.toInt(),
+            intermediateStops = dto.intermediateStops.mapNotNull { stop ->
+                val passage = time(stop.arrival) ?: time(stop.departure) ?: return@mapNotNull null
+                stop.name.takeIf { it.isNotBlank() }?.let { StopPass(it, passage) }
+            },
         )
     }
 }

@@ -58,6 +58,9 @@ data class StopBoard(
 
 data class GeoPoint(val lat: Double, val lon: Double)
 
+/** Passage à un arrêt traversé sans y descendre. */
+data class StopPass(val name: String, val time: Long)
+
 data class Leg(
     val kind: VehicleKind,
     val line: Line?,
@@ -74,6 +77,8 @@ data class Leg(
     val path: List<GeoPoint>,
     val alerts: List<String>,
     val distanceMeters: Int?,
+    /** Arrêts traversés entre la montée et la descente, dans l'ordre. */
+    val intermediateStops: List<StopPass> = emptyList(),
 ) {
     val isTransit: Boolean get() = kind != VehicleKind.WALK && kind != VehicleKind.BIKE
     val durationSeconds: Long get() = end - start

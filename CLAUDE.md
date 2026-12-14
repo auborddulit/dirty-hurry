@@ -82,3 +82,6 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Signature** : la fabrication lit quatre secrets GitHub (`PADPERMI_KEYSTORE_BASE64`, `PADPERMI_KEYSTORE_PASSWORD`, `PADPERMI_KEY_ALIAS`, `PADPERMI_KEY_PASSWORD`). Sans eux, l'APK est signé par une clé de test et son nom finit par `-test`.
 - **Durées et heures dans les textes** : utiliser des espaces insécables (`\u00A0`) pour éviter une coupure du type « 1 / h 15 ».
 - **Animations** : elles vivent dans `ui/components/Loading.kt` (mascotte qui marche, silhouettes d'attente, fondu `loadingFade`). Garde-les discrètes et courtes, sans information portée par le mouvement seul. Les essais Compose coupent d'eux-mêmes les animations sans fin : elles n'apparaissent pas en mouvement dans les captures.
+- **Dates des réponses d'exemple** : elles datent du 14 décembre 2026. `ParcoursTest` décale leurs dates à demain (`demain()`), sinon l'app écarte les départs passés et l'essai échoue selon le jour. Fais de même pour tout nouvel essai qui dépend de « maintenant ».
+- **Commune d'un arrêt** : `/api/v6/plan` ne la donne pas. Elle vient de `/api/v1/reverse-geocode` (zone marquée `default`), un appel par arrêt, gardé en mémoire dans `TripSearchViewModel`. `Formats.communeToShow` évite de la répéter quand le nom de l'arrêt la contient.
+- **Distances dans les textes** : espace insécable aussi (« 310 m »).

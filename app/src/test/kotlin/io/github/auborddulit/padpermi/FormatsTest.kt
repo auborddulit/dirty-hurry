@@ -16,6 +16,17 @@ import java.time.LocalDateTime
 
 /** Heures, durées, distances et décodage des tracés. */
 class FormatsTest {
+    @Test
+    fun `la commune n'est ecrite que si le nom de l'arret ne la dit pas deja`() {
+        assertEquals("Montpellier", Formats.communeToShow("Gare Sud de France", "Montpellier"))
+        assertEquals("Fuilla", Formats.communeToShow("Villefranche - Vernet-les-Bains", "Fuilla"))
+        assertEquals(null, Formats.communeToShow("LE VIGAN - Gaujac", "Le Vigan"))
+        assertEquals(null, Formats.communeToShow("Montpellier Sud de France", "Montpellier"))
+        assertEquals(null, Formats.communeToShow("SAINT-GÉLY-DU-FESC - Mairie", "Saint-Gély-du-Fesc"))
+        assertEquals(null, Formats.communeToShow("Gare Sud de France", null))
+        assertEquals(null, Formats.communeToShow("Gare Sud de France", " "))
+    }
+
     private fun epoch(iso: String) = Instant.parse(iso).epochSecond
 
     @Test

@@ -4,10 +4,12 @@
 
 ### Français
 
+- Détail d'un trajet enrichi : arrêts intermédiaires à déplier, distance de chaque marche et temps total à pied, frise avec un pictogramme par mode (marche en pointillé), commune de chaque arrêt, réseau de chaque ligne.
 - Chargements animés : la mascotte marche dans le bandeau « Recherche en cours… », des silhouettes de la liste attendue battent doucement, et les résultats arrivent par un fondu court.
 
 ### English
 
+- Richer trip details: expandable intermediate stops, distance of each walk and total walking time, timeline with one pictogram per mode (dotted for walking), town of each stop, network of each line.
 - Animated loading: the mascot walks in the “Searching…” banner, soft placeholders hint at the coming list, and results fade in.
 
 ## 0.1 — 2026-12-13
