@@ -35,6 +35,7 @@ La version 1 couvre six fonctions ; d'autres sont remises à plus tard.
 | Arrêts autour de moi | Oui | Liste des arrêts proches par géolocalisation, et carte de ces arrêts. |
 | Carte d'un trajet | Oui | Tracé du trajet et de ses correspondances sur une carte. |
 | Notifications | Oui | Alerte en cas de retard ou de suppression sur un favori. |
+| Recherche demandée par une autre application | Oui | The French Tchou (billets de train) ouvre Padpermi sur une recherche déjà remplie avec une gare et une heure. Les deux applications se parlent par un lien, sur le téléphone ; aucun serveur, aucun compte (ticket n° 13). |
 | Carte des cars en direct | Plus tard | Position des véhicules liO. Le flux existe, mais le serveur de calcul ne le traite pas. |
 | Widget d'écran d'accueil | Plus tard | Prochains départs d'un arrêt favori. |
 | Choisir un lieu sur la carte | Plus tard | Appui long : « Partir d'ici », « Aller ici » (ticket n° 10). |
@@ -60,6 +61,20 @@ L'app compte onze écrans, organisés autour de trois onglets en bas : Favoris, 
 | Carte des arrêts proches | Position de l'utilisateur, arrêts alentour, fiche de l'arrêt sélectionné | Sélectionner un arrêt ; voir ses départs |
 | Réglages et À propos | Couleur d'accent, thème, notifications, langue, version, licence, auteur, code source, sources des données | Changer chaque réglage ; ouvrir « Quoi de neuf » |
 | Quoi de neuf | Le journal des changements, version par version, dans la langue de l'app | Retour aux réglages |
+
+### Recherche demandée par une autre application
+
+Lien convenu avec The French Tchou : `padpermi://itineraire?gare=…&heure=…&sens=…`. Si ce format change ici, il doit changer aussi dans l'autre application.
+
+| Élément | Valeur |
+| --- | --- |
+| `gare` | Nom de la gare tel que l'autre application le connaît (« Montpellier Saint-Roch ») |
+| `heure` | Date et heure, fuseau Europe/Paris, au format `2026-12-20T08:02` |
+| `sens` | `arriver` : la gare va dans « Arrivée », heure en « Arriver ». `partir` : la gare va dans « Départ », heure en « Partir » |
+
+- La gare est cherchée parmi les arrêts seulement. Elle est choisie seule quand un arrêt en France porte le même nom (sans tenir compte des majuscules, des accents, des tirets, ni de « St » pour « Saint ») et que des trains s'y arrêtent. Deux arrêts de même nom à moins d'un kilomètre l'un de l'autre comptent pour la même gare. Dans tous les autres cas, la liste des arrêts trouvés s'affiche et l'utilisateur choisit.
+- L'autre champ reste vide : le curseur y est placé, avec « Ma position » et les lieux enregistrés. Aucune recherche d'itinéraire ne part avant ce choix ; dès qu'il est fait, elle part toute seule.
+- Un lien incomplet ou illisible ouvre l'accueil, sans message d'erreur.
 
 ### Règles d'affichage du temps réel
 
@@ -112,6 +127,7 @@ La présence de ces trois sources dans Transitous a été vérifiée dans sa con
 | --- | --- |
 | Chercher un arrêt ou une adresse | `/api/v1/geocode` |
 | Arrêts autour d'une position | `/api/v6/map/stops`, puis `/api/v6/stop` pour les lignes des six arrêts les plus proches |
+| Retrouver la gare demandée par une autre application | `/api/v1/geocode`, arrêts seulement, un appel par lien reçu |
 | Commune d'un arrêt, dans le détail d'un trajet | `/api/v1/reverse-geocode`, un appel par arrêt du trajet, gardé en mémoire |
 | Prochains départs d'un arrêt | `/api/v6/stoptimes` |
 | Départs suivants d'une étape, dans le détail d'un trajet | `/api/v6/plan` d'arrêt à arrêt, sans correspondance (`maxTransfers=0`) ; un appel par étape, seulement quand l'utilisateur touche « Suivants », gardé en mémoire tant que le trajet reste affiché |
@@ -221,6 +237,7 @@ Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Cr
 | Départ, arrivée et heure d'une recherche | Envoyés au serveur de calcul | Calculer l'itinéraire |
 | Position du téléphone | Envoyée au serveur de calcul dans deux cas seulement : à l'ouverture de « Autour de moi », et quand « Ma position » est choisie comme départ ou arrivée d'une recherche (y compris en touchant un lieu enregistré à l'accueil, ce que l'écran annonce) | Trouver les arrêts proches ; calculer un trajet depuis ou vers l'endroit où l'on est |
 | Position pendant un trajet | Reste sur le téléphone ; lue toutes les vingt secondes, seulement quand le détail ou la carte d'un trajet en cours est à l'écran et que l'autorisation est déjà donnée | Afficher « Vous êtes ici » sur la frise et sur la carte |
+| Gare et heure reçues d'une autre application (The French Tchou) | Le nom de la gare est envoyé au serveur de calcul pour retrouver l'arrêt ; la recherche part ensuite comme n'importe quelle autre. Rien d'autre du billet n'arrive dans Padpermi, et Padpermi ne renvoie rien | Remplir la recherche à la place de l'utilisateur |
 | Lieux enregistrés | Restent sur le téléphone | Retrouver ses adresses par leur nom |
 | Trajet partagé ou mis au calendrier | Remis à l'application choisie par l'utilisateur (messagerie, agenda) ; l'app n'a pas accès à l'agenda | Partager ou noter un trajet |
 | Dernière position connue du téléphone | Reste sur le téléphone ; lue seulement si l'autorisation de position a déjà été donnée | Classer les suggestions de recherche par proximité |
