@@ -4,6 +4,13 @@
 
 package io.github.auborddulit.padpermi
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import io.github.auborddulit.padpermi.ui.detail.CalendarDialog
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import android.provider.CalendarContract
+import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -216,5 +223,44 @@ class DetailEtDepartsTest {
         }
         println("ETIQUETTES " + list.map { Triple(it.durationSeconds / 60, it.transfers, labels[it.id]) })
         compose.onRoot().captureRoboImage("build/captures/33-trajets-etiquettes.png")
+    }
+
+    @Test
+    fun `le calendrier propose les vehicules un par un et remplit le rendez-vous de l'agenda`() {
+        val itinerary = trajet()
+        val context = ApplicationProvider.getApplicationContext<PadpermiApp>()
+        val events = TripExport.calendarEvents(context, itinerary, "Villefranche", "Ganges")
+        assertTrue(events.size >= 2)
+
+        // Ce que reçoit l'agenda : un nouveau rendez-vous, avec ses heures, son titre, son lieu et sa description.
+        val intent = TripExport.insertIntent(events[1])
+        assertEquals(Intent.ACTION_INSERT, intent.action)
+        assertEquals(CalendarContract.Events.CONTENT_URI, intent.data)
+        assertEquals(events[1].start * 1000, intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0))
+        assertEquals(events[1].end * 1000, intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, 0))
+        assertEquals(events[1].title, intent.getStringExtra(CalendarContract.Events.TITLE))
+        assertEquals(events[1].location, intent.getStringExtra(CalendarContract.Events.EVENT_LOCATION))
+        assertEquals(events[1].description, intent.getStringExtra(CalendarContract.Events.DESCRIPTION))
+
+        var sent by mutableStateOf(emptySet<Int>())
+        var closed = false
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                CalendarDialog(events, sent, onAdd = { sent = sent + it }, onDismiss = { closed = true })
+            }
+        }
+        events.forEachIndexed { index, _ ->
+            compose.onNodeWithText("Ajouter le rendez-vous ${index + 1}", useUnmergedTree = true).assertExists()
+        }
+        compose.onNodeWithText("Ajouter le rendez-vous 1", useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        assertEquals(setOf(0), sent)
+        // Le premier est marqué par une coche et des mots ; les suivants restent à ajouter.
+        compose.onNodeWithText("Ouvert dans l’agenda", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Ajouter le rendez-vous 1", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Ajouter le rendez-vous 2", useUnmergedTree = true).assertExists()
+        captureScreenRoboImage("build/captures/34-calendrier-un-par-un.png")
+        compose.onNodeWithText("Terminé", useUnmergedTree = true).performClick()
+        assertTrue(closed)
     }
 }

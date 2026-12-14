@@ -298,7 +298,7 @@
     <string name="detail_refreshed">Trajet mis à jour</string>
     <string name="detail_refresh_gone">Le serveur ne propose plus ce trajet.</string>
     <string name="detail_refresh_failed">Mise à jour impossible. Vérifiez votre connexion.</string>
-    <string name="detail_calendar_none">Aucune application de ce téléphone ne sait ouvrir un fichier calendrier.</string>
+    <string name="detail_calendar_none">Aucune application de ce téléphone ne sait ajouter un rendez-vous.</string>
     <string name="detail_updated_pull">Mis à jour à %1$s · tirez vers le bas pour mettre à jour</string>
     <string name="here">Vous êtes ici</string>
     <string name="here_at">Vous êtes ici, à %1$s</string>
@@ -328,4 +328,10 @@
     <string name="results_edit">Modifier cette recherche</string>
     <string name="detail_calendar_add">Ajouter au calendrier</string>
     <string name="map_fit_route">Voir tout le trajet</string>
+    <string name="action_done">Terminé</string>
+    <string name="calendar_dialog_hint">Un rendez-vous par véhicule. « Ajouter » ouvre votre agenda sur un rendez-vous déjà rempli : il reste à l’enregistrer, puis à revenir ici pour le suivant.</string>
+    <string name="calendar_dialog_item">%1$d. %2$s</string>
+    <string name="calendar_dialog_add">Ajouter le rendez-vous %1$d</string>
+    <string name="calendar_dialog_sent">Ouvert dans l’agenda</string>
+    <string name="calendar_dialog_again">Ouvrir à nouveau</string>
 </resources>

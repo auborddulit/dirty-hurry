@@ -7,6 +7,7 @@ package io.github.auborddulit.padpermi.ui.detail
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.provider.CalendarContract
 import androidx.core.content.FileProvider
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.CalendarEvent
@@ -142,11 +143,32 @@ object TripExport {
     }
 
     /**
-     * Écrit le fichier calendrier et le confie à l'application d'agenda du téléphone, qui demande confirmation.
-     * Sans application d'agenda, le fichier est proposé au partage. Renvoie faux si rien ne peut l'ouvrir.
+     * Ouvre l'agenda du téléphone sur un nouveau rendez-vous déjà rempli ; l'utilisateur n'a plus qu'à l'enregistrer.
+     * Un rendez-vous à la fois : beaucoup d'agendas ne lisent que le premier d'un fichier qui en contient plusieurs.
+     * Aucune autorisation n'est nécessaire. Sans agenda qui sache le faire, le rendez-vous part en fichier calendrier.
+     * Renvoie faux si rien ne peut l'ouvrir.
      */
-    fun openCalendar(context: Context, itinerary: Itinerary, fromName: String, toName: String): Boolean {
-        val content = CalendarFile.build(calendarEvents(context, itinerary, fromName, toName), System.currentTimeMillis() / 1000)
+    fun addToCalendar(context: Context, event: CalendarEvent): Boolean {
+        try {
+            context.startActivity(insertIntent(event))
+            return true
+        } catch (_: ActivityNotFoundException) {
+            // Pas d'agenda qui accepte un rendez-vous tout prêt : on essaie le fichier.
+        }
+        return openCalendarFile(context, event)
+    }
+
+    fun insertIntent(event: CalendarEvent): Intent = Intent(Intent.ACTION_INSERT)
+        .setData(CalendarContract.Events.CONTENT_URI)
+        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.start * 1000)
+        .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.end * 1000)
+        .putExtra(CalendarContract.Events.TITLE, event.title)
+        .putExtra(CalendarContract.Events.EVENT_LOCATION, event.location)
+        .putExtra(CalendarContract.Events.DESCRIPTION, event.description)
+
+    /** Écrit un fichier calendrier d'un seul rendez-vous et le confie à une application qui sait l'ouvrir. */
+    private fun openCalendarFile(context: Context, event: CalendarEvent): Boolean {
+        val content = CalendarFile.build(listOf(event), System.currentTimeMillis() / 1000)
         val folder = File(context.cacheDir, "calendar").apply { mkdirs() }
         val file = File(folder, "trajet-padpermi.ics").apply { writeText(content, Charsets.UTF_8) }
         val uri = FileProvider.getUriForFile(context, authority(context), file)
