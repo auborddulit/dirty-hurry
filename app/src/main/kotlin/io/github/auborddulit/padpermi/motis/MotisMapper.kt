@@ -42,19 +42,27 @@ internal object MotisMapper {
 
     /** Modes MOTIS à demander pour un jeu de filtres. Vide : aucun transport en commun. */
     fun transitModes(filters: Set<ModeFilter>): List<String> {
+        val chosen = ModeFilter.normalize(filters)
         val modes = LinkedHashSet<String>()
-        if (ModeFilter.TRAIN in filters) {
-            modes += listOf("HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "SUBURBAN")
-        }
-        if (ModeFilter.COACH in filters) modes += listOf("COACH", "BUS")
-        if (ModeFilter.URBAN in filters) modes += listOf("TRAM", "SUBWAY", "BUS", "FUNICULAR", "AERIAL_LIFT", "FERRY", "OTHER")
+        if (ModeFilter.HIGH_SPEED in chosen) modes += "HIGHSPEED_RAIL"
+        if (ModeFilter.INTERCITY in chosen) modes += listOf("LONG_DISTANCE", "NIGHT_RAIL")
+        if (ModeFilter.REGIONAL in chosen) modes += listOf("REGIONAL_RAIL", "SUBURBAN")
+        // Les cars liO sont rangés en « BUS » par le serveur : il faut demander les deux.
+        if (ModeFilter.COACH in chosen) modes += listOf("COACH", "BUS")
+        if (ModeFilter.METRO in chosen) modes += "SUBWAY"
+        if (ModeFilter.TRAM in chosen) modes += "TRAM"
+        // Funiculaires, téléphériques, bateaux et navettes suivent le réglage « Bus ».
+        if (ModeFilter.BUS in chosen) modes += listOf("BUS", "FUNICULAR", "AERIAL_LIFT", "FERRY", "OTHER")
         return modes.toList()
     }
 
     /** MOTIS ne distingue pas car et bus urbain : on retire après coup les trajets qui ne respectent pas les filtres. */
-    fun respectsFilters(itinerary: Itinerary, filters: Set<ModeFilter>): Boolean = itinerary.legs.none { leg ->
-        (leg.kind == VehicleKind.COACH && ModeFilter.COACH !in filters) ||
-            (leg.kind == VehicleKind.BUS && ModeFilter.URBAN !in filters)
+    fun respectsFilters(itinerary: Itinerary, filters: Set<ModeFilter>): Boolean {
+        val chosen = ModeFilter.normalize(filters)
+        return itinerary.legs.none { leg ->
+            (leg.kind == VehicleKind.COACH && ModeFilter.COACH !in chosen) ||
+                (leg.kind == VehicleKind.BUS && ModeFilter.BUS !in chosen)
+        }
     }
 
     fun line(mode: String, routeId: String?, routeShortName: String?, displayName: String?, agencyName: String?): Line {

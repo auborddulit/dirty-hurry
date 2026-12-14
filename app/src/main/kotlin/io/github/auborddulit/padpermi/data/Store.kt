@@ -31,6 +31,8 @@ data class Settings(
     val notifications: Boolean = false,
     /** Vrai dès que l'utilisateur a répondu une fois à la demande de position. */
     val locationAsked: Boolean = false,
+    /** Modes cochés dans « Options de trajet », gardés d'une recherche à l'autre. */
+    val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
 )
 
 /** Trajet favori : un départ, une arrivée, des modes, et l'heure habituelle de départ (minutes depuis minuit). */
@@ -76,7 +78,10 @@ class Store(context: Context) {
     private val _settings = MutableStateFlow(read(KEY_SETTINGS) ?: Settings())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
-    private val _favoriteTrips = MutableStateFlow(read<List<FavoriteTrip>>(KEY_FAV_TRIPS).orEmpty())
+    // Les favoris d'avant portent les anciens filtres (« Train », « Tram et bus ») : on les traduit à la lecture.
+    private val _favoriteTrips = MutableStateFlow(
+        read<List<FavoriteTrip>>(KEY_FAV_TRIPS).orEmpty().map { it.copy(modes = ModeFilter.normalize(it.modes)) },
+    )
     val favoriteTrips: StateFlow<List<FavoriteTrip>> = _favoriteTrips.asStateFlow()
 
     private val _favoriteStops = MutableStateFlow(read<List<Place>>(KEY_FAV_STOPS).orEmpty())

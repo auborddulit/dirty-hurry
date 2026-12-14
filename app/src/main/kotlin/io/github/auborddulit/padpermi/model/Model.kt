@@ -10,7 +10,45 @@ import kotlinx.serialization.Serializable
 enum class VehicleKind { TRAIN, COACH, BUS, TRAM, METRO, FERRY, WALK, BIKE, OTHER }
 
 /** Filtres proposés à l'écran de recherche. La voiture n'en fait pas partie, et c'est voulu. */
-enum class ModeFilter { TRAIN, COACH, URBAN, BIKE }
+enum class ModeFilter {
+    /** Trains à grande vitesse (TGV, Ouigo). */
+    HIGH_SPEED,
+
+    /** Trains grandes lignes (Intercités, trains de nuit). */
+    INTERCITY,
+
+    /** Trains régionaux (TER) et de banlieue. */
+    REGIONAL,
+    COACH,
+    METRO,
+    TRAM,
+    BUS,
+    BIKE,
+
+    /** Ancien filtre « Train », gardé pour relire les favoris d'avant : vaut les trois sortes de trains. */
+    TRAIN,
+
+    /** Ancien filtre « Tram et bus », gardé pour relire les favoris d'avant : vaut métro, tram et bus. */
+    URBAN,
+    ;
+
+    companion object {
+        val TRAINS = listOf(HIGH_SPEED, INTERCITY, REGIONAL)
+        val OTHER_TRANSIT = listOf(COACH, METRO, TRAM, BUS)
+
+        /** Tous les transports en commun ; c'est le choix de départ. Le vélo se coche à part. */
+        val ALL_TRANSIT: Set<ModeFilter> = (TRAINS + OTHER_TRANSIT).toSet()
+
+        /** Remplace les anciens filtres par ceux d'aujourd'hui. */
+        fun normalize(filters: Set<ModeFilter>): Set<ModeFilter> = filters.flatMapTo(LinkedHashSet()) {
+            when (it) {
+                TRAIN -> TRAINS
+                URBAN -> listOf(METRO, TRAM, BUS)
+                else -> listOf(it)
+            }
+        }
+    }
+}
 
 /** Lieu choisi par l'utilisateur : un arrêt (avec identifiant) ou une adresse (coordonnées seules). */
 @Serializable
@@ -112,6 +150,8 @@ data class PlanResult(
     val itineraries: List<Itinerary>,
     val previousCursor: String?,
     val nextCursor: String?,
+    /** Vrai si, faute d'arrêt proche d'une adresse, la recherche a accepté une longue marche. */
+    val longWalk: Boolean = false,
 )
 
 /** Arrêt proche, avec sa distance à vol d'oiseau et ses lignes quand elles sont connues. */

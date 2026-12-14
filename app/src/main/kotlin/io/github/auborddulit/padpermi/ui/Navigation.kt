@@ -52,13 +52,14 @@ import io.github.auborddulit.padpermi.ui.detail.DetailScreen
 import io.github.auborddulit.padpermi.ui.favoris.FavorisScreen
 import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
 import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
+import io.github.auborddulit.padpermi.ui.itineraire.OptionsScreen
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
 import io.github.auborddulit.padpermi.ui.reglages.ReglagesScreen
 import io.github.auborddulit.padpermi.ui.theme.Pad
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import kotlinx.coroutines.launch
 
-/** Les neuf écrans de l'app. */
+/** Les dix écrans de l'app. */
 object Routes {
     const val FAVORIS = "favoris"
     const val ITINERAIRE = "itineraire"
@@ -69,6 +70,7 @@ object Routes {
     const val ARRET = "arret?id={id}&name={name}&lat={lat}&lon={lon}"
     const val CARTE_ARRETS = "carte-arrets"
     const val REGLAGES = "reglages"
+    const val OPTIONS = "options"
 
     fun arret(stop: Place): String =
         "arret?id=${Uri.encode(stop.id.orEmpty())}&name=${Uri.encode(stop.name)}&lat=${stop.lat}&lon=${stop.lon}"
@@ -161,7 +163,7 @@ fun PadpermiRoot(app: PadpermiApp) {
                     )
                 }
                 composable(Routes.ITINERAIRE) {
-                    ItineraireScreen(search, onSearch = { nav.navigate(Routes.TRAJETS) }, onMessage = showMessage)
+                    ItineraireScreen(search, onOptions = { nav.navigate(Routes.OPTIONS) }, onSearch = { nav.navigate(Routes.TRAJETS) }, onMessage = showMessage)
                 }
                 composable(Routes.TRAJETS) {
                     TrajetsScreen(search, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.DETAIL) })
@@ -205,6 +207,9 @@ fun PadpermiRoot(app: PadpermiApp) {
                 }
                 composable(Routes.CARTE_ARRETS) {
                     CarteArretsScreen(nearby, onBack = { nav.popBackStack() }, onOpenStop = { nav.navigate(Routes.arret(it)) })
+                }
+                composable(Routes.OPTIONS) {
+                    OptionsScreen(search, onBack = { nav.popBackStack() })
                 }
                 composable(Routes.REGLAGES) {
                     ReglagesScreen(app.store, onBack = { nav.popBackStack() }, onMessage = showMessage)
