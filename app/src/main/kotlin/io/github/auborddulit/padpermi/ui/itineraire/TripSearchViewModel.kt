@@ -36,7 +36,7 @@ data class SearchForm(
     val arriveBy: Boolean = false,
     /** Heure choisie, à l'heure d'Occitanie. Null : maintenant. */
     val dateTime: LocalDateTime? = null,
-    val modes: Set<ModeFilter> = setOf(ModeFilter.TRAIN, ModeFilter.COACH, ModeFilter.URBAN),
+    val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
 )
 
 data class Suggestions(
@@ -54,6 +54,8 @@ sealed interface ResultsState {
         val itineraries: List<Itinerary>,
         val previousCursor: String?,
         val nextCursor: String?,
+        /** Vrai si ces trajets ont été trouvés en acceptant une longue marche (adresse sans arrêt proche). */
+        val longWalk: Boolean = false,
         val loadingEarlier: Boolean = false,
         val loadingLater: Boolean = false,
         val pageFailed: Boolean = false,
@@ -62,7 +64,7 @@ sealed interface ResultsState {
 
 /** Recherche d'itinéraire, partagée par les écrans Recherche, Trajets proposés, Détail et Carte du trajet. */
 class TripSearchViewModel(private val store: Store, private val motis: MotisClient) : ViewModel() {
-    private val _form = MutableStateFlow(SearchForm())
+    private val _form = MutableStateFlow(SearchForm(modes = ModeFilter.normalize(store.settings.value.modes)))
     val form: StateFlow<SearchForm> = _form.asStateFlow()
 
     private val _suggestions = MutableStateFlow(Suggestions())
@@ -132,8 +134,10 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
 
     fun setDateTime(dateTime: LocalDateTime?) = _form.update { it.copy(dateTime = dateTime) }
 
-    fun toggleMode(mode: ModeFilter) = _form.update {
-        it.copy(modes = if (mode in it.modes) it.modes - mode else it.modes + mode)
+    fun toggleMode(mode: ModeFilter) {
+        _form.update { it.copy(modes = if (mode in it.modes) it.modes - mode else it.modes + mode) }
+        val modes = _form.value.modes
+        store.updateSettings { it.copy(modes = modes) }
     }
 
     /** Vrai si le formulaire permet de lancer la recherche (un départ et une arrivée sont indiqués). */
@@ -162,7 +166,9 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
                 _request.value = request
                 store.addRecent(RecentSearch(from, to))
                 val result = motis.plan(request)
-                _results.value = ResultsState.Loaded(result.itineraries, result.previousCursor, result.nextCursor)
+                _results.value = ResultsState.Loaded(
+                    result.itineraries, result.previousCursor, result.nextCursor, longWalk = result.longWalk,
+                )
             } catch (e: MotisException) {
                 _results.value = ResultsState.Failed(offline = e is MotisException.Offline)
             }
@@ -176,7 +182,7 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
 
     fun openFavorite(trip: FavoriteTrip) {
         _form.value = SearchForm(
-            fromText = trip.from.name, from = trip.from, toText = trip.to.name, to = trip.to, modes = trip.modes,
+            fromText = trip.from.name, from = trip.from, toText = trip.to.name, to = trip.to, modes = ModeFilter.normalize(trip.modes),
         )
         search()
     }
@@ -189,7 +195,7 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
         _results.value = loaded.copy(loadingEarlier = earlier, loadingLater = !earlier, pageFailed = false)
         viewModelScope.launch {
             try {
-                val page = motis.plan(request, pageCursor = cursor)
+                val page = motis.plan(request, pageCursor = cursor, longWalk = loaded.longWalk)
                 val merged = (if (earlier) page.itineraries + loaded.itineraries else loaded.itineraries + page.itineraries)
                     .distinctBy { it.id }.sortedBy { it.start }
                 _results.value = loaded.copy(

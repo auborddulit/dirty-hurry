@@ -21,4 +21,10 @@ object MotisConfig {
 
     /** Nom du pays servi, tel que le serveur le donne (niveau administratif 2), en français comme en anglais. */
     const val COUNTRY = "France"
+
+    /**
+     * Marche acceptée (en secondes) quand une adresse n'a aucun arrêt à proximité : une heure,
+     * au lieu du quart d'heure que le serveur applique d'habitude.
+     */
+    const val LONG_WALK_SECONDS = 3600
 }
