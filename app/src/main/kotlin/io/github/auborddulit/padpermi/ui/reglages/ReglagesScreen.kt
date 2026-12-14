@@ -83,7 +83,7 @@ fun accentName(accent: AccentChoice): String = stringResource(
 )
 
 @Composable
-fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit) {
+fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit, onChangelog: () -> Unit = {}) {
     val settings by store.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val c = Pad.colors
@@ -215,6 +215,7 @@ fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit
             SectionTitle(stringResource(R.string.settings_about))
             Column {
                 AboutRow(stringResource(R.string.about_version), BuildConfig.VERSION_NAME)
+                AboutRow(stringResource(R.string.whats_new_title), stringResource(R.string.whats_new_open), onClick = onChangelog)
                 AboutRow(stringResource(R.string.about_license), stringResource(R.string.about_license_value))
                 AboutRow(stringResource(R.string.about_author), stringResource(R.string.about_author_value))
                 AboutRow(

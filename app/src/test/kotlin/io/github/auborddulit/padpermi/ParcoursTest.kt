@@ -27,7 +27,22 @@ import okhttp3.mockwebserver.RecordedRequest
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
+import android.Manifest
+import android.location.Location
+import android.location.LocationManager
+import android.os.SystemClock
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.TripPreference
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.robolectric.Shadows.shadowOf
+import java.util.concurrent.TimeUnit
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -113,7 +128,8 @@ class ParcoursTest {
             // Recherche d'itinéraire, avec suggestions.
             compose.onNodeWithText("Nouvel itinéraire", useUnmergedTree = true).performClick()
             waitForText("Où allez-vous ?")
-            compose.onNodeWithText("Tous les transports", useUnmergedTree = true).assertIsDisplayed()
+            // Le résumé des options dit les modes, puis la préférence.
+            compose.onNodeWithText("Tous les transports · le plus rapide", useUnmergedTree = true).assertIsDisplayed()
             capture("02-itineraire")
 
             // Options de trajet : un interrupteur par mode, et jamais la voiture.
@@ -130,10 +146,46 @@ class ParcoursTest {
             waitForText("Tous les transports")
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Où allez-vous ?")
+            // Préférence de trajet : elle se choisit dans les options et se lit sur l'écran de recherche.
+            compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
+            waitForText("Le moins de marche")
+            compose.onNodeWithText("Le moins de marche", useUnmergedTree = true).performClick()
+            compose.waitUntil(5_000) { app.store.settings.value.preference == TripPreference.LEAST_WALKING }
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Tous les transports · moins de marche")
+            compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
+            waitForText("Le plus rapide")
+            compose.onNodeWithText("Le plus rapide", useUnmergedTree = true).performClick()
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Tous les transports · le plus rapide")
+
+            // Champ Départ touché : « Ma position » est proposée, avec la phrase sur l'envoi au serveur.
+            compose.onNodeWithText("Départ").performClick()
+            waitForText("Ma position")
+            compose.onNodeWithText("Envoyée au serveur de calcul pour cette recherche", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Enregistrer un lieu…", useUnmergedTree = true).assertExists()
+            capture("02d-itineraire-raccourcis")
+
             compose.onNodeWithText("Départ").performTextInput("Ganges")
             waitForText("GANGES - MAIRIE")
             capture("03-itineraire-suggestions")
+
+            // L'étoile d'une suggestion enregistre le lieu sous le nom qu'on veut.
+            compose.onNodeWithContentDescription("Enregistrer GANGES - MAIRIE comme lieu").performClick()
+            waitForText("Enregistrer ce lieu")
+            compose.onNodeWithText("Nom").performTextInput("Maison")
+            capture("03b-itineraire-nommer-lieu")
+            compose.onNodeWithText("Enregistrer", useUnmergedTree = true).performClick()
+            compose.waitUntil(5_000) { app.store.savedPlaces.value.singleOrNull()?.name == "Maison" }
+            assert(app.store.savedPlaces.value.single().place.id == "fr-reseau-lio-occitanie_1001233")
             compose.onNodeWithText("GANGES - MAIRIE", useUnmergedTree = true).performClick()
+
+            // « Passer par » : un champ en plus, qu'on peut retirer.
+            compose.onNodeWithText("Passer par", useUnmergedTree = true).performScrollTo().performClick()
+            compose.onNodeWithContentDescription("Retirer l’étape").assertExists()
+            capture("03c-itineraire-passer-par")
+            compose.onNodeWithContentDescription("Retirer l’étape").performClick()
+            compose.onNodeWithContentDescription("Retirer l’étape").assertDoesNotExist()
             compose.onNodeWithText("Arrivée").performTextInput("Le Vigan")
             waitForText("LE VIGAN - Gaujac")
             compose.onNodeWithText("LE VIGAN - Gaujac", useUnmergedTree = true).performClick()
@@ -142,6 +194,7 @@ class ParcoursTest {
             // Trajets proposés : le retard nomme la ligne.
             waitForText("Car 608 en retard de 4 min")
             compose.onNodeWithText("Aucune voiture n’a été utilisée pour cette recherche.", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Trajet retour", useUnmergedTree = true).assertExists()
             capture("04-trajets")
 
             // Détail du trajet, puis ajout aux favoris.
@@ -153,6 +206,10 @@ class ParcoursTest {
             compose.onNodeWithText("vers Gare Sud de France · 310", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Tram · TaM", useUnmergedTree = true).assertExists()
             waitForText("Gare Sud de France, Montpellier")
+            compose.onNodeWithText("Partager", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Calendrier", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Mettre à jour", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("tirez vers le bas pour mettre à jour", substring = true, useUnmergedTree = true).assertExists()
             capture("05-detail")
             compose.onNodeWithText("21 arrêts intermédiaires", useUnmergedTree = true).performClick()
             waitForText("Odysseum")
@@ -184,6 +241,9 @@ class ParcoursTest {
             compose.onNodeWithText("Favoris", useUnmergedTree = true).performClick()
             waitForText("Trajets")
             waitForText("+6 min")
+            // Le lieu enregistré pendant la recherche a sa section.
+            compose.onNodeWithText("Lieux", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Maison", useUnmergedTree = true).assertExists()
             capture("09-favoris")
 
             // Choix des lignes d'un arrêt favori : on décoche une direction, elle quitte l'accueil.
@@ -224,6 +284,16 @@ class ParcoursTest {
             compose.onNodeWithText("AGPL-3.0 ou ultérieure", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Le plein, c’est pour les autres.", useUnmergedTree = true).assertExists()
             capture("10-reglages")
+
+            // Quoi de neuf : le journal des changements, en français.
+            compose.onNodeWithText("Quoi de neuf", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Dans cette version (", substring = true)
+            // La première version est tout en bas de la liste : on y fait défiler.
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Première version de Padpermi."))
+            compose.onNodeWithText("Première version de Padpermi.", useUnmergedTree = true).assertExists()
+            capture("10b-quoi-de-neuf")
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Rien à régler côté moteur.")
             compose.onNodeWithContentDescription("Sauge").performClick()
             compose.onNodeWithText("Sombre", useUnmergedTree = true).performClick()
             compose.waitUntil(5_000) {
@@ -233,6 +303,74 @@ class ParcoursTest {
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Mes favoris")
             capture("12-favoris-sombre-sauge")
+        }
+    }
+
+    /** Donne l'autorisation de position et une position toute fraîche, à Ganges. */
+    private fun donnerLaPosition() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+        val manager = app.getSystemService(LocationManager::class.java)
+        shadowOf(manager).setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
+        shadowOf(manager).setLastKnownLocation(
+            LocationManager.NETWORK_PROVIDER,
+            Location(LocationManager.NETWORK_PROVIDER).apply {
+                latitude = 43.9341
+                longitude = 3.7092
+                time = System.currentTimeMillis()
+                // L'horloge de l'essai avance par bonds : on date la position assez loin pour qu'elle reste « fraîche ».
+                elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() + 3_600_000_000_000L
+            },
+        )
+    }
+
+    @Test
+    fun `un lieu enregistre lance la recherche depuis ma position, puis le trajet retour`() {
+        donnerLaPosition()
+        app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText("Lieux")
+            compose.onNodeWithText("12 rue des Lilas, Le Vigan", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("depuis votre position", substring = true, useUnmergedTree = true).assertExists()
+            capture("13-favoris-lieux")
+
+            // Toucher le lieu : départ « Ma position », arrivée le lieu, sous le nom donné.
+            compose.onNodeWithText("Chez Mamie", useUnmergedTree = true).performClick()
+            waitForText("Ma position → Chez Mamie")
+            waitForText("Car 608 en retard de 4 min")
+            val plan = generateSequence { server.takeRequest(1, TimeUnit.SECONDS) }
+                .first { it.requestUrl!!.encodedPath == "/api/v6/plan" }.requestUrl!!
+            assertEquals("43.9341,3.7092", plan.queryParameter("fromPlace"))
+            assertEquals("43.9919626,3.6062857", plan.queryParameter("toPlace"))
+            // Une position n'est ni une recherche récente, ni un favori possible.
+            assertTrue(app.store.recents.value.isEmpty())
+            capture("14-trajets-depuis-ma-position")
+
+            // Trajet retour : départ et arrivée échangés.
+            compose.onNodeWithText("Trajet retour", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Chez Mamie → Ma position")
+            val retour = generateSequence { server.takeRequest(1, TimeUnit.SECONDS) }
+                .first { it.requestUrl!!.encodedPath == "/api/v6/plan" }.requestUrl!!
+            assertEquals("43.9341,3.7092", retour.queryParameter("toPlace"))
+            waitForText("Car 608 en retard de 4 min")
+            compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
+            waitForText("Partager")
+            compose.onNodeWithText("Ajouter aux favoris", useUnmergedTree = true).assertDoesNotExist()
+
+            // Renommer puis supprimer le lieu depuis l'accueil.
+            compose.onNodeWithText("Favoris", useUnmergedTree = true).performClick()
+            waitForText("Lieux")
+            compose.onNodeWithContentDescription("Options pour Chez Mamie").performClick()
+            waitForText("Renommer")
+            compose.onNodeWithText("Renommer", useUnmergedTree = true).performClick()
+            waitForText("Renommer ce lieu")
+            compose.onNode(hasSetTextAction()).performTextReplacement("Mamie")
+            compose.onNodeWithText("Enregistrer", useUnmergedTree = true).performClick()
+            compose.waitUntil(5_000) { app.store.savedPlaces.value.single().name == "Mamie" }
+            compose.onNodeWithContentDescription("Options pour Mamie").performClick()
+            waitForText("Supprimer")
+            compose.onNodeWithText("Supprimer", useUnmergedTree = true).performClick()
+            waitForText("Lieu supprimé")
+            assertTrue(app.store.savedPlaces.value.isEmpty())
         }
     }
 }

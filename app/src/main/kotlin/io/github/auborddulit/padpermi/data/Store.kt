@@ -12,6 +12,7 @@ import io.github.auborddulit.padpermi.model.LineChoice
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.TripPreference
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,7 +34,19 @@ data class Settings(
     val locationAsked: Boolean = false,
     /** Modes cochés dans « Options de trajet », gardés d'une recherche à l'autre. */
     val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
+    /** Préférence choisie dans « Options de trajet » : elle décide du trajet mis en avant. */
+    val preference: TripPreference = TripPreference.FASTEST,
 )
+
+/** Clé d'un trajet enregistré : départ, arrivée et, s'il y en a une, l'étape « Passer par ». */
+fun tripKey(from: Place, to: Place, via: Place? = null): String =
+    from.key + ">" + to.key + (via?.let { ">" + it.key } ?: "")
+
+/** Lieu enregistré sous un nom choisi par l'utilisateur (« Maison », « Chez Mamie »). */
+@Serializable
+data class SavedPlace(val name: String, val place: Place) {
+    val key: String get() = place.key
+}
 
 /** Trajet favori : un départ, une arrivée, des modes, et l'heure habituelle de départ (minutes depuis minuit). */
 @Serializable
@@ -42,13 +55,14 @@ data class FavoriteTrip(
     val to: Place,
     val modes: Set<ModeFilter>,
     val usualDepartureMinutes: Int,
+    val via: Place? = null,
 ) {
-    val key: String get() = from.key + ">" + to.key
+    val key: String get() = tripKey(from, to, via)
 }
 
 @Serializable
-data class RecentSearch(val from: Place, val to: Place) {
-    val key: String get() = from.key + ">" + to.key
+data class RecentSearch(val from: Place, val to: Place, val via: Place? = null) {
+    val key: String get() = tripKey(from, to, via)
 }
 
 /** Dernier état connu d'un trajet favori. */
@@ -100,8 +114,33 @@ class Store(context: Context) {
         write(KEY_SETTINGS, _settings.value)
     }
 
-    fun isFavoriteTrip(from: Place, to: Place): Boolean =
-        _favoriteTrips.value.any { it.key == from.key + ">" + to.key }
+    private val _savedPlaces = MutableStateFlow(read<List<SavedPlace>>(KEY_PLACES).orEmpty())
+
+    /** Lieux nommés par l'utilisateur, dans l'ordre où ils ont été enregistrés. */
+    val savedPlaces: StateFlow<List<SavedPlace>> = _savedPlaces.asStateFlow()
+
+    /** Enregistre le lieu sous ce nom, ou le renomme s'il l'était déjà. */
+    fun savePlace(name: String, place: Place) {
+        val saved = SavedPlace(name.trim(), place.copy(here = false))
+        _savedPlaces.update { list ->
+            if (list.any { it.key == saved.key }) list.map { if (it.key == saved.key) saved else it } else list + saved
+        }
+        write(KEY_PLACES, _savedPlaces.value)
+    }
+
+    fun removePlace(key: String) {
+        _savedPlaces.update { list -> list.filterNot { it.key == key } }
+        write(KEY_PLACES, _savedPlaces.value)
+    }
+
+    /** Remet un lieu à la place qu'il occupait, pour annuler une suppression. */
+    fun insertPlace(saved: SavedPlace, index: Int) {
+        _savedPlaces.update { list ->
+            val others = list.filterNot { it.key == saved.key }
+            others.take(index) + saved + others.drop(index)
+        }
+        write(KEY_PLACES, _savedPlaces.value)
+    }
 
     /** Ajoute le trajet s'il n'y est pas, le retire sinon. Renvoie vrai s'il est maintenant favori. */
     fun toggleFavoriteTrip(trip: FavoriteTrip): Boolean {
@@ -180,6 +219,7 @@ class Store(context: Context) {
         private const val KEY_FAV_STOPS = "favorite_stops"
         private const val KEY_HIDDEN_LINES = "hidden_lines"
         private const val KEY_RECENTS = "recents"
+        private const val KEY_PLACES = "saved_places"
         private const val KEY_HOME_CACHE = "home_cache"
         private const val KEY_NOTIFIED = "notified"
         private const val MAX_RECENTS = 5

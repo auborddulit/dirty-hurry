@@ -17,7 +17,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import io.github.auborddulit.padpermi.model.TripPreference
+import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -72,10 +78,25 @@ fun modesSummary(modes: Set<ModeFilter>): String {
     return if (ModeFilter.BIKE in chosen) stringResource(R.string.options_with_bike, transit) else transit
 }
 
-/** Écran « Options de trajet » : un interrupteur par mode de transport. */
+/** Résumé complet de la ligne « Options de trajet » : les modes, puis la préférence. */
+@Composable
+fun optionsSummary(modes: Set<ModeFilter>, preference: TripPreference): String = stringResource(
+    R.string.joined_with_dot,
+    modesSummary(modes),
+    stringResource(preferenceLabelRes(preference)).replaceFirstChar { it.lowercase() },
+)
+
+private val preferenceRows = listOf(
+    TripPreference.FASTEST to R.string.preference_fastest,
+    TripPreference.FEWEST_TRANSFERS to R.string.preference_fewest_transfers,
+    TripPreference.LEAST_WALKING to R.string.preference_least_walking,
+)
+
+/** Écran « Options de trajet » : la préférence, puis un interrupteur par mode de transport. */
 @Composable
 fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
     val form by viewModel.form.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val c = Pad.colors
     val chosen = ModeFilter.normalize(form.modes)
 
@@ -84,6 +105,35 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
+            SectionTitle(stringResource(R.string.options_preference), Modifier.padding(top = 12.dp, bottom = 4.dp))
+            Column(Modifier.selectableGroup()) {
+                preferenceRows.forEachIndexed { index, (preference, label) ->
+                    if (index > 0) HorizontalDivider(color = c.outlineVariant)
+                    val selected = settings.preference == preference
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .selectable(selected = selected, role = Role.RadioButton, onClick = { viewModel.setPreference(preference) })
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        RadioButton(
+                            selected = selected,
+                            onClick = null,
+                            colors = RadioButtonDefaults.colors(selectedColor = c.onSurface, unselectedColor = c.onSurfaceVariant),
+                        )
+                        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+            Text(
+                stringResource(R.string.options_preference_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+            )
             listOf(
                 R.string.options_trains to trainRows,
                 R.string.options_transit to transitRows,

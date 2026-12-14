@@ -7,6 +7,7 @@ package io.github.auborddulit.padpermi.ui.favoris
 import androidx.lifecycle.ViewModel
 import io.github.auborddulit.padpermi.data.FavoriteTrip
 import io.github.auborddulit.padpermi.data.HomeCache
+import io.github.auborddulit.padpermi.data.SavedPlace
 import io.github.auborddulit.padpermi.data.Store
 import io.github.auborddulit.padpermi.data.TripSnapshot
 import io.github.auborddulit.padpermi.model.Delays
@@ -38,6 +39,16 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
     val favoriteTrips = store.favoriteTrips
     val favoriteStops = store.favoriteStops
     val hiddenLines = store.hiddenLines
+    val savedPlaces = store.savedPlaces
+
+    /** Supprime le lieu enregistré et renvoie de quoi annuler. */
+    fun removePlace(saved: SavedPlace): () -> Unit {
+        val index = store.savedPlaces.value.indexOfFirst { it.key == saved.key }.coerceAtLeast(0)
+        store.removePlace(saved.key)
+        return { store.insertPlace(saved, index) }
+    }
+
+    fun renamePlace(saved: SavedPlace, name: String) = store.savePlace(name, saved.place)
 
     /** Supprime le trajet et renvoie de quoi annuler. */
     fun removeTrip(trip: FavoriteTrip): () -> Unit {
@@ -102,7 +113,7 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
     }
 
     private suspend fun nextDeparture(trip: FavoriteTrip, now: Long): TripSnapshot? {
-        val result = motis.plan(PlanRequest(trip.from, trip.to, now, arriveBy = false, modes = trip.modes))
+        val result = motis.plan(PlanRequest(trip.from, trip.to, now, arriveBy = false, modes = trip.modes, via = trip.via))
         val next = result.itineraries.firstOrNull { it.legs.any { leg -> leg.isTransit } }
             ?: result.itineraries.firstOrNull()
             ?: return null

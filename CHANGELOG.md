@@ -4,6 +4,18 @@
 
 ### Français
 
+- « Ma position » comme départ ou arrivée d'une recherche. L'écran prévient : la position est alors envoyée au serveur de calcul, pour cette recherche seulement.
+- Lieux enregistrés : l'étoile d'une suggestion enregistre une adresse ou un arrêt sous le nom de votre choix (« Maison », « Chez Mamie »). Ils sont proposés dans la recherche et rangés à l'accueil, où on peut les renommer, les supprimer, ou les toucher pour chercher un trajet.
+- « Passer par » : la recherche peut imposer un arrêt ou une gare sur le chemin.
+- Préférence de trajet, dans « Options de trajet » : le plus rapide, le moins de correspondances ou le moins de marche. Les trajets proposés portent une étiquette (« Le plus rapide »…) et celui qui répond à la préférence est mis en avant.
+- « Trajet retour » : un bouton relance la recherche dans l'autre sens.
+- Détail d'un trajet : boutons « Partager » (texte, avec les applications du téléphone) et « Calendrier » (un rendez-vous par véhicule dans l'agenda du téléphone).
+- Détail d'un trajet : tirer vers le bas, ou « Mettre à jour », redemande les retards du moment.
+- Voie ou quai, quand le réseau l'annonce, dans le détail d'un trajet et dans les prochains départs.
+- « Vous êtes ici » : pendant un trajet, votre position apparaît sur la frise du détail, dans le panneau de la carte et sur la carte. Elle ne quitte pas le téléphone.
+- Prochains départs : à moins d'une heure, « dans 22 min » avec l'heure dessous.
+- « Quoi de neuf » : ce journal se lit dans l'app, depuis Réglages › À propos.
+- Carte d'un trajet : la légende du bas est remplacée par un panneau des étapes (heure, lieu, ligne, durée). Toucher une étape déplace la carte dessus ; la poignée réduit le panneau pour agrandir la carte. Le numéro de chaque ligne est écrit sur son tronçon.
 - Options de trajet : un nouvel écran, ouvert depuis la recherche, avec un interrupteur par mode. Le train est séparé en trois : grande vitesse (TGV, Ouigo), grandes lignes (Intercités), régional (TER). Métro, tram et bus sont séparés aussi. Le choix est gardé d'une recherche à l'autre.
 - Adresse loin de tout arrêt : l'app propose maintenant des trajets avec une marche plus longue (jusqu'à une heure) pour rejoindre un arrêt, au lieu de ne rien trouver.
 - Une version est publiée automatiquement à chaque changement accepté (0.1.1, 0.1.2…).
@@ -13,6 +25,18 @@
 
 ### English
 
+- “My position” as the origin or destination of a search. The screen says so: the position is then sent to the route server, for that search only.
+- Saved places: the star on a suggestion saves an address or a stop under any name you like (“Home”, “Grandma’s”). They are offered in the search and listed on the home screen, where you can rename them, delete them, or tap them to search for a trip.
+- “Via”: the search can require a stop or station on the way.
+- Trip preference, in “Trip options”: fastest, fewest connections or least walking. Suggested trips carry a label (“Fastest”…) and the one matching the preference is highlighted.
+- “Return trip”: a button runs the search the other way round.
+- Trip details: “Share” (text, with the phone’s apps) and “Calendar” (one event per vehicle in the phone’s calendar).
+- Trip details: pull down, or tap “Update”, to fetch the current delays.
+- Platform or bay, when the network announces it, in trip details and in next departures.
+- “You are here”: during a trip, your position shows on the timeline, in the map panel and on the map. It never leaves the phone.
+- Next departures: under one hour, “in 22 min” with the time below.
+- “What’s new”: this changelog can be read in the app, from Settings › About.
+- Trip map: the bottom legend is replaced by a steps panel (time, place, line, duration). Tapping a step moves the map to it; the handle collapses the panel to enlarge the map. Each line number is written on its section.
 - Trip options: a new screen, opened from the search, with one switch per mode. Trains are split in three: high-speed (TGV, Ouigo), long-distance (Intercités), regional (TER). Metro, tram and bus are separate too. The choice is kept between searches.
 - Address far from any stop: the app now offers trips with a longer walk (up to one hour) to reach a stop, instead of finding nothing.
 - A version is published automatically for each accepted change (0.1.1, 0.1.2…).

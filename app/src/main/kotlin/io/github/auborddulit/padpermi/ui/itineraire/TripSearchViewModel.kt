@@ -9,7 +9,12 @@ import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
 import io.github.auborddulit.padpermi.data.FavoriteTrip
 import io.github.auborddulit.padpermi.data.RecentSearch
+import io.github.auborddulit.padpermi.data.SavedPlace
 import io.github.auborddulit.padpermi.data.Store
+import io.github.auborddulit.padpermi.data.tripKey
+import io.github.auborddulit.padpermi.model.GeoPoint
+import io.github.auborddulit.padpermi.model.TripPreference
+import io.github.auborddulit.padpermi.model.TripProgress
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.ModeFilter
@@ -26,7 +31,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-enum class Field { FROM, TO }
+enum class Field { FROM, TO, VIA }
+
+/** Issue d'une mise à jour du trajet ouvert. */
+enum class RefreshOutcome { UPDATED, GONE, FAILED }
 
 data class SearchForm(
     val fromText: String = "",
@@ -37,7 +45,29 @@ data class SearchForm(
     /** Heure choisie, à l'heure d'Occitanie. Null : maintenant. */
     val dateTime: LocalDateTime? = null,
     val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
-)
+    /** Vrai quand le champ « Passer par » est affiché. */
+    val viaOpen: Boolean = false,
+    val viaText: String = "",
+    val via: Place? = null,
+) {
+    fun text(field: Field): String = when (field) {
+        Field.FROM -> fromText
+        Field.TO -> toText
+        Field.VIA -> viaText
+    }
+
+    fun place(field: Field): Place? = when (field) {
+        Field.FROM -> from
+        Field.TO -> to
+        Field.VIA -> via
+    }
+
+    fun with(field: Field, text: String, place: Place?): SearchForm = when (field) {
+        Field.FROM -> copy(fromText = text, from = place)
+        Field.TO -> copy(toText = text, to = place)
+        Field.VIA -> copy(viaText = text, via = place)
+    }
+}
 
 data class Suggestions(
     val field: Field? = null,
@@ -49,6 +79,9 @@ data class Suggestions(
 sealed interface ResultsState {
     data object Idle : ResultsState
     data object Loading : ResultsState
+
+    /** « Ma position » est demandée, mais le téléphone n'a pas pu la donner. */
+    data object NoPosition : ResultsState
     data class Failed(val offline: Boolean) : ResultsState
     data class Loaded(
         val itineraries: List<Itinerary>,
@@ -63,7 +96,12 @@ sealed interface ResultsState {
 }
 
 /** Recherche d'itinéraire, partagée par les écrans Recherche, Trajets proposés, Détail et Carte du trajet. */
-class TripSearchViewModel(private val store: Store, private val motis: MotisClient) : ViewModel() {
+class TripSearchViewModel(
+    private val store: Store,
+    private val motis: MotisClient,
+    /** Position actuelle du téléphone, ou rien s'il ne la donne pas (autorisation refusée, localisation éteinte). */
+    private val locate: suspend () -> GeoPoint? = { null },
+) : ViewModel() {
     private val _form = MutableStateFlow(SearchForm(modes = ModeFilter.normalize(store.settings.value.modes)))
     val form: StateFlow<SearchForm> = _form.asStateFlow()
 
@@ -87,14 +125,29 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
 
     val recents = store.recents
     val favoriteTrips = store.favoriteTrips
+    val savedPlaces = store.savedPlaces
+    val settings = store.settings
+
+    private val _updatedAt = MutableStateFlow(0L)
+
+    /** Heure de la dernière réponse du serveur pour les trajets affichés. */
+    val updatedAt: StateFlow<Long> = _updatedAt.asStateFlow()
+
+    private val _refreshing = MutableStateFlow(false)
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    private val _position = MutableStateFlow<GeoPoint?>(null)
+
+    /** Position lue pendant qu'un trajet en cours est à l'écran. Elle ne quitte pas le téléphone. */
+    val position: StateFlow<GeoPoint?> = _position.asStateFlow()
+
+    private class NoPositionException : Exception()
 
     private var suggestionJob: Job? = null
     private var searchJob: Job? = null
 
     fun onText(field: Field, text: String) {
-        _form.update {
-            if (field == Field.FROM) it.copy(fromText = text, from = null) else it.copy(toText = text, to = null)
-        }
+        _form.update { it.with(field, text, null) }
         suggestionJob?.cancel()
         if (text.trim().length < 2) {
             _suggestions.value = Suggestions(field)
@@ -104,7 +157,8 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
         suggestionJob = viewModelScope.launch {
             delay(350)
             _suggestions.value = try {
-                Suggestions(field, places = motis.searchPlaces(text.trim(), stopsOnly = false))
+                // « Passer par » n'accepte qu'un arrêt : le serveur ne sait pas passer par une adresse.
+                Suggestions(field, places = motis.searchPlaces(text.trim(), stopsOnly = field == Field.VIA))
             } catch (e: MotisException) {
                 Suggestions(field, failed = true)
             }
@@ -120,11 +174,27 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
 
     fun pick(field: Field, place: Place) {
         suggestionJob?.cancel()
-        _form.update {
-            if (field == Field.FROM) it.copy(fromText = place.name, from = place) else it.copy(toText = place.name, to = place)
-        }
+        _form.update { it.with(field, place.name, place) }
         _suggestions.value = Suggestions()
     }
+
+    /** Choisit « Ma position » : les coordonnées seront lues au moment de la recherche. */
+    fun pickPosition(field: Field, name: String) =
+        pick(field, Place(name = name, lat = 0.0, lon = 0.0, isStop = false, here = true))
+
+    fun pickSaved(field: Field, saved: SavedPlace) = pick(field, saved.place.copy(name = saved.name))
+
+    fun savePlace(name: String, place: Place) = store.savePlace(name, place)
+
+    /** Retient que la question de la position a été posée, pour que l'écran Départs ne la repose pas à tort. */
+    fun onPositionAsked() = store.updateSettings { it.copy(locationAsked = true) }
+
+    fun setViaOpen(open: Boolean) {
+        _form.update { if (open) it.copy(viaOpen = true) else it.copy(viaOpen = false, viaText = "", via = null) }
+        if (!open && _suggestions.value.field == Field.VIA) _suggestions.value = Suggestions()
+    }
+
+    fun setPreference(preference: TripPreference) = store.updateSettings { it.copy(preference = preference) }
 
     fun swap() = _form.update {
         it.copy(fromText = it.toText, from = it.to, toText = it.fromText, to = it.from)
@@ -145,6 +215,13 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
         (from != null || fromText.trim().length >= 2) && (to != null || toText.trim().length >= 2)
     }
 
+    /** Un lieu choisi est gardé ; « Ma position » est relue ; un nom seulement tapé donne le premier résultat du serveur. */
+    private suspend fun resolve(place: Place?, text: String, stopsOnly: Boolean = false): Place? = when {
+        place == null -> motis.searchPlaces(text.trim(), stopsOnly).firstOrNull()
+        place.here -> locate()?.let { place.copy(lat = it.lat, lon = it.lon) } ?: throw NoPositionException()
+        else -> place
+    }
+
     fun search() {
         val form = _form.value
         searchJob?.cancel()
@@ -152,37 +229,72 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
         _results.value = ResultsState.Loading
         searchJob = viewModelScope.launch {
             try {
-                // Un nom tapé sans choisir de suggestion : on prend le premier résultat du serveur.
-                val from = form.from ?: motis.searchPlaces(form.fromText.trim(), stopsOnly = false).firstOrNull()
-                val to = form.to ?: motis.searchPlaces(form.toText.trim(), stopsOnly = false).firstOrNull()
-                if (from == null || to == null) {
+                val from = resolve(form.from, form.fromText)
+                val to = resolve(form.to, form.toText)
+                val wantsVia = form.viaOpen && (form.via != null || form.viaText.trim().length >= 2)
+                val via = if (wantsVia) resolve(form.via, form.viaText, stopsOnly = true) else null
+                if (from == null || to == null || (wantsVia && via == null)) {
                     _request.value = null
                     _results.value = ResultsState.Loaded(emptyList(), null, null)
                     return@launch
                 }
-                _form.update { it.copy(from = from, fromText = from.name, to = to, toText = to.name) }
+                _form.update {
+                    it.copy(from = from, fromText = from.name, to = to, toText = to.name, via = via, viaText = via?.name.orEmpty())
+                }
                 val time = form.dateTime?.let { Formats.epochSeconds(it) } ?: (System.currentTimeMillis() / 1000)
-                val request = PlanRequest(from, to, time, form.arriveBy, form.modes)
+                val request = PlanRequest(from, to, time, form.arriveBy, form.modes, via)
                 _request.value = request
-                store.addRecent(RecentSearch(from, to))
+                // Une position n'est pas un lieu qu'on retrouve plus tard : pas de recherche récente.
+                if (!from.here && !to.here) store.addRecent(RecentSearch(from, to, via))
                 val result = motis.plan(request)
+                _updatedAt.value = System.currentTimeMillis() / 1000
                 _results.value = ResultsState.Loaded(
                     result.itineraries, result.previousCursor, result.nextCursor, longWalk = result.longWalk,
                 )
             } catch (e: MotisException) {
                 _results.value = ResultsState.Failed(offline = e is MotisException.Offline)
+            } catch (e: NoPositionException) {
+                _request.value = null
+                _results.value = ResultsState.NoPosition
             }
         }
     }
 
-    fun openRecent(recent: RecentSearch) {
-        _form.update { it.copy(fromText = recent.from.name, from = recent.from, toText = recent.to.name, to = recent.to) }
+    /** Le même trajet dans l'autre sens, avec les mêmes réglages. */
+    fun searchReturn() {
+        swap()
         search()
+    }
+
+    fun openRecent(recent: RecentSearch) {
+        _form.update {
+            it.copy(
+                fromText = recent.from.name, from = recent.from, toText = recent.to.name, to = recent.to,
+                viaOpen = recent.via != null, viaText = recent.via?.name.orEmpty(), via = recent.via,
+            )
+        }
+        search()
+    }
+
+    /**
+     * Prépare un trajet vers un lieu enregistré. Avec [positionName] (l'autorisation de position est déjà donnée),
+     * le départ est « Ma position » et la recherche part aussitôt : renvoie vrai. Sinon il reste à choisir le départ.
+     */
+    fun openPlace(saved: SavedPlace, positionName: String?): Boolean {
+        val to = saved.place.copy(name = saved.name)
+        _form.update {
+            SearchForm(toText = to.name, to = to, modes = it.modes)
+        }
+        if (positionName == null) return false
+        pickPosition(Field.FROM, positionName)
+        search()
+        return true
     }
 
     fun openFavorite(trip: FavoriteTrip) {
         _form.value = SearchForm(
             fromText = trip.from.name, from = trip.from, toText = trip.to.name, to = trip.to, modes = ModeFilter.normalize(trip.modes),
+            viaOpen = trip.via != null, viaText = trip.via?.name.orEmpty(), via = trip.via,
         )
         search()
     }
@@ -233,12 +345,67 @@ class TripSearchViewModel(private val store: Store, private val motis: MotisClie
         }
     }
 
+    /** Vrai si le trajet affiché peut être mis en favori : pas depuis « Ma position », qui change tout le temps. */
+    fun canBeFavorite(): Boolean = _request.value?.let { !it.from.here && !it.to.here } ?: false
+
+    fun isFavorite(favorites: List<FavoriteTrip>): Boolean =
+        _request.value?.let { r -> favorites.any { it.key == tripKey(r.from, r.to, r.via) } } ?: false
+
     /** Ajoute ou retire le trajet affiché des favoris. Renvoie vrai s'il est maintenant favori. */
     fun toggleFavorite(itinerary: Itinerary): Boolean? {
         val request = _request.value ?: return null
+        if (!canBeFavorite()) return null
         val start = Formats.localDateTime(itinerary.scheduledStart)
         return store.toggleFavoriteTrip(
-            FavoriteTrip(request.from, request.to, request.modes, start.hour * 60 + start.minute),
+            FavoriteTrip(request.from, request.to, request.modes, start.hour * 60 + start.minute, request.via),
         )
+    }
+
+    /** Ce qui permet de reconnaître le même trajet dans une nouvelle réponse : ses véhicules et leurs heures prévues. */
+    private fun signature(itinerary: Itinerary): String = itinerary.legs.filter { it.isTransit }
+        .joinToString("|") { (it.tripId ?: it.line?.label.orEmpty()) + "@" + it.scheduledStart }
+
+    /** Redemande au serveur le trajet ouvert, pour ses retards et ses voies du moment. */
+    suspend fun refreshSelected(): RefreshOutcome {
+        val itinerary = _selected.value ?: return RefreshOutcome.FAILED
+        val request = _request.value ?: return RefreshOutcome.FAILED
+        if (_refreshing.value) return RefreshOutcome.FAILED
+        val wanted = signature(itinerary)
+        _refreshing.value = true
+        try {
+            val loaded = _results.value as? ResultsState.Loaded
+            val result = motis.plan(
+                request.copy(time = minOf(itinerary.scheduledStart, itinerary.start) - 120, arriveBy = false),
+                longWalk = loaded?.longWalk ?: false,
+            )
+            val fresh = result.itineraries.firstOrNull { signature(it) == wanted } ?: return RefreshOutcome.GONE
+            _selected.value = fresh
+            _updatedAt.value = System.currentTimeMillis() / 1000
+            if (loaded != null) {
+                _results.value = loaded.copy(itineraries = loaded.itineraries.map { if (signature(it) == wanted) fresh else it })
+            }
+            return RefreshOutcome.UPDATED
+        } catch (e: MotisException) {
+            return RefreshOutcome.FAILED
+        } finally {
+            _refreshing.value = false
+        }
+    }
+
+    /**
+     * Lit la position toutes les vingt secondes tant que l'écran qui l'appelle est affiché, et seulement autour
+     * des heures du trajet. Elle sert à dire « Vous êtes ici » ; elle n'est envoyée nulle part.
+     */
+    suspend fun trackPosition() {
+        while (true) {
+            val itinerary = _selected.value
+            _position.value =
+                if (itinerary != null && TripProgress.isOngoing(itinerary, System.currentTimeMillis() / 1000)) locate() else null
+            delay(POSITION_MILLIS)
+        }
+    }
+
+    private companion object {
+        const val POSITION_MILLIS = 20_000L
     }
 }

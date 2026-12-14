@@ -54,12 +54,14 @@ import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
 import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
 import io.github.auborddulit.padpermi.ui.itineraire.OptionsScreen
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
+import io.github.auborddulit.padpermi.location.Locator
+import io.github.auborddulit.padpermi.ui.reglages.NouveautesScreen
 import io.github.auborddulit.padpermi.ui.reglages.ReglagesScreen
 import io.github.auborddulit.padpermi.ui.theme.Pad
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import kotlinx.coroutines.launch
 
-/** Les dix écrans de l'app. */
+/** Les onze écrans de l'app. */
 object Routes {
     const val FAVORIS = "favoris"
     const val ITINERAIRE = "itineraire"
@@ -71,6 +73,7 @@ object Routes {
     const val CARTE_ARRETS = "carte-arrets"
     const val REGLAGES = "reglages"
     const val OPTIONS = "options"
+    const val NOUVEAUTES = "nouveautes"
 
     fun arret(stop: Place): String =
         "arret?id=${Uri.encode(stop.id.orEmpty())}&name=${Uri.encode(stop.name)}&lat=${stop.lat}&lon=${stop.lon}"
@@ -94,10 +97,13 @@ fun PadpermiRoot(app: PadpermiApp) {
 
     // Ces trois états sont partagés entre plusieurs écrans : ils vivent aussi longtemps que l'activité.
     val home: HomeViewModel = viewModel { HomeViewModel(app.store, app.motis) }
-    val search: TripSearchViewModel = viewModel { TripSearchViewModel(app.store, app.motis) }
+    val search: TripSearchViewModel = viewModel {
+        TripSearchViewModel(app.store, app.motis, locate = { Locator.current(app, Locator.LIVE_NANOS) })
+    }
     val nearby: NearbyViewModel = viewModel { NearbyViewModel(app.store, app.motis) }
 
     val undoLabel = stringResource(R.string.action_cancel)
+    val positionName = stringResource(R.string.place_my_position)
     val showMessage: (String) -> Unit = { message ->
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
@@ -148,6 +154,14 @@ fun PadpermiRoot(app: PadpermiApp) {
                             nav.navigate(Routes.TRAJETS)
                         },
                         onOpenStop = { nav.navigate(Routes.arret(it)) },
+                        onOpenPlace = { saved ->
+                            // Position déjà autorisée : on part de là où l'on est. Sinon, il reste à choisir le départ.
+                            if (search.openPlace(saved, positionName.takeIf { Locator.hasPermission(app) })) {
+                                nav.navigate(Routes.TRAJETS)
+                            } else {
+                                nav.openTab(Routes.ITINERAIRE)
+                            }
+                        },
                         onNewItinerary = { nav.openTab(Routes.ITINERAIRE) },
                         onSettings = { nav.navigate(Routes.REGLAGES) },
                         onMessage = showMessage,
@@ -212,7 +226,15 @@ fun PadpermiRoot(app: PadpermiApp) {
                     OptionsScreen(search, onBack = { nav.popBackStack() })
                 }
                 composable(Routes.REGLAGES) {
-                    ReglagesScreen(app.store, onBack = { nav.popBackStack() }, onMessage = showMessage)
+                    ReglagesScreen(
+                        app.store,
+                        onBack = { nav.popBackStack() },
+                        onMessage = showMessage,
+                        onChangelog = { nav.navigate(Routes.NOUVEAUTES) },
+                    )
+                }
+                composable(Routes.NOUVEAUTES) {
+                    NouveautesScreen(onBack = { nav.popBackStack() })
                 }
             }
         }

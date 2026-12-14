@@ -111,7 +111,7 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             val nowMinutes = nowLocal.hour * 60 + nowLocal.minute
             for (trip in store.favoriteTrips.value) {
                 if (!DelayCheck.isInTripWindow(trip.usualDepartureMinutes, nowMinutes)) continue
-                val result = app.motis.plan(PlanRequest(trip.from, trip.to, now, arriveBy = false, modes = trip.modes))
+                val result = app.motis.plan(PlanRequest(trip.from, trip.to, now, arriveBy = false, modes = trip.modes, via = trip.via))
                 // Parmi les trajets proposés, on suit celui qui part le plus près de l'heure habituelle.
                 val itinerary = result.itineraries.minByOrNull { itinerary ->
                     val start = Formats.localDateTime(itinerary.scheduledStart)

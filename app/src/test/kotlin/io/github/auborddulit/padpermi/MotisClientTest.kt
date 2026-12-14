@@ -404,4 +404,34 @@ class MotisClientTest {
             // attendu
         }
     }
+
+    @Test
+    fun `l'etape Passer par est demandee au serveur par son identifiant d'arret`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, ModeFilter.ALL_TRANSIT, via = gangesMairie))
+        assertEquals(gangesMairie.id, server.takeRequest().requestUrl!!.queryParameter("via"))
+
+        enqueue("plan_sud_de_france_le_vigan.json")
+        client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, ModeFilter.ALL_TRANSIT))
+        assertNull(server.takeRequest().requestUrl!!.queryParameter("via"))
+    }
+
+    @Test
+    fun `la voie annoncee est lue quand le reseau la publie`() = runBlocking {
+        // Réponse réelle de Toulouse Matabiau, enregistrée le 14 décembre 2026 et réduite à cinq départs.
+        enqueue("stoptimes_toulouse_voies.json")
+        val board = client.departures("fr-horaires-sncf_FR::LMU:7429fb60-cb0a-11e8-8bfa-f784c1c7c611:", "Toulouse Matabiau")
+        assertEquals(listOf(null, "8", "2", "1B", null), board.departures.map { it.track })
+        assertEquals(VehicleKind.TRAIN, board.departures[3].line.kind)
+    }
+
+    @Test
+    fun `chaque etape garde l'identifiant de son vehicule et la position des arrets traverses`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        val legs = client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, ModeFilter.ALL_TRANSIT)).itineraries.first().legs
+        assertTrue(legs.filter { it.isTransit }.all { !it.tripId.isNullOrBlank() })
+        assertTrue(legs.filterNot { it.isTransit }.all { it.fromTrack == null && it.toTrack == null })
+        val stops = legs.flatMap { it.intermediateStops }
+        assertTrue(stops.isNotEmpty() && stops.all { it.point != null && it.point!!.lat > 43.0 })
+    }
 }

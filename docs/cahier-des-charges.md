@@ -25,7 +25,7 @@ Références visuelles : le [prototype cliquable](prototype/index.html) montre l
 
 ## Périmètre
 
-La version 1 couvre six fonctions ; trois autres sont remises à plus tard.
+La version 1 couvre six fonctions ; d'autres sont remises à plus tard.
 
 | Fonction | Version 1 | Détail |
 | --- | --- | --- |
@@ -37,26 +37,29 @@ La version 1 couvre six fonctions ; trois autres sont remises à plus tard.
 | Notifications | Oui | Alerte en cas de retard ou de suppression sur un favori. |
 | Carte des cars en direct | Plus tard | Position des véhicules liO. Le flux existe, mais le serveur de calcul ne le traite pas. |
 | Widget d'écran d'accueil | Plus tard | Prochains départs d'un arrêt favori. |
+| Choisir un lieu sur la carte | Plus tard | Appui long : « Partir d'ici », « Aller ici » (ticket n° 10). |
+| Trajet en cours sur l'écran verrouillé | Plus tard | Prochaine étape visible sans déverrouiller (ticket n° 11). |
 | Achat de billets | Hors projet | Padpermi informe, il ne vend rien. |
 
 Réseaux couverts : cars liO, trains SNCF (TER, Intercités, TGV) et réseaux urbains des villes de correspondance, à commencer par Montpellier (TaM). La voiture n'est proposée dans aucun itinéraire.
 
 ## Écrans et parcours
 
-L'app compte dix écrans, organisés autour de trois onglets en bas : Favoris, Itinéraire, Départs. Les réglages s'ouvrent par la roue en haut de l'accueil et s'affichent en plein écran.
+L'app compte onze écrans, organisés autour de trois onglets en bas : Favoris, Itinéraire, Départs. Les réglages s'ouvrent par la roue en haut de l'accueil et s'affichent en plein écran.
 
 | Écran | Contenu | Actions |
 | --- | --- | --- |
-| Mes favoris (accueil) | Trajets favoris avec prochain départ et état ; arrêts favoris avec leurs prochains passages | Ouvrir un trajet ou un arrêt ; bouton « ⋮ » de chaque favori : supprimer (avec « Annuler » pendant quelques secondes) et, pour un arrêt, choisir les lignes et directions à afficher ; bouton flottant « Nouvel itinéraire » ; roue des réglages |
-| Recherche d'itinéraire | Départ, arrivée, Partir ou Arriver, date et heure, résumé des options de trajet, recherches récentes | Inverser départ et arrivée ; choisir date et heure ; ouvrir les options de trajet ; Chercher |
-| Options de trajet | Un interrupteur par mode : train à grande vitesse, train grandes lignes, train régional, car, métro, tram, bus, vélo. Jamais la voiture | Activer ou couper un mode ; le choix est gardé d'une recherche à l'autre |
-| Trajets proposés | Liste de trajets : heures, durée, modes, correspondances, état | Trajets plus tôt, trajets plus tard ; ouvrir un trajet |
-| Détail d'un trajet | Durée, correspondances et temps total à pied ; étapes une à une sur une frise (pictogramme du mode, marche en pointillé, transport en trait plein) ; commune de chaque arrêt ; distance des marches ; réseau de chaque ligne ; heure d'arrivée et attente à chaque correspondance ; alerte éventuelle | Déplier les arrêts intermédiaires d'une étape ; voir sur la carte ; ajouter aux favoris ou retirer |
-| Carte du trajet | Tracé par mode, arrêts de correspondance, légende | Retour au détail |
+| Mes favoris (accueil) | Trajets favoris avec prochain départ et état ; arrêts favoris avec leurs prochains passages ; lieux enregistrés sous un nom choisi (« Maison », « Chez Mamie ») avec leur adresse | Ouvrir un trajet ou un arrêt ; toucher un lieu pour chercher un trajet vers lui (depuis « Ma position » si la position est déjà autorisée, sinon le départ reste à choisir) ; bouton « ⋮ » de chaque favori : supprimer (avec « Annuler » pendant quelques secondes), pour un arrêt choisir les lignes et directions à afficher, pour un lieu le renommer ; bouton flottant « Nouvel itinéraire » ; roue des réglages |
+| Recherche d'itinéraire | Départ, arrivée, étape « Passer par » facultative, Partir ou Arriver, date et heure, résumé des options de trajet, recherches récentes. Quand le champ Départ ou Arrivée est touché et encore vide : « Ma position » (avec la phrase « Envoyée au serveur de calcul pour cette recherche ») et les lieux enregistrés | Inverser départ et arrivée ; choisir « Ma position » ou un lieu enregistré ; enregistrer une suggestion comme lieu par son étoile, en lui donnant un nom ; ajouter ou retirer l'étape « Passer par » (un arrêt ou une gare) ; choisir date et heure ; ouvrir les options de trajet ; Chercher |
+| Options de trajet | La préférence (le plus rapide, le moins de correspondances, le moins de marche), puis un interrupteur par mode : train à grande vitesse, train grandes lignes, train régional, car, métro, tram, bus, vélo. Jamais la voiture | Choisir la préférence ; activer ou couper un mode ; ces choix sont gardés d'une recherche à l'autre |
+| Trajets proposés | Liste de trajets classés par heure : heures, durée, modes, correspondances, état, et les étiquettes gagnées (« Le plus rapide », « Moins de correspondances », « Moins de marche ») ; le trajet qui répond le mieux à la préférence est mis en avant | Trajets plus tôt, trajets plus tard ; ouvrir un trajet ; « Trajet retour » relance la recherche dans l'autre sens |
+| Détail d'un trajet | Durée, correspondances et temps total à pied ; étapes une à une sur une frise (pictogramme du mode, marche en pointillé, transport en trait plein) ; commune de chaque arrêt ; distance des marches ; réseau de chaque ligne ; heure d'arrivée et attente à chaque correspondance ; voie ou quai quand le réseau l'annonce ; repère « Vous êtes ici » sur la frise pendant le trajet ; heure de la dernière mise à jour ; alerte éventuelle | Déplier les arrêts intermédiaires d'une étape ; partager le trajet en texte par le choix de partage du téléphone ; l'ajouter au calendrier (un rendez-vous par véhicule) ; le mettre à jour en tirant vers le bas ou par le bouton « Mettre à jour » ; voir sur la carte ; ajouter aux favoris ou retirer |
+| Carte du trajet | Tracé par mode, arrêts de correspondance, numéro de chaque ligne écrit sur son tronçon ; en bas, un panneau avec le résumé et les étapes une à une (heure, lieu, ligne, durée) ; pendant le trajet, la position de l'utilisateur sur la carte et dans le panneau | Toucher une étape : la carte s'y déplace (la retoucher, ou toucher l'arrivée, revient au trajet entier) ; réduire ou rouvrir le panneau par sa poignée, d'un toucher ou en la faisant glisser ; retour au détail |
 | Départs | Champ « Arrêt ou gare », arrêts autour de moi avec distance et lignes | Chercher un arrêt ; ouvrir la carte ; ouvrir un arrêt |
-| Prochains départs d'un arrêt | Passages à venir, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris |
+| Prochains départs d'un arrêt | Passages à venir (« dans 22 min » à moins d'une heure, avec l'heure dessous ; l'heure seule au-delà), voie ou quai quand le réseau l'annonce, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris |
 | Carte des arrêts proches | Position de l'utilisateur, arrêts alentour, fiche de l'arrêt sélectionné | Sélectionner un arrêt ; voir ses départs |
-| Réglages et À propos | Couleur d'accent, thème, notifications, langue, version, licence, auteur, code source, sources des données | Changer chaque réglage |
+| Réglages et À propos | Couleur d'accent, thème, notifications, langue, version, licence, auteur, code source, sources des données | Changer chaque réglage ; ouvrir « Quoi de neuf » |
+| Quoi de neuf | Le journal des changements, version par version, dans la langue de l'app | Retour aux réglages |
 
 ### Règles d'affichage du temps réel
 
@@ -111,7 +114,7 @@ La présence de ces trois sources dans Transitous a été vérifiée dans sa con
 | Arrêts autour d'une position | `/api/v6/map/stops`, puis `/api/v6/stop` pour les lignes des six arrêts les plus proches |
 | Commune d'un arrêt, dans le détail d'un trajet | `/api/v1/reverse-geocode`, un appel par arrêt du trajet, gardé en mémoire |
 | Prochains départs d'un arrêt | `/api/v6/stoptimes` |
-| Calcul d'itinéraire | `/api/v6/plan` |
+| Calcul d'itinéraire | `/api/v6/plan` ; l'étape « Passer par » y est envoyée dans `via` (identifiant d'arrêt uniquement) |
 | Détail et tracé d'un trajet | `/api/v6/trip` (prévu dans le code, pas encore utilisé à l'écran : le tracé vient déjà avec l'itinéraire) |
 
 Les numéros de version ont été revérifiés dans la spécification MOTIS au début du développement, le 13 décembre 2026 : le serveur de Transitous sert la version 6 de ces appels.
@@ -215,11 +218,14 @@ Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Cr
 | --- | --- | --- |
 | Favoris, recherches récentes, réglages | Restent sur le téléphone | Fonctionnement de l'app |
 | Départ, arrivée et heure d'une recherche | Envoyés au serveur de calcul | Calculer l'itinéraire |
-| Position du téléphone | Envoyée au serveur de calcul, seulement à l'ouverture de « Autour de moi » | Trouver les arrêts proches |
+| Position du téléphone | Envoyée au serveur de calcul dans deux cas seulement : à l'ouverture de « Autour de moi », et quand « Ma position » est choisie comme départ ou arrivée d'une recherche (y compris en touchant un lieu enregistré à l'accueil, ce que l'écran annonce) | Trouver les arrêts proches ; calculer un trajet depuis ou vers l'endroit où l'on est |
+| Position pendant un trajet | Reste sur le téléphone ; lue toutes les vingt secondes, seulement quand le détail ou la carte d'un trajet en cours est à l'écran et que l'autorisation est déjà donnée | Afficher « Vous êtes ici » sur la frise et sur la carte |
+| Lieux enregistrés | Restent sur le téléphone | Retrouver ses adresses par leur nom |
+| Trajet partagé ou mis au calendrier | Remis à l'application choisie par l'utilisateur (messagerie, agenda) ; l'app n'a pas accès à l'agenda | Partager ou noter un trajet |
 | Dernière position connue du téléphone | Reste sur le téléphone ; lue seulement si l'autorisation de position a déjà été donnée | Classer les suggestions de recherche par proximité |
 | Identité, contacts, publicité, mesure d'audience | Rien n'est collecté | Sans objet |
 
-L'autorisation de localisation n'est demandée qu'au premier usage de « Autour de moi », avec une phrase qui explique l'envoi de la position au serveur. L'app reste utilisable si elle est refusée.
+L'autorisation de localisation n'est demandée qu'au premier usage de « Autour de moi » ou de « Ma position », avec une phrase qui explique l'envoi de la position au serveur. Une recherche depuis « Ma position » n'est gardée ni dans les recherches récentes ni dans les favoris. L'app reste utilisable si elle est refusée.
 
 ## Diffusion et langues
 
@@ -277,12 +283,13 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | État d'un trajet | Supprimé si une étape l'est ; sinon en retard si une étape l'est (la ligne la plus en retard est nommée) ; sinon théorique si aucune étape n'a de temps réel ; sinon à l'heure | Une seule mention lisible par trajet |
 | Car ou bus | Les lignes du réseau liO sont des « cars », les autres bus sont des « bus » | Les données ne font pas la différence ; le réseau d'origine la donne |
 | Filtre des modes | Les modes décochés sont retirés de la demande, puis les trajets reçus sont refiltrés par l'app | Le serveur ne sait pas séparer car et bus |
-| Premier trajet de la liste | Mis en avant comme dans le prototype | Le serveur les renvoie déjà triés |
+| Trajet mis en avant | Celui qui répond le mieux à la préférence choisie dans les options (le plus rapide par défaut) ; à égalité, le premier de la liste. Les étiquettes ne sont données que lorsqu'elles distinguent un trajet. La liste reste classée par heure et la préférence ne change pas la demande au serveur | Décision du propriétaire : étiqueter plutôt que retrier |
 | Heure de la recherche | « Maintenant » par défaut | Usage le plus courant |
 | Choix des lignes d'un arrêt favori | Depuis le menu « ⋮ » du favori, une case par ligne et par direction ; tout est coché au départ. Les lignes décochées disparaissent de l'accueil et des notifications, pas de l'écran de l'arrêt | Un arrêt sert souvent pour une seule direction. L'app retient les lignes décochées : une ligne inconnue au moment du choix reste affichée. La liste proposée vient des 200 prochains passages ; à l'accueil, l'app cherche les lignes cochées parmi les 40 prochains passages de l'arrêt (dans une très grande gare, une ligne rare peut donc n'apparaître qu'à l'approche de son départ) |
 | Options de trajet | Écran à part (dixième écran), ouvert depuis la recherche, à la demande du propriétaire | Sept transports et le vélo ne tiennent plus en cases sur l'écran de recherche. Funiculaires, téléphériques, bateaux et navettes suivent le réglage « Bus ». Vitesse de marche et mobilité réduite ne sont pas proposées |
 | Adresse sans arrêt proche | Si le départ ou l'arrivée est une adresse et qu'aucun trajet ne ressort, l'app relance la recherche en acceptant jusqu'à une heure de marche à chaque bout (et un trajet entièrement à pied d'une heure au plus), et le dit au-dessus des résultats | Le serveur limite d'habitude la marche à un quart d'heure, ce qui ne donne rien en zone rurale |
 | Versions | Chaque fusion dans la branche principale publie seule une version à trois chiffres (0.1.1, 0.1.2…) avec son APK ; les numéros 0.2, 0.3 restent décidés par le propriétaire | Avoir un APK à installer après chaque changement |
+| Bas de la carte du trajet | Panneau des étapes à la place de la légende des traits | La légende n'apprenait rien ; le panneau met la carte et les étapes sur le même écran |
 | Étoile de favori d'un arrêt | Dans l'en-tête de l'écran de l'arrêt | Toujours visible, même liste longue |
 | Rafraîchissement de l'accueil | Arrêts toutes les 30 secondes, trajets environ toutes les 2 minutes | Un calcul d'itinéraire coûte plus cher au serveur communautaire qu'une liste de départs |
 | Lignes des arrêts proches | Affichées pour les six arrêts les plus proches seulement | Limite le nombre d'appels au serveur |
@@ -293,3 +300,10 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Arrêts intermédiaires | Le nombre affiché compte les arrêts traversés, sans la montée ni la descente ; la liste est repliée par défaut | Garde le détail court |
 | Réseau d'une ligne | Écrit en toutes lettres tel que le serveur le donne (« TaM », « Herault Transport »), sans logo ni couleur de réseau | Respecte la règle sur les marques des réseaux |
 | Suggestions de recherche | Seuls les lieux de France sont proposés. Ils sont classés du plus proche au plus lointain de la dernière position connue du téléphone, quand l'autorisation de position a déjà été donnée ; sinon l'ordre du serveur est gardé. Vaut pour Départ, Arrivée et « Arrêt ou gare » | Évite les homonymes à l'étranger et met en tête ce qui est près de soi. Conséquence : une gare étrangère (Barcelone, Portbou) ne peut plus être choisie |
+| « Passer par » | Une seule étape, et seulement un arrêt ou une gare | Le serveur n'accepte pas d'adresse comme étape |
+| Lieux enregistrés | Nom libre, choisi par l'utilisateur ; enregistrés depuis l'étoile d'une suggestion, gérés à l'accueil (renommer, supprimer) | Décision du propriétaire : « Domicile » et « Travail » seuls sont trop restrictifs |
+| Calendrier | Un fichier calendrier (.ics) avec un rendez-vous par véhicule, ouvert par l'application d'agenda du téléphone ; chaque rendez-vous reprend le résumé du voyage, à la manière de The French Tchou | Aucune autorisation d'accès à l'agenda ; décision du propriétaire pour « un par véhicule ». À vérifier sur téléphone : certaines applications d'agenda n'importent que le premier rendez-vous d'un fichier |
+| Voie ou quai | « Voie » pour train, métro et tram, « Quai » pour car et bus ; affiché seulement quand le réseau l'annonce (en gare, peu avant le départ) | L'information manque le plus souvent : ne rien afficher plutôt qu'une case vide |
+| Position sur le trajet | Affichée seulement entre une demi-heure avant le départ et dix minutes après l'arrivée, et à moins de 400 m du tracé ; sinon rien | Éviter un repère faux quand on n'est pas sur le trajet |
+| Mise à jour d'un trajet ouvert | La recherche est refaite et le même trajet y est retrouvé par ses véhicules ; s'il n'est plus proposé, l'app le dit et garde l'affichage | Le serveur n'a pas d'appel pour rafraîchir un trajet entier |
+| Départs en minutes | À moins d'une heure : « dans 22 min » et l'heure dessous ; au-delà, l'heure seule | Décision du propriétaire |

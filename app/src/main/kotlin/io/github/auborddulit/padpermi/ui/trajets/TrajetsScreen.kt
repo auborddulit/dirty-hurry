@@ -6,6 +6,12 @@ package io.github.auborddulit.padpermi.ui.trajets
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import io.github.auborddulit.padpermi.model.TripLabels
+import io.github.auborddulit.padpermi.ui.components.SecondaryButton
+import io.github.auborddulit.padpermi.ui.components.TonalButton
+import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +50,7 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val request by viewModel.request.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val now = remember(results) { System.currentTimeMillis() / 1000 }
     val c = Pad.colors
 
@@ -53,11 +60,18 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
         request?.to?.name ?: form.toText,
     )
     val subtitle = request?.let {
-        stringResource(
+        val time = stringResource(
             if (it.arriveBy) R.string.results_arrive_before else R.string.results_depart_after,
             dayText(it.time, now),
             Formats.hourMinute(it.time),
         )
+        val via = it.via
+        if (via == null) time else stringResource(R.string.joined_with_dot, time, stringResource(R.string.results_via, via.name))
+    }
+    val returnButton: @Composable () -> Unit = {
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            SecondaryButton(stringResource(R.string.results_return), onClick = viewModel::searchReturn, icon = PadIcons.Swap)
+        }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -65,7 +79,10 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
         AnimatedContent(
             targetState = results,
             // Une page de résultats en plus ne doit pas rejouer le fondu : seul le passage attente → contenu l'anime.
-            contentKey = { if (it is ResultsState.Loaded || it is ResultsState.Failed) it::class else ResultsState.Loading::class },
+            contentKey = {
+                if (it is ResultsState.Loaded || it is ResultsState.Failed || it is ResultsState.NoPosition) it::class
+                else ResultsState.Loading::class
+            },
             transitionSpec = { loadingFade() },
             label = "trajets",
             modifier = Modifier.fillMaxSize(),
@@ -75,6 +92,14 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                     TripCardPlaceholders()
                 }
                 is ResultsState.Failed -> ErrorState(offline = state.offline, onRetry = viewModel::search)
+                ResultsState.NoPosition -> Column(
+                    Modifier.fillMaxSize().padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    EmptyState(stringResource(R.string.results_no_position))
+                    TonalButton(stringResource(R.string.action_retry), onClick = viewModel::search)
+                }
                 is ResultsState.Loaded -> LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
@@ -82,7 +107,10 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                 ) {
                     if (state.itineraries.isEmpty()) {
                         item { EmptyState(stringResource(R.string.results_empty)) }
+                        if (request != null) item { returnButton() }
                     } else {
+                        val labels = TripLabels.labels(state.itineraries)
+                        val preferred = TripLabels.preferred(state.itineraries, settings.preference)
                         if (state.longWalk) {
                             item {
                                 Text(
@@ -103,11 +131,12 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                                 )
                             }
                         }
-                        itemsIndexed(state.itineraries, key = { _, it -> it.id }) { index, itinerary ->
+                        itemsIndexed(state.itineraries, key = { _, it -> it.id }) { _, itinerary ->
                             TripCard(
                                 itinerary = itinerary,
-                                // Le premier trajet proposé est mis en avant, comme dans la maquette.
-                                highlighted = index == 0,
+                                // Le trajet mis en avant est celui qui répond le mieux à la préférence choisie.
+                                highlighted = itinerary.id == preferred,
+                                labels = labels[itinerary.id].orEmpty().map { stringResource(preferenceLabelRes(it)) },
                                 now = now,
                                 onClick = {
                                     viewModel.select(itinerary)
@@ -125,6 +154,7 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                                 )
                             }
                         }
+                        item { returnButton() }
                         if (state.pageFailed) {
                             item { Text(stringResource(R.string.error_offline), style = MaterialTheme.typography.bodyMedium) }
                         }

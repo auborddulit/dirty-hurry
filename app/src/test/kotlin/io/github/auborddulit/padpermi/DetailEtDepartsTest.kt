@@ -1,0 +1,220 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.auborddulit.padpermi.data.ThemeChoice
+import io.github.auborddulit.padpermi.model.CalendarFile
+import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.Itinerary
+import io.github.auborddulit.padpermi.model.Line
+import io.github.auborddulit.padpermi.model.ModeFilter
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.PlanRequest
+import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.StatusKind
+import io.github.auborddulit.padpermi.model.TripLabels
+import io.github.auborddulit.padpermi.model.TripPreference
+import io.github.auborddulit.padpermi.model.TripProgress
+import androidx.compose.ui.res.stringResource
+import io.github.auborddulit.padpermi.ui.components.TripCard
+import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
+import io.github.auborddulit.padpermi.model.VehicleKind
+import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
+import io.github.auborddulit.padpermi.ui.components.DepartureRow
+import io.github.auborddulit.padpermi.ui.detail.TripExport
+import io.github.auborddulit.padpermi.ui.detail.TripTimeline
+import io.github.auborddulit.padpermi.ui.detail.detailLegs
+import io.github.auborddulit.padpermi.ui.theme.PadpermiTheme
+import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Morceaux d'écran qui dépendent de l'heure ou de la position, affichés seuls avec des données choisies :
+ * la frise du détail (voies, « Vous êtes ici »), les départs « dans 5 min », le texte partagé et le calendrier.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = AppDEssai::class, qualifiers = "fr-w390dp-h844dp-xxhdpi")
+class DetailEtDepartsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    /** Un vrai trajet enregistré (Villefranche → Ganges), auquel on ajoute des voies. */
+    private fun trajet(): Itinerary {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody(javaClass.getResource("/motis/plan_villefranche_ganges_arriver.json")!!.readText()))
+        server.start()
+        val client = MotisClient(userAgent = "Padpermi/test (+https://example.invalid)", baseUrl = server.url("/").toString())
+        val from = Place("Villefranche - Vernet-les-Bains", null, 42.59, 2.37, isStop = false)
+        val to = Place("GANGES - MAIRIE", null, 43.93, 3.70, isStop = false)
+        val found = runBlocking { client.plan(PlanRequest(from, to, 0, true, ModeFilter.ALL_TRANSIT)) }
+            .itineraries.first { it.transfers >= 1 }
+        server.shutdown()
+        var seen = 0
+        return found.copy(
+            legs = found.legs.map { leg ->
+                if (!leg.isTransit) leg else leg.copy(fromTrack = listOf("2", "C", "7")[seen % 3], toTrack = "A").also { seen++ }
+            },
+        )
+    }
+
+    @Test
+    fun `la frise montre les voies et la position, y compris entre les arrets deplies`() {
+        val itinerary = trajet()
+        val legs = detailLegs(itinerary)
+        val index = legs.indexOfFirst { it.isTransit && it.intermediateStops.size >= 2 }
+        val leg = legs[index]
+        // Position à mi-chemin entre le premier et le deuxième arrêt traversé.
+        val a = leg.intermediateStops[0].point!!
+        val b = leg.intermediateStops[1].point!!
+        val here = TripProgress.locate(legs, io.github.auborddulit.padpermi.model.GeoPoint((a.lat + b.lat) / 2, (a.lon + b.lon) / 2))!!
+        assertEquals(index, here.legIndex)
+        assertEquals(leg.intermediateStops[0].name, here.afterStop)
+
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    TripTimeline(legs, emptyMap(), here)
+                }
+            }
+        }
+        val phrase = "Vous êtes ici, après ${leg.intermediateStops[0].name}"
+        compose.onNodeWithText(phrase, useUnmergedTree = true).assertExists()
+        val rail = leg.kind == VehicleKind.TRAIN || leg.kind == VehicleKind.TRAM || leg.kind == VehicleKind.METRO
+        assertTrue(compose.onAllNodesWithText(if (rail) "Voie 2" else "Quai 2", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodesWithText("A", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        compose.onRoot().captureRoboImage("build/captures/30-detail-voies-position.png")
+
+        // Arrêts dépliés : la phrase se place entre les deux arrêts, une seule fois.
+        compose.onAllNodesWithText("arrêts intermédiaires", substring = true, useUnmergedTree = true)[0].performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(1, compose.onAllNodesWithText(phrase, useUnmergedTree = true).fetchSemanticsNodes().size)
+        compose.onRoot().captureRoboImage("build/captures/31-detail-position-arrets.png")
+    }
+
+    @Test
+    fun `un depart a moins d'une heure s'ecrit en minutes, avec l'heure dessous`() {
+        val now = Formats.epochSeconds(java.time.LocalDateTime.of(2026, 12, 14, 6, 39))
+        fun depart(minutes: Int, kind: StatusKind, delay: Int = 0, track: String? = null, to: String = "Le Vigan") = Departure(
+            tripId = "t$minutes", time = now + minutes * 60L, scheduledTime = now + (minutes - delay) * 60L,
+            line = Line(VehicleKind.COACH, "608", "liO"), destination = to, status = RealtimeStatus(kind, delay), track = track,
+        )
+        val list = listOf(
+            depart(4, StatusKind.LATE, delay = 6),
+            depart(22, StatusKind.ON_TIME, track = "3", to = "Ganges"),
+            depart(40, StatusKind.CANCELLED),
+            depart(106, StatusKind.THEORETICAL),
+        )
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    list.forEach { DepartureRow(it, now = now) }
+                    list.take(2).forEach { DepartureCompactRow(it, now = now) }
+                }
+            }
+        }
+        // Les lignes fusionnent leur contenu pour le lecteur d'écran : on lit la phrase prononcée et l'image.
+        compose.onAllNodesWithText("dans 4 min", useUnmergedTree = true).fetchSemanticsNodes()
+        compose.onRoot().captureRoboImage("build/captures/32-departs-en-minutes.png")
+    }
+
+    @Test
+    fun `le texte partage et le calendrier decrivent le trajet, un rendez-vous par vehicule`() {
+        val itinerary = trajet()
+        val context = ApplicationProvider.getApplicationContext<PadpermiApp>()
+        val text = TripExport.shareText(context, itinerary, "Villefranche", "Ganges")
+        val lines = text.lines()
+        assertEquals("Villefranche → Ganges", lines[0])
+        assertTrue(lines[1], lines[1].contains(Formats.hourMinute(itinerary.start) + " → " + Formats.hourMinute(itinerary.end)))
+        assertEquals(detailLegs(itinerary).size, lines.drop(3).takeWhile { it.isNotBlank() }.size)
+        assertTrue(text, text.contains("(Voie 2)") || text.contains("(Quai 2)"))
+        assertEquals("Envoyé depuis Padpermi", lines.last())
+
+        val vehicles = itinerary.legs.filter { it.isTransit }
+        val events = TripExport.calendarEvents(context, itinerary, "Villefranche", "Ganges")
+        assertEquals(vehicles.size, events.size)
+        events.forEachIndexed { index, event ->
+            assertEquals(vehicles[index].start, event.start)
+            assertEquals(vehicles[index].end, event.end)
+            assertTrue(event.title, event.title.contains(vehicles[index].fromName + " → " + vehicles[index].toName))
+            assertTrue(event.location.startsWith(vehicles[index].fromName))
+            assertTrue(event.description, event.description.contains("Étape ${index + 1} sur ${vehicles.size}"))
+            assertTrue(event.description.contains("Votre voyage\nVillefranche → Ganges\nDépart le "))
+            assertTrue(event.description.contains("Correspondance à "))
+        }
+        assertEquals(events.size, events.map { it.uid }.distinct().size)
+        val file = CalendarFile.build(events, 0)
+        assertEquals(vehicles.size, Regex("BEGIN:VEVENT").findAll(file).count())
+        println("----- Texte partagé\n$text\n----- Premier rendez-vous\n${events.first().title}\n${events.first().location}\n${events.first().description}")
+    }
+
+    @Test
+    fun `les trajets proposes portent leurs etiquettes, et la preference decide de celui mis en avant`() {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody(javaClass.getResource("/motis/plan_villefranche_ganges_arriver.json")!!.readText()))
+        server.start()
+        val client = MotisClient(userAgent = "Padpermi/test (+https://example.invalid)", baseUrl = server.url("/").toString())
+        val from = Place("Villefranche - Vernet-les-Bains", null, 42.59, 2.37, isStop = false)
+        val to = Place("GANGES - MAIRIE", null, 43.93, 3.70, isStop = false)
+        val list = runBlocking { client.plan(PlanRequest(from, to, 0, true, ModeFilter.ALL_TRANSIT)) }.itineraries
+        server.shutdown()
+        assertTrue("Il faut plusieurs trajets pour comparer", list.size >= 2)
+        val labels = TripLabels.labels(list)
+        val preferred = TripLabels.preferred(list, TripPreference.FEWEST_TRANSFERS)
+        assertEquals(list.minOf { it.transfers }, list.first { it.id == preferred }.transfers)
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    list.forEach { itinerary ->
+                        TripCard(
+                            itinerary = itinerary,
+                            highlighted = itinerary.id == preferred,
+                            now = itinerary.start,
+                            onClick = { },
+                            labels = labels[itinerary.id].orEmpty().map { stringResource(preferenceLabelRes(it)) },
+                        )
+                    }
+                }
+            }
+        }
+        // Chaque étiquette gagnée est écrite en toutes lettres sur sa carte.
+        labels.values.flatten().distinct().forEach { label ->
+            val text = when (label) {
+                TripPreference.FASTEST -> "Le plus rapide"
+                TripPreference.FEWEST_TRANSFERS -> "Moins de correspondances"
+                TripPreference.LEAST_WALKING -> "Moins de marche"
+            }
+            assertEquals(1, compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().size)
+        }
+        println("ETIQUETTES " + list.map { Triple(it.durationSeconds / 60, it.transfers, labels[it.id]) })
+        compose.onRoot().captureRoboImage("build/captures/33-trajets-etiquettes.png")
+    }
+}

@@ -40,6 +40,16 @@ object Formats {
     fun dayOffset(epochSeconds: Long, nowEpochSeconds: Long, zone: ZoneId = ZONE): Int =
         (localDate(epochSeconds, zone).toEpochDay() - localDate(nowEpochSeconds, zone).toEpochDay()).toInt()
 
+    /**
+     * Minutes restantes avant un départ, quand il a lieu dans moins d'une heure ; rien au-delà.
+     * Un départ passé depuis moins d'une minute compte pour 0.
+     */
+    fun minutesUntil(epochSeconds: Long, nowEpochSeconds: Long): Int? {
+        val seconds = epochSeconds - nowEpochSeconds
+        if (seconds < -60 || seconds >= 3600) return null
+        return (seconds.coerceAtLeast(0) / 60).toInt()
+    }
+
     /** Durée arrondie à la minute, séparée en heures et minutes. */
     fun hoursAndMinutes(seconds: Long): Pair<Int, Int> {
         val total = ((seconds.coerceAtLeast(0)) / 60.0).roundToInt()

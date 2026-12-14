@@ -15,4 +15,7 @@ object MapConfig {
 
     /** Police fournie par le serveur de tuiles, pour les noms d'arrêts sur la carte. */
     const val LABEL_FONT = "Noto Sans Regular"
+
+    /** Police grasse du même serveur, pour les numéros de ligne posés sur le tracé. */
+    const val LABEL_FONT_BOLD = "Noto Sans Bold"
 }
