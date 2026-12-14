@@ -26,6 +26,7 @@ import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.ui.cartetrajet.FitRouteButton
 import io.github.auborddulit.padpermi.ui.cartetrajet.TripStepsPanel
 import io.github.auborddulit.padpermi.ui.cartetrajet.legPoints
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
@@ -140,5 +141,22 @@ class PanneauEtapesTest {
             compose.onAllNodesWithText("Vous êtes ici, à ${stop.name}", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
         )
         compose.onRoot().captureRoboImage("build/captures/23-carte-panneau-position.png")
+    }
+
+    @Test
+    fun le_bouton_de_vue_d_ensemble_n_apparait_que_si_la_carte_a_bouge() {
+        var visible by mutableStateOf(false)
+        var touches = 0
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                    FitRouteButton(visible = visible, onClick = { touches++ })
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("Voir tout le trajet").assertDoesNotExist()
+        visible = true
+        compose.onNodeWithContentDescription("Voir tout le trajet").performClick()
+        assertEquals(1, touches)
     }
 }

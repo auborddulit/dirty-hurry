@@ -46,7 +46,7 @@ import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
 import io.github.auborddulit.padpermi.ui.theme.Pad
 
 @Composable
-fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: () -> Unit) {
+fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: () -> Unit, onEdit: () -> Unit) {
     val results by viewModel.results.collectAsStateWithLifecycle()
     val request by viewModel.request.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
@@ -75,7 +75,8 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
     }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(title, subtitle, onBack)
+        // Le bandeau rouvre le formulaire, déjà rempli avec cette recherche.
+        ScreenHeader(title, subtitle, onBack, onEdit = onEdit, editLabel = stringResource(R.string.results_edit))
         AnimatedContent(
             targetState = results,
             // Une page de résultats en plus ne doit pas rejouer le fondu : seul le passage attente → contenu l'anime.

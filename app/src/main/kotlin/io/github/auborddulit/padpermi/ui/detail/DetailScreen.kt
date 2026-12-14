@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -166,29 +167,27 @@ fun DetailScreen(
                 summary
             },
             onBack = onBack,
+            actions = {
+                IconButton(
+                    onClick = { TripExport.share(context, TripExport.shareText(context, itinerary, fromName, toName)) },
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(PadIcons.Share, contentDescription = stringResource(R.string.detail_share))
+                }
+                IconButton(
+                    onClick = { if (!TripExport.openCalendar(context, itinerary, fromName, toName)) onMessage(noCalendar) },
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(PadIcons.Calendar, contentDescription = stringResource(R.string.detail_calendar_add))
+                }
+            },
         )
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = ::refresh, modifier = Modifier.fillMaxSize()) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SecondaryButton(
-                        stringResource(R.string.detail_share),
-                        onClick = { TripExport.share(context, TripExport.shareText(context, itinerary, fromName, toName)) },
-                        icon = PadIcons.Share,
-                    )
-                    SecondaryButton(
-                        stringResource(R.string.detail_calendar),
-                        onClick = { if (!TripExport.openCalendar(context, itinerary, fromName, toName)) onMessage(noCalendar) },
-                        icon = PadIcons.Calendar,
-                    )
-                    SecondaryButton(stringResource(R.string.detail_see_map), onClick = onMap, icon = PadIcons.Map)
-                }
+                SecondaryButton(stringResource(R.string.detail_see_map), onClick = onMap, modifier = Modifier.fillMaxWidth(), icon = PadIcons.Map)
 
                 when (status.kind) {
                     StatusKind.LATE -> {

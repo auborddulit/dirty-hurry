@@ -87,6 +87,11 @@ object PadIcons {
     val Target = icon("target", listOf(circle(12f, 12f, 6.5f), "M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"), fills = listOf(circle(12f, 12f, 2.2f)))
     val Share = icon("share", listOf(circle(6f, 12f, 2.3f), circle(17.5f, 5.5f, 2.3f), circle(17.5f, 18.5f, 2.3f), "M8 10.9l7.5-4.3M8 13.1l7.5 4.3"))
     val Calendar = icon("calendar", listOf("M6 5.5h12A2.5 2.5 0 0 1 20.5 8v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V8A2.5 2.5 0 0 1 6 5.5z", "M3.5 10.5h17M8 3.5v4M16 3.5v4"))
+    val Pencil = icon("pencil", listOf("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5 4 20z", "M14.5 6l3 3"))
+    val FitRoute = icon(
+        "fit-route",
+        listOf("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", circle(8.5f, 14.5f, 1.6f), circle(15.5f, 9.5f, 1.6f), "M9.9 13.6l4.2-3.2"),
+    )
     val Refresh = icon("refresh", listOf("M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 4.5V8H16"))
     val StarFilled = icon(
         "star-filled",

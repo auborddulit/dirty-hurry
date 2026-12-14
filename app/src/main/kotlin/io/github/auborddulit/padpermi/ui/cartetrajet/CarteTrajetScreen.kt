@@ -4,6 +4,12 @@
 
 package io.github.auborddulit.padpermi.ui.cartetrajet
 
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -136,6 +142,9 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
     /** Étape montrée par la carte ; nul : le trajet entier. */
     var shownLeg by rememberSaveable(itinerary.id) { mutableStateOf<Int?>(null) }
     var panelOpen by rememberSaveable { mutableStateOf(true) }
+    /** Vrai dès que l'utilisateur a déplacé la carte du doigt : la vue d'ensemble n'est plus garantie. */
+    var movedByUser by rememberSaveable(itinerary.id) { mutableStateOf(false) }
+    var refit by remember { mutableStateOf(0) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val listMaxHeight = maxHeight * 0.38f
@@ -147,6 +156,7 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
                 subtitle = stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
                 onBack = onBack,
             )
+            Box(Modifier.fillMaxWidth().weight(1f)) {
             PadpermiMap(
                 lines = lines,
                 // Le point « Vous êtes ici » n'est posé que si l'utilisateur est bien sur le trajet.
@@ -154,8 +164,21 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
                 fitTo = fit,
                 focus = shownLeg?.let { legs.getOrNull(it) }?.let(::legPoints),
                 description = stringResource(R.string.map_trip_description, legNames),
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxSize(),
+                refit = refit,
+                onMovedByUser = { movedByUser = true },
             )
+            FitRouteButton(
+                // Inutile tant que la carte montre déjà tout le trajet.
+                visible = shownLeg != null || movedByUser,
+                onClick = {
+                    shownLeg = null
+                    movedByUser = false
+                    refit++
+                },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
+            )
+            }
             TripStepsPanel(
                 itinerary = itinerary,
                 legs = legs,
@@ -168,6 +191,27 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
                 // Toucher l'étape déjà montrée revient au trajet entier.
                 onShowLeg = { index -> shownLeg = if (shownLeg == index) null else index },
             )
+        }
+    }
+}
+
+/** Bouton rond posé sur la carte : revient à la vue de tout le trajet. */
+@Composable
+fun FitRouteButton(visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    AnimatedVisibility(visible, modifier, enter = fadeIn(), exit = fadeOut()) {
+        Surface(
+            onClick = onClick,
+            shape = CircleShape,
+            color = c.surface,
+            contentColor = c.onSurface,
+            border = BorderStroke(1.dp, c.outline),
+            shadowElevation = 3.dp,
+            modifier = Modifier.size(52.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(PadIcons.FitRoute, contentDescription = stringResource(R.string.map_fit_route))
+            }
         }
     }
 }

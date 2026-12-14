@@ -4,6 +4,9 @@
 
 ### Français
 
+- Trajets proposés : toucher le bandeau du haut (départ → arrivée, avec un crayon) rouvre la recherche déjà remplie, pour la modifier.
+- Détail d'un trajet : « Voir sur la carte » prend toute la largeur ; « Partager » et « Ajouter au calendrier » deviennent deux icônes en haut à droite.
+- Carte d'un trajet : un bouton rond revient à la vue de tout le trajet après avoir touché une étape ou déplacé la carte.
 - « Ma position » comme départ ou arrivée d'une recherche. L'écran prévient : la position est alors envoyée au serveur de calcul, pour cette recherche seulement.
 - Lieux enregistrés : l'étoile d'une suggestion enregistre une adresse ou un arrêt sous le nom de votre choix (« Maison », « Chez Mamie »). Ils sont proposés dans la recherche et rangés à l'accueil, où on peut les renommer, les supprimer, ou les toucher pour chercher un trajet.
 - « Passer par » : la recherche peut imposer un arrêt ou une gare sur le chemin.
@@ -25,6 +28,9 @@
 
 ### English
 
+- Trip results: tapping the top banner (origin → destination, with a pencil) reopens the search, already filled in, so you can change it.
+- Trip detail: “View on map” takes the full width; “Share” and “Add to calendar” become two icons at the top right.
+- Trip map: a round button returns to the view of the whole trip after tapping a step or moving the map.
 - “My position” as the origin or destination of a search. The screen says so: the position is then sent to the route server, for that search only.
 - Saved places: the star on a suggestion saves an address or a stop under any name you like (“Home”, “Grandma’s”). They are offered in the search and listed on the home screen, where you can rename them, delete them, or tap them to search for a trip.
 - “Via”: the search can require a stop or station on the way.

@@ -4,6 +4,9 @@
 
 package io.github.auborddulit.padpermi
 
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -197,6 +200,18 @@ class ParcoursTest {
             compose.onNodeWithText("Trajet retour", useUnmergedTree = true).assertExists()
             capture("04-trajets")
 
+            // Le bandeau rouvre le formulaire déjà rempli ; « Chercher » relance la même recherche.
+            compose.onNode(
+                SemanticsMatcher("modifier la recherche") {
+                    it.config.getOrNull(SemanticsActions.OnClick)?.label == "Modifier cette recherche"
+                },
+            ).performClick()
+            waitForText("Chercher")
+            compose.onNodeWithText("LE VIGAN - Gaujac", useUnmergedTree = true).assertExists()
+            capture("04b-modifier-recherche")
+            compose.onNodeWithText("Chercher", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Car 608 en retard de 4 min")
+
             // Détail du trajet, puis ajout aux favoris.
             compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
             waitForText("Retard de 4 min", substring = true)
@@ -206,8 +221,10 @@ class ParcoursTest {
             compose.onNodeWithText("vers Gare Sud de France · 310", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Tram · TaM", useUnmergedTree = true).assertExists()
             waitForText("Gare Sud de France, Montpellier")
-            compose.onNodeWithText("Partager", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("Calendrier", useUnmergedTree = true).assertExists()
+            // Partager et calendrier sont deux boutons à icône en haut ; la carte a son bouton en toutes lettres.
+            compose.onNodeWithContentDescription("Partager").assertExists()
+            compose.onNodeWithContentDescription("Ajouter au calendrier").assertExists()
+            compose.onNodeWithText("Voir sur la carte", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Mettre à jour", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("tirez vers le bas pour mettre à jour", substring = true, useUnmergedTree = true).assertExists()
             capture("05-detail")
@@ -353,7 +370,7 @@ class ParcoursTest {
             assertEquals("43.9341,3.7092", retour.queryParameter("toPlace"))
             waitForText("Car 608 en retard de 4 min")
             compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
-            waitForText("Partager")
+            waitForText("Voir sur la carte")
             compose.onNodeWithText("Ajouter aux favoris", useUnmergedTree = true).assertDoesNotExist()
 
             // Renommer puis supprimer le lieu depuis l'accueil.
