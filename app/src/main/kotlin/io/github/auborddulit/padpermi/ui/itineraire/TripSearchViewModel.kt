@@ -4,6 +4,7 @@
 
 package io.github.auborddulit.padpermi.ui.itineraire
 
+import io.github.auborddulit.padpermi.model.NextDeparture
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
@@ -96,6 +97,13 @@ sealed interface ResultsState {
 }
 
 /** Recherche d'itinéraire, partagée par les écrans Recherche, Trajets proposés, Détail et Carte du trajet. */
+/** Départs suivants d'une étape : en cours de demande, reçus, ou sans réponse du serveur. */
+sealed interface NextState {
+    data object Loading : NextState
+    data class Loaded(val departures: List<NextDeparture>) : NextState
+    data object Failed : NextState
+}
+
 class TripSearchViewModel(
     private val store: Store,
     private val motis: MotisClient,
@@ -116,6 +124,11 @@ class TripSearchViewModel(
 
     private val _selected = MutableStateFlow<Itinerary?>(null)
     val selected: StateFlow<Itinerary?> = _selected.asStateFlow()
+
+    private val _nextDepartures = MutableStateFlow<Map<Int, NextState>>(emptyMap())
+
+    /** Départs suivants demandés pour le trajet affiché, par rang de l'étape dans le détail. */
+    val nextDepartures: StateFlow<Map<Int, NextState>> = _nextDepartures.asStateFlow()
 
     private val _communes = MutableStateFlow<Map<String, String>>(emptyMap())
 
@@ -321,8 +334,45 @@ class TripSearchViewModel(
         }
     }
 
+    /**
+     * Demande les départs suivants de l'étape [index] du détail. Un appel, seulement quand l'utilisateur le demande ;
+     * la réponse est gardée tant que ce trajet reste affiché.
+     */
+    fun loadNextDepartures(index: Int) {
+        val itinerary = _selected.value ?: return
+        val leg = detailLegs(itinerary).getOrNull(index) ?: return
+        val known = _nextDepartures.value[index]
+        if (known is NextState.Loading || known is NextState.Loaded) return
+        _nextDepartures.update { it + (index to NextState.Loading) }
+        viewModelScope.launch {
+            val state = try {
+                NextState.Loaded(motis.nextDepartures(leg))
+            } catch (e: MotisException) {
+                NextState.Failed
+            }
+            // Entre-temps, l'utilisateur a pu ouvrir un autre trajet : sa réponse ne doit pas s'y afficher.
+            if (_selected.value?.id == itinerary.id) _nextDepartures.update { it + (index to state) }
+        }
+    }
+
+    /** Relance la recherche depuis l'arrêt de l'étape [index], à l'heure du départ [departure], vers la même arrivée. */
+    fun searchFromLeg(index: Int, departure: NextDeparture) {
+        val itinerary = _selected.value ?: return
+        val leg = detailLegs(itinerary).getOrNull(index) ?: return
+        val from = Place(name = leg.fromName, id = leg.fromStopId, lat = leg.from.lat, lon = leg.from.lon, isStop = true)
+        _form.update {
+            it.copy(
+                from = from, fromText = from.name, arriveBy = false,
+                dateTime = Formats.localDateTime(departure.scheduledStart),
+                viaOpen = false, via = null, viaText = "",
+            )
+        }
+        search()
+    }
+
     fun select(itinerary: Itinerary) {
         _selected.value = itinerary
+        _nextDepartures.value = emptyMap()
         loadCommunes(itinerary)
     }
 
@@ -380,6 +430,7 @@ class TripSearchViewModel(
             )
             val fresh = result.itineraries.firstOrNull { signature(it) == wanted } ?: return RefreshOutcome.GONE
             _selected.value = fresh
+            _nextDepartures.value = emptyMap()
             _updatedAt.value = System.currentTimeMillis() / 1000
             if (loaded != null) {
                 _results.value = loaded.copy(itineraries = loaded.itineraries.map { if (signature(it) == wanted) fresh else it })
