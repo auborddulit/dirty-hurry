@@ -180,7 +180,15 @@ fun PadpermiRoot(app: PadpermiApp) {
                     ItineraireScreen(search, onOptions = { nav.navigate(Routes.OPTIONS) }, onSearch = { nav.navigate(Routes.TRAJETS) }, onMessage = showMessage)
                 }
                 composable(Routes.TRAJETS) {
-                    TrajetsScreen(search, onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.DETAIL) })
+                    TrajetsScreen(
+                        search,
+                        onBack = { nav.popBackStack() },
+                        onOpen = { nav.navigate(Routes.DETAIL) },
+                        onEdit = {
+                            // Venu du formulaire, on y retourne ; venu d'un favori, on l'ouvre à la place de la liste.
+                            if (!nav.popBackStack(Routes.ITINERAIRE, inclusive = false)) nav.openTab(Routes.ITINERAIRE)
+                        },
+                    )
                 }
                 composable(Routes.DETAIL) {
                     DetailScreen(
