@@ -4,10 +4,14 @@
 
 ### Français
 
+- Mes favoris : le bouton « ⋮ » de chaque favori permet de le supprimer, avec « Annuler » pendant quelques secondes.
+- Arrêts favoris : « Choisir les lignes » permet de cocher les lignes et les directions à suivre. Seules celles-ci apparaissent à l'accueil et dans les notifications.
 - Suggestions de recherche : seuls les lieux de France sont proposés, classés du plus proche au plus lointain de votre dernière position connue. Ce classement se fait sur le téléphone : la position n'est pas envoyée.
 
 ### English
 
+- My favourites: the “⋮” button on each favourite lets you delete it, with “Cancel” available for a few seconds.
+- Favourite stops: “Choose lines” lets you tick the lines and directions to follow. Only those appear on the home screen and in notifications.
 - Search suggestions: only places in France are offered, sorted from nearest to farthest from your last known position. Sorting happens on the phone: the position is not sent.
 
 ## 0.1 — 2026-12-14

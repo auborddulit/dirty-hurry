@@ -87,3 +87,5 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Distances dans les textes** : espace insécable aussi (« 310 m »).
 - **Suggestions de recherche** : `MotisMapper.suggestions` ne garde que la France (zone de niveau administratif 2 nommée « France ») et classe par distance à `Locator.lastKnown`. Ce tri se fait sur le téléphone : ne jamais envoyer cette position au serveur depuis la recherche.
 - **Branche de travail déjà en demande de fusion** : avant de repartir de `main`, vérifie que la branche n'a pas une demande de fusion encore ouverte, sinon tu écraserais son contenu.
+- **Lignes d'un arrêt favori** : `Store.hiddenLines` retient les lignes et directions *décochées* (`LineChoice` = ligne + destination affichée), pas les cochées, pour qu'une ligne inconnue reste visible. Tout affichage ou alerte sur un arrêt favori passe par `LineChoices.visible`. L'écran de l'arrêt, lui, montre toujours tout.
+- **Captures des menus** : dans `ParcoursTest`, les menus déroulants apparaissent tronqués dans les captures ; ce n'est pas un défaut de l'app.
