@@ -1,0 +1,659 @@
+[
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "Nîmes Centre",
+        "id": "fr-horaires-sncf_FR::LMU:6432ea50-cb0a-11e8-8bfa-f784c1c7c611:",
+        "lat": 43.832313000000006,
+        "lon": 4.3658719999999995,
+        "level": 2.0,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -16.578027725219727,
+        "modes": [
+            "HIGHSPEED_RAIL",
+            "LONG_DISTANCE",
+            "REGIONAL_RAIL",
+            "BUS"
+        ],
+        "importance": 0.0022781244479119778
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "Nimes",
+        "id": "es-RENFE-Larga-Distancia-y-AVE_87302",
+        "lat": 43.83229,
+        "lon": 4.365844999999999,
+        "level": 2.0,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -16.349998474121094,
+        "modes": [
+            "HIGHSPEED_RAIL"
+        ],
+        "importance": 1.914124732138589e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "Nîmes (Parnasse)",
+        "id": "eu-flixbus_dcc0c16d-9603-11e6-9066-549f350fcb0c",
+        "lat": 43.817432,
+        "lon": 4.362174999999999,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -15.372688293457031,
+        "modes": [
+            "COACH"
+        ],
+        "importance": 0.0007496625767089427
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "NÎMES - CFPA",
+        "id": "fr-reseau-lio-occitanie_30S14236",
+        "lat": 43.8364,
+        "lon": 4.392709999999999,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -15.34999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.0372526048740838e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "NÎMES - Zac1",
+        "id": "fr-reseau-lio-occitanie_30S14237",
+        "lat": 43.834239999999994,
+        "lon": 4.416390000000001,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -15.34999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 8.802073352853768e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "NÎMES - Codol",
+        "id": "fr-reseau-lio-occitanie_30S15729",
+        "lat": 43.79590000000001,
+        "lon": 4.3523,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -15.09999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 6.442769972636597e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "NÎMES - Sully",
+        "id": "fr-reseau-lio-occitanie_30S14168",
+        "lat": 43.84359,
+        "lon": 4.3699699999999995,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -15.09999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 6.979304544074694e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "Nîmes Pont du Gard",
+        "id": "fr-horaires-sncf_FR::LMO:088615e0-dfc4-11e9-b6b4-bd729ab025b9:",
+        "lat": 43.81680899999999,
+        "lon": 4.507678,
+        "country": "FR",
+        "zip": "30129",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Manduel",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -14.899999618530273,
+        "modes": [
+            "HIGHSPEED_RAIL",
+            "REGIONAL_RAIL",
+            "BUS"
+        ],
+        "importance": 0.001051199622452259
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "RTE DE NÎMES",
+        "id": "fr-offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt_LARCA",
+        "lat": 43.93296,
+        "lon": 4.239692000000002,
+        "country": "FR",
+        "zip": "30190",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "La Rouvière",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -14.84999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 9.904144917527447e-07
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                6.0
+            ]
+        ],
+        "name": "NÎMES - Dhuoda",
+        "id": "fr-reseau-lio-occitanie_30S14243",
+        "lat": 43.827636999999996,
+        "lon": 4.3557,
+        "country": "FR",
+        "zip": "30000;30900",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Gard",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Nîmes",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            }
+        ],
+        "score": -14.84999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 2.2029835236025974e-05
+    }
+]

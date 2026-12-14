@@ -1,0 +1,113 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi
+
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.SearchLink
+import io.github.auborddulit.padpermi.model.SearchLinks
+import io.github.auborddulit.padpermi.model.StationCandidate
+import io.github.auborddulit.padpermi.motis.MotisClient
+import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.LocalDateTime
+
+/** Lien envoyé par The French Tchou : lecture, puis choix de la gare parmi les arrêts du serveur. */
+class SearchLinkTest {
+
+    @Test
+    fun `sens arriver, la gare et l'heure sont lues`() {
+        assertEquals(
+            SearchLink("Montpellier Saint-Roch", LocalDateTime.of(2026, 12, 20, 8, 2), arriveBy = true),
+            SearchLinks.parse("padpermi://itineraire?gare=Montpellier%20Saint-Roch&heure=2026-12-20T08:02&sens=arriver"),
+        )
+    }
+
+    @Test
+    fun `sens partir, avec des plus pour les espaces et des accents`() {
+        assertEquals(
+            SearchLink("Béziers Gare", LocalDateTime.of(2026, 12, 20, 18, 45), arriveBy = false),
+            SearchLinks.parse("padpermi://itineraire?sens=partir&heure=2026-12-20T18%3A45&gare=B%C3%A9ziers+Gare"),
+        )
+    }
+
+    @Test
+    fun `un lien incomplet ou illisible ne donne rien`() {
+        listOf(
+            null,
+            "",
+            "padpermi://itineraire",
+            "padpermi://itineraire?gare=Narbonne&heure=2026-12-20T08:02",
+            "padpermi://itineraire?heure=2026-12-20T08:02&sens=partir",
+            "padpermi://itineraire?gare=&heure=2026-12-20T08:02&sens=partir",
+            "padpermi://itineraire?gare=Narbonne&sens=partir",
+            "padpermi://itineraire?gare=Narbonne&heure=demain&sens=partir",
+            "padpermi://itineraire?gare=Narbonne&heure=2026-13-40T08:02&sens=partir",
+            "padpermi://itineraire?gare=Narbonne&heure=2026-12-20T08:02&sens=voler",
+            "padpermi://itineraire?gare=%E0%A4%A&heure=2026-12-20T08:02&sens=partir",
+            "padpermi://itineraire?gare=${"a".repeat(200)}&heure=2026-12-20T08:02&sens=partir",
+            "padpermi://autre?gare=Narbonne&heure=2026-12-20T08:02&sens=partir",
+            "https://itineraire?gare=Narbonne&heure=2026-12-20T08:02&sens=partir",
+        ).forEach { assertNull(it, SearchLinks.parse(it)) }
+    }
+
+    @Test
+    fun `les noms sont compares sans majuscules, accents, tirets ni abreviation de saint`() {
+        assertEquals("montpellier saint roch", SearchLinks.normalize("MONTPELLIER St-Roch"))
+        assertEquals(SearchLinks.normalize("Nîmes Centre"), SearchLinks.normalize("nimes  centre"))
+        assertEquals("sainte cecile", SearchLinks.normalize("Ste Cécile"))
+    }
+
+    private fun candidates(file: String, name: String): List<StationCandidate> {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody(javaClass.getResource("/motis/$file")!!.readText()))
+        server.start()
+        return try {
+            runBlocking { MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()).stationCandidates(name) }.also {
+                val url = server.takeRequest().requestUrl!!
+                assertEquals("/api/v1/geocode", url.encodedPath)
+                assertEquals(name, url.queryParameter("text"))
+                assertEquals("STOP", url.queryParameter("type"))
+            }
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    fun `la gare ecrite comme sur le billet est retrouvee, pas l'arret de car devant elle`() {
+        val candidates = candidates("geocode_gare_montpellier_st_roch.json", "Montpellier St Roch")
+        // Le serveur place l'arrêt de car « MONTPELLIER - Gare St Roch » en premier.
+        assertEquals("MONTPELLIER - Gare St Roch", candidates.first().place.name)
+        assertEquals("Montpellier Saint-Roch", SearchLinks.obvious("Montpellier St Roch", candidates)?.name)
+    }
+
+    @Test
+    fun `parmi des homonymes, seul l'arret ou passent des trains est retenu`() {
+        val candidates = candidates("geocode_gare_narbonne.json", "Narbonne")
+        assertEquals(4, candidates.count { it.place.name == "Narbonne" })
+        val station = SearchLinks.obvious("Narbonne", candidates)
+        assertEquals("Narbonne", station?.name)
+        assertEquals("Narbonne", station?.area)
+    }
+
+    @Test
+    fun `sans nom identique, rien n'est choisi`() {
+        assertNull(SearchLinks.obvious("Gare de Nîmes", candidates("geocode_gare_nimes.json", "Gare de Nîmes")))
+    }
+
+    @Test
+    fun `deux gares differentes de meme nom ne sont pas departagees`() {
+        val one = StationCandidate(Place("Saint-Pierre", "a", 43.0, 3.0), rail = true)
+        val far = StationCandidate(Place("Saint Pierre", "b", 45.0, 1.0), rail = true)
+        val twin = StationCandidate(Place("St Pierre", "c", 43.001, 3.001), rail = true)
+        assertNull(SearchLinks.obvious("St Pierre", listOf(one, far)))
+        assertEquals("a", SearchLinks.obvious("St Pierre", listOf(one, twin))?.id)
+        assertNull(SearchLinks.obvious("St Pierre", listOf(one.copy(rail = false))))
+    }
+}

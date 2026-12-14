@@ -1,0 +1,98 @@
+// Padpermi — itinéraires sans voiture
+// Copyright (C) 2026 auborddulit
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package io.github.auborddulit.padpermi.model
+
+import java.net.URLDecoder
+import java.text.Normalizer
+import java.time.LocalDateTime
+import java.time.format.DateTimeParseException
+
+/**
+ * Recherche demandée par une autre application (The French Tchou) :
+ * `padpermi://itineraire?gare=…&heure=…&sens=…`. Ce format est convenu avec l'autre application.
+ */
+data class SearchLink(
+    /** Nom de la gare, tel que l'autre application le connaît. */
+    val station: String,
+    /** Heure d'Occitanie (Europe/Paris). */
+    val dateTime: LocalDateTime,
+    /** Vrai : arriver à la gare avant cette heure. Faux : partir de la gare à cette heure. */
+    val arriveBy: Boolean,
+)
+
+/** Arrêt proposé pour une gare demandée par un lien, avec ce qu'il faut pour juger s'il est le bon. */
+data class StationCandidate(val place: Place, val rail: Boolean)
+
+object SearchLinks {
+    const val SCHEME = "padpermi"
+    const val HOST = "itineraire"
+
+    private const val PREFIX = "$SCHEME://$HOST"
+    private const val MAX_NAME = 120
+
+    /** Distance sous laquelle deux arrêts de même nom sont la même gare, vue par deux sources de données. */
+    private const val SAME_STATION_METERS = 1000.0
+
+    /** Lit un lien. Rend rien s'il est incomplet ou illisible : l'app s'ouvre alors sur l'accueil. */
+    fun parse(uri: String?): SearchLink? {
+        if (uri == null || !uri.startsWith(PREFIX, ignoreCase = true)) return null
+        val rest = uri.substring(PREFIX.length)
+        if (rest.isNotEmpty() && rest[0] != '?' && !rest.startsWith("/?")) return null
+        val query = rest.substringAfter('?', "").substringBefore('#')
+        val params = query.split('&').mapNotNull { part ->
+            val key = part.substringBefore('=')
+            val value = part.substringAfter('=', "")
+            try {
+                URLDecoder.decode(key, "UTF-8") to URLDecoder.decode(value, "UTF-8")
+            } catch (e: IllegalArgumentException) {
+                null
+            }
+        }.toMap()
+        val station = params["gare"]?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
+        if (station.length < 2 || station.length > MAX_NAME) return null
+        val dateTime = try {
+            LocalDateTime.parse(params["heure"].orEmpty().trim())
+        } catch (e: DateTimeParseException) {
+            return null
+        }
+        val arriveBy = when (params["sens"]?.trim()?.lowercase()) {
+            "arriver" -> true
+            "partir" -> false
+            else -> return null
+        }
+        return SearchLink(station, dateTime, arriveBy)
+    }
+
+    /** Nom ramené à l'essentiel : sans majuscules, accents ni tirets, « St » et « Ste » écrits en entier. */
+    fun normalize(name: String): String =
+        Normalizer.normalize(name, Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .lowercase()
+            .replace(Regex("[^a-z0-9]+"), " ")
+            .trim()
+            .split(' ')
+            .joinToString(" ") { word ->
+                when (word) {
+                    "st" -> "saint"
+                    "ste" -> "sainte"
+                    else -> word
+                }
+            }
+
+    /**
+     * La gare que le lien désigne sans doute possible : un arrêt de même nom où des trains s'arrêtent.
+     * Deux arrêts de même nom au même endroit comptent pour un. Dans tous les autres cas, rien :
+     * c'est à l'utilisateur de choisir dans la liste.
+     */
+    fun obvious(station: String, candidates: List<StationCandidate>): Place? {
+        val wanted = normalize(station)
+        val same = candidates.filter { it.rail && normalize(it.place.name) == wanted }.map { it.place }
+        val first = same.firstOrNull() ?: return null
+        val oneStation = same.all {
+            Formats.distanceMeters(GeoPoint(first.lat, first.lon), GeoPoint(it.lat, it.lon)) <= SAME_STATION_METERS
+        }
+        return first.takeIf { oneStation }
+    }
+}

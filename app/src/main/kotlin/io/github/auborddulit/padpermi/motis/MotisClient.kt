@@ -12,6 +12,7 @@ import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Line
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.StationCandidate
 import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.model.PlanResult
 import io.github.auborddulit.padpermi.model.StopBoard
@@ -66,6 +67,24 @@ class MotisClient(
         }
         val matches = decode<List<MatchDto>>(get(url))
         return MotisMapper.suggestions(matches, near()).map(MotisMapper::place).filter { it.name.isNotBlank() }.distinctBy { it.key }
+    }
+
+    /**
+     * Arrêts qui portent le nom d'une gare demandée par une autre application,
+     * avec pour chacun l'indication que des trains s'y arrêtent.
+     */
+    suspend fun stationCandidates(name: String): List<StationCandidate> {
+        val url = url("/api/v1/geocode") {
+            addQueryParameter("text", name)
+            addQueryParameter("language", language())
+            addQueryParameter("type", "STOP")
+            addQueryParameter("place", MotisConfig.BIAS_PLACE)
+            addQueryParameter("placeBias", "2")
+        }
+        return MotisMapper.suggestions(decode<List<MatchDto>>(get(url)), near())
+            .map { StationCandidate(MotisMapper.place(it), MotisMapper.hasTrains(it)) }
+            .filter { it.place.name.isNotBlank() }
+            .distinctBy { it.place.key }
     }
 
     /** Nom de la commune où se trouve un point, ou rien si le serveur ne la connaît pas. */
