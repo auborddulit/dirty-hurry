@@ -12,6 +12,9 @@ import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.model.VehicleKind
+import io.github.auborddulit.padpermi.motis.MotisMapper
+import io.github.auborddulit.padpermi.motis.MatchDto
+import io.github.auborddulit.padpermi.motis.AreaDto
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.motis.MotisException
 import kotlinx.coroutines.runBlocking
@@ -76,6 +79,39 @@ class MotisClientTest {
         assertEquals("fr-reseau-lio-occitanie_1001233", places.first().id)
         assertTrue(places.first().isStop)
         assertEquals("Ganges", places.first().area)
+    }
+
+    @Test
+    fun `seuls les lieux de France sont proposes`() = runBlocking {
+        enqueue("geocode_avignon.json")
+        val places = client.searchPlaces("Avignon", stopsOnly = false)
+        // La réponse enregistrée contient aussi un Avignon à Hong Kong et un « Avignon Close » en Angleterre.
+        assertEquals(8, places.size)
+        assertTrue(places.none { it.name == "Avignon Close" })
+        assertEquals("Sans position connue, l'ordre du serveur est gardé", "Avignon", places.first().name)
+    }
+
+    @Test
+    fun `les suggestions sont classees par proximite sans envoyer la position`() = runBlocking {
+        val montpellier = GeoPoint(43.6109, 3.8763)
+        val proche = MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString(), near = { montpellier })
+        enqueue("geocode_avignon.json")
+        val places = proche.searchPlaces("Avignon", stopsOnly = false)
+
+        val url = server.takeRequest().requestUrl!!.toString()
+        assertFalse("La position ne part pas au serveur", url.contains("43.6109") || url.contains("3.8763"))
+        val distances = places.map { Formats.distanceMeters(montpellier, GeoPoint(it.lat, it.lon)) }
+        assertEquals(distances.sorted(), distances)
+        assertTrue("Le plus proche est en Provence", distances.first() < 120_000)
+    }
+
+    @Test
+    fun `la France est reconnue par le niveau pays, pas par un nom de rue`() {
+        fun lieu(nom: String, niveau: Double) = MatchDto(areas = listOf(AreaDto(name = nom, adminLevel = niveau)))
+        assertTrue(MotisMapper.inCountry(lieu("France", 2.0)))
+        assertFalse(MotisMapper.inCountry(lieu("España", 2.0)))
+        assertFalse(MotisMapper.inCountry(lieu("France", 10.0)))
+        assertFalse(MotisMapper.inCountry(MatchDto()))
     }
 
     @Test

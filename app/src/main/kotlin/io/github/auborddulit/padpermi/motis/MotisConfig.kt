@@ -18,4 +18,7 @@ object MotisConfig {
 
     /** Centre approximatif de l'Occitanie, pour privilégier les résultats de la région. */
     const val BIAS_PLACE = "43.7,2.6"
+
+    /** Nom du pays servi, tel que le serveur le donne (niveau administratif 2), en français comme en anglais. */
+    const val COUNTRY = "France"
 }

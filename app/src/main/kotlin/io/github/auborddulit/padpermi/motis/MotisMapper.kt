@@ -6,6 +6,7 @@ package io.github.auborddulit.padpermi.motis
 
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.GeoPoint
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Leg
@@ -71,6 +72,21 @@ internal object MotisMapper {
 
     fun time(iso: String?): Long? = iso?.takeIf { it.isNotBlank() }?.let {
         runCatching { Instant.parse(it).epochSecond }.getOrNull()
+    }
+
+    /** Vrai si le lieu est en France (niveau administratif 2 = pays). */
+    fun inCountry(match: MatchDto): Boolean = match.areas.any { area ->
+        area.adminLevel?.toInt() == 2 && area.name.equals(MotisConfig.COUNTRY, ignoreCase = true)
+    }
+
+    /**
+     * Suggestions de recherche : la France seulement, puis du plus proche au plus lointain de [near].
+     * Le classement se fait ici, sur le téléphone : la position n'est pas envoyée au serveur.
+     * Sans position connue, l'ordre du serveur est gardé.
+     */
+    fun suggestions(matches: List<MatchDto>, near: GeoPoint?): List<MatchDto> {
+        val french = matches.filter(::inCountry)
+        return if (near == null) french else french.sortedBy { Formats.distanceMeters(near, GeoPoint(it.lat, it.lon)) }
     }
 
     fun place(match: MatchDto): Place = Place(

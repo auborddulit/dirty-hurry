@@ -39,6 +39,8 @@ class MotisClient(
     private val userAgent: String,
     private val baseUrl: String = MotisConfig.BASE_URL,
     private val language: () -> String = { "fr" },
+    /** Dernière position connue du téléphone, pour classer les suggestions. Elle n'est jamais envoyée par la recherche. */
+    private val near: () -> GeoPoint? = { null },
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
@@ -60,7 +62,7 @@ class MotisClient(
             addQueryParameter("placeBias", "2")
         }
         val matches = decode<List<MatchDto>>(get(url))
-        return matches.map(MotisMapper::place).filter { it.name.isNotBlank() }.distinctBy { it.key }
+        return MotisMapper.suggestions(matches, near()).map(MotisMapper::place).filter { it.name.isNotBlank() }.distinctBy { it.key }
     }
 
     /** Nom de la commune où se trouve un point, ou rien si le serveur ne la connaît pas. */
