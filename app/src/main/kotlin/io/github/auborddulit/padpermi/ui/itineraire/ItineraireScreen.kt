@@ -50,6 +50,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -138,6 +141,31 @@ fun ItineraireScreen(
         }
     }
 
+    // Recherche demandée par une autre application : le curseur va dans le champ encore vide,
+    // et la recherche part dès que les deux lieux sont choisis.
+    val fromLink by viewModel.fromLink.collectAsStateWithLifecycle()
+    val fromFocus = remember { FocusRequester() }
+    val toFocus = remember { FocusRequester() }
+    val fieldToFill = when {
+        !fromLink -> null
+        form.from != null && form.to == null && form.toText.isEmpty() -> Field.TO
+        form.to != null && form.from == null && form.fromText.isEmpty() -> Field.FROM
+        else -> null
+    }
+    LaunchedEffect(fieldToFill) {
+        // Si le curseur y était déjà, le champ ne signale rien : on affiche ses propositions nous-mêmes.
+        fieldToFill?.let(viewModel::onFocus)
+        when (fieldToFill) {
+            Field.FROM -> fromFocus.requestFocus()
+            Field.TO -> toFocus.requestFocus()
+            else -> Unit
+        }
+    }
+    val linkReady = fromLink && form.from != null && form.to != null
+    LaunchedEffect(linkReady) {
+        if (linkReady) launchSearch()
+    }
+
     val activeField = suggestions.field
     val activeText = activeField?.let(form::text).orEmpty()
     val activePlace = activeField?.let(form::place)
@@ -173,7 +201,7 @@ fun ItineraireScreen(
                         label = { Text(stringResource(R.string.search_from)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                        modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.FROM) },
+                        modifier = Modifier.fillMaxWidth().focusRequester(fromFocus).onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.FROM) },
                     )
                     if (form.viaOpen) {
                         OutlinedTextField(
@@ -198,7 +226,7 @@ fun ItineraireScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { launchSearch() }),
-                        modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.TO) },
+                        modifier = Modifier.fillMaxWidth().focusRequester(toFocus).onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.TO) },
                     )
                 }
                 OutlinedIconButton(

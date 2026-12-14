@@ -32,6 +32,8 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.location.Location
 import android.location.LocationManager
 import android.os.SystemClock
@@ -77,8 +79,15 @@ class ParcoursTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val url = request.requestUrl!!
                 val file = when (url.encodedPath) {
-                    "/api/v1/geocode" ->
-                        if (url.queryParameter("text").orEmpty().contains("Vigan")) "geocode_le_vigan.json" else "geocode_ganges_mairie.json"
+                    "/api/v1/geocode" -> {
+                        val text = url.queryParameter("text").orEmpty()
+                        when {
+                            text.contains("Vigan") -> "geocode_le_vigan.json"
+                            text.contains("St Roch") -> "geocode_gare_montpellier_st_roch.json"
+                            text.contains("Nîmes") -> "geocode_gare_nimes.json"
+                            else -> "geocode_ganges_mairie.json"
+                        }
+                    }
                     "/api/v6/stoptimes" -> "stoptimes_retard_suppression_retouche.json"
                     "/api/v6/plan" -> when {
                         // Départs suivants d'une étape : trajets directs d'arrêt à arrêt.
@@ -440,6 +449,59 @@ class ParcoursTest {
             compose.onNodeWithText("Supprimer", useUnmergedTree = true).performClick()
             waitForText("Lieu supprimé")
             assertTrue(app.store.savedPlaces.value.isEmpty())
+        }
+    }
+
+    private fun lien(uri: String) =
+        Intent(Intent.ACTION_VIEW, Uri.parse(uri), ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+
+    private fun plans() = (1..server.requestCount).mapNotNull { server.takeRequest(1, TimeUnit.SECONDS) }
+        .mapNotNull { it.requestUrl }.filter { it.encodedPath == "/api/v6/plan" }
+
+    @Test
+    fun `un lien de The French Tchou remplit la gare et l'heure, et ne cherche qu'apres le choix du depart`() {
+        app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${jour}T08:02&sens=arriver"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            // La gare du billet (« St Roch ») est retrouvée sous le nom du serveur, et mise en arrivée.
+            waitForText("Où allez-vous ?")
+            waitForText("Montpellier Saint-Roch")
+            compose.onNodeWithText("08:02", substring = true, useUnmergedTree = true).assertIsDisplayed()
+            // Le champ Départ attend : ses propositions sont déjà là, et rien n'a été cherché.
+            waitForText("Chez Mamie")
+            capture("40-lien-gare-remplie")
+            assertTrue("aucune recherche d'itinéraire avant le choix du départ", plans().isEmpty())
+
+            // Le départ choisi, la recherche part toute seule.
+            compose.onNodeWithText("Chez Mamie", useUnmergedTree = true).performClick()
+            waitForText("Chez Mamie → Montpellier Saint-Roch")
+            val plan = plans().single()
+            assertEquals("true", plan.queryParameter("arriveBy"))
+            assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
+            // 08:02 à Paris en hiver : 07:02 en temps universel.
+            assertEquals("${jour}T07:02:00Z", plan.queryParameter("time"))
+        }
+    }
+
+    @Test
+    fun `une gare au nom incertain laisse le choix a l'utilisateur`() {
+        val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=2026-12-20T18:30&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Où allez-vous ?")
+            // Aucun arrêt ne porte exactement ce nom : la liste s'affiche, Padpermi ne choisit pas seul.
+            waitForText("Nîmes Centre")
+            compose.onNodeWithText("Nîmes Pont du Gard", useUnmergedTree = true).assertExists()
+            capture("41-lien-gare-a-choisir")
+            assertTrue(plans().isEmpty())
+        }
+    }
+
+    @Test
+    fun `un lien illisible ouvre l'accueil`() {
+        ActivityScenario.launch<MainActivity>(lien("padpermi://itineraire?gare=Narbonne&heure=demain&sens=partir")).use {
+            waitForText("Mes favoris")
+            assertEquals(0, server.requestCount)
         }
     }
 }

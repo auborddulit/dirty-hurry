@@ -5,6 +5,7 @@
 package io.github.auborddulit.padpermi
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,8 +15,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.padpermi.data.LocaleHelper
 import io.github.auborddulit.padpermi.ui.PadpermiRoot
 import io.github.auborddulit.padpermi.ui.theme.PadpermiTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
+
+    /** Lien envoyé par une autre application, en attente d'être lu. */
+    private val link = MutableStateFlow<String?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -25,11 +30,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as PadpermiApp
+        // Après une rotation, le lien a déjà été lu : on ne le rejoue pas.
+        if (savedInstanceState == null) link.value = linkOf(intent)
         setContent {
+            val pendingLink by link.collectAsStateWithLifecycle()
             val settings by app.store.settings.collectAsStateWithLifecycle()
             PadpermiTheme(accent = settings.accent, theme = settings.theme) {
-                PadpermiRoot(app)
+                PadpermiRoot(app, link = pendingLink, onLinkHandled = { link.value = null })
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        linkOf(intent)?.let { link.value = it }
+    }
+
+    private fun linkOf(intent: Intent?): String? =
+        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString
 }

@@ -20,6 +20,8 @@ import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.SearchLink
+import io.github.auborddulit.padpermi.model.SearchLinks
 import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.motis.MotisException
@@ -112,6 +114,11 @@ class TripSearchViewModel(
 ) : ViewModel() {
     private val _form = MutableStateFlow(SearchForm(modes = ModeFilter.normalize(store.settings.value.modes)))
     val form: StateFlow<SearchForm> = _form.asStateFlow()
+
+    private val _fromLink = MutableStateFlow(false)
+
+    /** Vrai tant qu'une recherche demandée par une autre application attend son second lieu : elle part dès qu'il est choisi. */
+    val fromLink: StateFlow<Boolean> = _fromLink.asStateFlow()
 
     private val _suggestions = MutableStateFlow(Suggestions())
     val suggestions: StateFlow<Suggestions> = _suggestions.asStateFlow()
@@ -235,8 +242,39 @@ class TripSearchViewModel(
         else -> place
     }
 
+    /**
+     * Prépare la recherche demandée par une autre application : l'heure et le sens sont remplis, la gare est
+     * cherchée parmi les arrêts. Trouvée sans doute possible, elle est choisie ; sinon la liste s'affiche.
+     * L'autre lieu reste à choisir par l'utilisateur : rien n'est cherché avant.
+     */
+    fun openLink(link: SearchLink) {
+        val field = if (link.arriveBy) Field.TO else Field.FROM
+        searchJob?.cancel()
+        suggestionJob?.cancel()
+        _form.update {
+            SearchForm(modes = it.modes, arriveBy = link.arriveBy, dateTime = link.dateTime).with(field, link.station, null)
+        }
+        _fromLink.value = true
+        _suggestions.value = Suggestions(field, loading = true)
+        suggestionJob = viewModelScope.launch {
+            try {
+                val candidates = motis.stationCandidates(link.station)
+                val station = SearchLinks.obvious(link.station, candidates)
+                if (station != null) {
+                    _form.update { it.with(field, station.name, station) }
+                    _suggestions.value = Suggestions()
+                } else {
+                    _suggestions.value = Suggestions(field, places = candidates.map { it.place })
+                }
+            } catch (e: MotisException) {
+                _suggestions.value = Suggestions(field, failed = true)
+            }
+        }
+    }
+
     fun search() {
         val form = _form.value
+        _fromLink.value = false
         searchJob?.cancel()
         _selected.value = null
         _results.value = ResultsState.Loading
