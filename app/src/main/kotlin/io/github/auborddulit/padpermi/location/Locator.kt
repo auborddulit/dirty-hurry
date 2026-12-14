@@ -23,6 +23,9 @@ import kotlin.coroutines.resume
 /** Position du téléphone par le service de localisation d'Android, sans Google Play Services. */
 object Locator {
     private const val FRESH_NANOS = 2 * 60 * 1_000_000_000L
+
+    /** Pour suivre un trajet en cours, une position de plus de trente secondes est trop vieille. */
+    const val LIVE_NANOS = 30 * 1_000_000_000L
     private const val TIMEOUT_MS = 20_000L
     private val PREFERRED = listOf("fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
 
@@ -49,7 +52,7 @@ object Locator {
 
     /** Renvoie la position actuelle, ou null si le téléphone n'a pas pu la donner à temps. */
     @SuppressLint("MissingPermission")
-    suspend fun current(context: Context): GeoPoint? {
+    suspend fun current(context: Context, maxAgeNanos: Long = FRESH_NANOS): GeoPoint? {
         if (!hasPermission(context)) return null
         val manager = context.getSystemService(LocationManager::class.java)
         val providers = PREFERRED.filter { name ->
@@ -59,7 +62,7 @@ object Locator {
 
         val lastKnown = providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.elapsedRealtimeNanos }
-        if (lastKnown != null && SystemClock.elapsedRealtimeNanos() - lastKnown.elapsedRealtimeNanos < FRESH_NANOS) {
+        if (lastKnown != null && SystemClock.elapsedRealtimeNanos() - lastKnown.elapsedRealtimeNanos < maxAgeNanos) {
             return lastKnown.toPoint()
         }
 

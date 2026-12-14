@@ -123,6 +123,7 @@ internal object MotisMapper {
                 line = line(st.mode, st.routeId, st.routeShortName, st.displayName, st.agencyName),
                 destination = st.headsign.ifBlank { st.tripTo?.name.orEmpty() },
                 status = Delays.status(st.realTime, st.cancelled || st.tripCancelled || st.place.cancelled, actual, scheduled),
+                track = st.place.track?.trim()?.takeIf { it.isNotEmpty() },
             )
         }.distinctBy { Triple(it.tripId, it.scheduledTime, it.line.label) }
         val alerts = dto.stopTimes.flatMap { it.place.alerts }.map(::alertText).filter { it.isNotBlank() }.distinct()
@@ -182,8 +183,11 @@ internal object MotisMapper {
             distanceMeters = dto.distance?.toInt(),
             intermediateStops = dto.intermediateStops.mapNotNull { stop ->
                 val passage = time(stop.arrival) ?: time(stop.departure) ?: return@mapNotNull null
-                stop.name.takeIf { it.isNotBlank() }?.let { StopPass(it, passage) }
+                stop.name.takeIf { it.isNotBlank() }?.let { StopPass(it, passage, GeoPoint(stop.lat, stop.lon)) }
             },
+            tripId = dto.tripId?.takeIf { it.isNotBlank() },
+            fromTrack = if (transit) dto.from.track?.trim()?.takeIf { it.isNotEmpty() } else null,
+            toTrack = if (transit) dto.to.track?.trim()?.takeIf { it.isNotEmpty() } else null,
         )
     }
 }

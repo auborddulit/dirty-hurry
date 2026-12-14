@@ -137,6 +137,7 @@ class MotisClient(
             addQueryParameter("fromPlace", request.from.id ?: "${request.from.lat},${request.from.lon}")
             addQueryParameter("toPlace", request.to.id ?: "${request.to.lat},${request.to.lon}")
             addQueryParameter("time", Instant.ofEpochSecond(request.time).toString())
+            request.via?.id?.let { addQueryParameter("via", it) }
             addQueryParameter("arriveBy", request.arriveBy.toString())
             addQueryParameter("transitModes", MotisMapper.transitModes(request.modes).joinToString(","))
             addQueryParameter("directModes", street)

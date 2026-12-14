@@ -59,6 +59,8 @@ data class Place(
     val lon: Double,
     val area: String? = null,
     val isStop: Boolean = true,
+    /** Vrai pour « Ma position » : les coordonnées sont relues au moment de chaque recherche. */
+    val here: Boolean = false,
 ) {
     /** Clé stable pour reconnaître un favori. */
     val key: String get() = id ?: "%.5f,%.5f".format(java.util.Locale.ROOT, lat, lon)
@@ -86,6 +88,8 @@ data class Departure(
     val line: Line,
     val destination: String,
     val status: RealtimeStatus,
+    /** Voie ou quai annoncé, quand le réseau le publie. */
+    val track: String? = null,
 )
 
 data class StopBoard(
@@ -97,7 +101,7 @@ data class StopBoard(
 data class GeoPoint(val lat: Double, val lon: Double)
 
 /** Passage à un arrêt traversé sans y descendre. */
-data class StopPass(val name: String, val time: Long)
+data class StopPass(val name: String, val time: Long, val point: GeoPoint? = null)
 
 data class Leg(
     val kind: VehicleKind,
@@ -117,6 +121,11 @@ data class Leg(
     val distanceMeters: Int?,
     /** Arrêts traversés entre la montée et la descente, dans l'ordre. */
     val intermediateStops: List<StopPass> = emptyList(),
+    /** Identifiant du véhicule, pour retrouver le même trajet lors d'une mise à jour. */
+    val tripId: String? = null,
+    /** Voie ou quai de montée et de descente, quand le réseau les publie. */
+    val fromTrack: String? = null,
+    val toTrack: String? = null,
 ) {
     val isTransit: Boolean get() = kind != VehicleKind.WALK && kind != VehicleKind.BIKE
     val durationSeconds: Long get() = end - start
@@ -144,7 +153,12 @@ data class PlanRequest(
     val time: Long,
     val arriveBy: Boolean,
     val modes: Set<ModeFilter>,
+    /** Arrêt par lequel le trajet doit passer. Le serveur n'accepte qu'un arrêt, pas une adresse. */
+    val via: Place? = null,
 )
+
+/** Ce que l'utilisateur préfère dans un trajet. Sert à étiqueter et à mettre en avant, pas à filtrer. */
+enum class TripPreference { FASTEST, FEWEST_TRANSFERS, LEAST_WALKING }
 
 data class PlanResult(
     val itineraries: List<Itinerary>,

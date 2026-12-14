@@ -45,6 +45,7 @@ internal data class PlaceDto(
     val scheduledDeparture: String? = null,
     val cancelled: Boolean = false,
     val alerts: List<AlertDto> = emptyList(),
+    val track: String? = null,
 )
 
 @Serializable
