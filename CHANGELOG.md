@@ -4,6 +4,7 @@
 
 ### Français
 
+- Calendrier : les véhicules d'un trajet s'ajoutent un par un. Chaque « Ajouter » ouvre l'agenda sur un rendez-vous déjà rempli, qu'il reste à enregistrer. Avant, beaucoup d'agendas ne gardaient que le premier véhicule.
 - Trajets proposés : toucher le bandeau du haut (départ → arrivée, avec un crayon) rouvre la recherche déjà remplie, pour la modifier.
 - Détail d'un trajet : « Voir sur la carte » prend toute la largeur ; « Partager » et « Ajouter au calendrier » deviennent deux icônes en haut à droite.
 - Carte d'un trajet : un bouton rond revient à la vue de tout le trajet après avoir touché une étape ou déplacé la carte.
@@ -28,6 +29,7 @@
 
 ### English
 
+- Calendar: the vehicles of a trip are added one at a time. Each “Add” opens the calendar on an event that is already filled in, ready to save. Before, many calendar apps kept only the first vehicle.
 - Trip results: tapping the top banner (origin → destination, with a pencil) reopens the search, already filled in, so you can change it.
 - Trip detail: “View on map” takes the full width; “Share” and “Add to calendar” become two icons at the top right.
 - Trip map: a round button returns to the view of the whole trip after tapping a step or moving the map.
