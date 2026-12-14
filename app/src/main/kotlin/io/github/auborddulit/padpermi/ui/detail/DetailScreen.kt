@@ -5,9 +5,12 @@
 package io.github.auborddulit.padpermi.ui.detail
 
 import androidx.compose.foundation.background
+import io.github.auborddulit.padpermi.model.StopPass
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -191,11 +194,14 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: Stri
     val c = Pad.colors
     val status = leg.status
     val late = status?.kind == StatusKind.LATE || status?.kind == StatusKind.CANCELLED
+    var stopsOpen by rememberSaveable(leg.start, leg.fromName) { mutableStateOf(false) }
+    val showStops = stopsOpen && leg.intermediateStops.isNotEmpty()
     TimelineRow(
         time = Formats.hourMinute(leg.start),
         timeColor = if (late) c.late else c.onSurface,
         endpoint = first,
         railKind = leg.kind,
+        joinBelow = showStops,
     ) {
         StopName(leg.fromName, commune)
         if (previous != null) {
@@ -248,7 +254,54 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: Stri
                 StatusLabel(status)
             }
         }
-        if (leg.intermediateStops.isNotEmpty()) IntermediateStops(leg)
+        if (leg.intermediateStops.isNotEmpty()) {
+            StopsToggle(count = leg.intermediateStops.size, open = stopsOpen, onToggle = { stopsOpen = !stopsOpen })
+        }
+    }
+    if (showStops) {
+        leg.intermediateStops.forEach { stop -> StopPassRow(stop) }
+        // Fin du trait jusqu'à l'étape suivante.
+        Row(Modifier.height(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.width(48.dp))
+            Box(Modifier.width(26.dp).fillMaxHeight().padding(bottom = 2.dp).drawBehind { transitRail(c.onSurface) })
+        }
+    }
+}
+
+/** Trait plein d'une étape en transport, sur toute la hauteur de la case. */
+private fun DrawScope.transitRail(color: Color) {
+    val x = size.width / 2
+    drawLine(color, Offset(x, 0f), Offset(x, size.height), strokeWidth = 6.dp.toPx())
+}
+
+/** Un arrêt traversé : un point sur le trait, son heure à gauche, son nom à droite. */
+@Composable
+private fun StopPassRow(stop: StopPass) {
+    val c = Pad.colors
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics(mergeDescendants = true) { },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            Formats.hourMinute(stop.time),
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.onSurfaceVariant,
+            modifier = Modifier.width(48.dp),
+        )
+        Box(
+            Modifier.width(26.dp).fillMaxHeight().drawBehind {
+                transitRail(c.onSurface)
+                drawCircle(c.surface, radius = 4.dp.toPx())
+                drawCircle(c.onSurface, radius = 4.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
+            },
+        )
+        Text(
+            stop.name,
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.onSurfaceVariant,
+            modifier = Modifier.weight(1f).padding(vertical = 4.dp),
+        )
     }
 }
 
@@ -266,49 +319,33 @@ private fun StopName(name: String, commune: String?) {
     )
 }
 
-/** Ligne à toucher qui déplie la liste des arrêts traversés, avec leur heure de passage. */
+/** Ligne à toucher qui déplie ou replie les arrêts traversés. */
 @Composable
-private fun IntermediateStops(leg: Leg) {
-    val c = Pad.colors
-    var open by rememberSaveable(leg.start, leg.fromName) { mutableStateOf(false) }
-    val count = leg.intermediateStops.size
-    Column {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(
-                    onClickLabel = stringResource(if (open) R.string.detail_stops_hide else R.string.detail_stops_show),
-                    role = Role.Button,
-                ) { open = !open },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                if (open) PadIcons.ChevronUp else PadIcons.ChevronDown,
-                contentDescription = null,
-                tint = c.onSurface,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                pluralStringResource(R.plurals.detail_stops, count, count),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-            )
-        }
-        if (open) {
-            leg.intermediateStops.forEach { stop ->
-                HorizontalDivider(color = c.outlineVariant)
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) { },
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(Formats.hourMinute(stop.time), style = MaterialTheme.typography.bodyMedium)
-                    Text(stop.name, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                }
-            }
-        }
+private fun StopsToggle(count: Int, open: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(
+                onClickLabel = stringResource(if (open) R.string.detail_stops_hide else R.string.detail_stops_show),
+                role = Role.Button,
+                onClick = onToggle,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            if (open) PadIcons.ChevronUp else PadIcons.ChevronDown,
+            contentDescription = null,
+            tint = Pad.colors.onSurface,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            pluralStringResource(R.plurals.detail_stops, count, count),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 
@@ -322,6 +359,7 @@ private fun TimelineRow(
     timeColor: Color,
     endpoint: Boolean,
     railKind: VehicleKind?,
+    joinBelow: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val c = Pad.colors
@@ -341,13 +379,19 @@ private fun TimelineRow(
                 val railColor = if (transit) c.onSurface else c.outline
                 Box(
                     Modifier
-                        .padding(vertical = 2.dp)
+                        .padding(top = 2.dp, bottom = if (joinBelow) 0.dp else 2.dp)
                         .fillMaxWidth()
                         .weight(1f)
                         .drawBehind {
                             val x = size.width / 2
                             if (transit) {
-                                drawLine(railColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 6.dp.toPx(), cap = StrokeCap.Round)
+                                drawLine(
+                                    railColor,
+                                    Offset(x, 0f),
+                                    Offset(x, size.height),
+                                    strokeWidth = 6.dp.toPx(),
+                                    cap = if (joinBelow) StrokeCap.Butt else StrokeCap.Round,
+                                )
                             } else {
                                 val dot = 4.dp.toPx()
                                 drawLine(
@@ -378,7 +422,7 @@ private fun TimelineRow(
             }
         }
         Column(
-            Modifier.weight(1f).padding(bottom = if (railKind != null) 20.dp else 0.dp),
+            Modifier.weight(1f).padding(bottom = if (railKind == null || joinBelow) 0.dp else 20.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             content()
