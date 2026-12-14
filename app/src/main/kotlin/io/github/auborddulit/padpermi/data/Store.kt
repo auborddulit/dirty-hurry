@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.ItineraryStatus
+import io.github.auborddulit.padpermi.model.LineChoice
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.RealtimeStatus
@@ -81,6 +82,11 @@ class Store(context: Context) {
     private val _favoriteStops = MutableStateFlow(read<List<Place>>(KEY_FAV_STOPS).orEmpty())
     val favoriteStops: StateFlow<List<Place>> = _favoriteStops.asStateFlow()
 
+    private val _hiddenLines = MutableStateFlow(read<Map<String, List<LineChoice>>>(KEY_HIDDEN_LINES).orEmpty())
+
+    /** Pour chaque arrêt favori (par sa clé), les lignes et directions décochées. Absent : tout est affiché. */
+    val hiddenLines: StateFlow<Map<String, List<LineChoice>>> = _hiddenLines.asStateFlow()
+
     private val _recents = MutableStateFlow(read<List<RecentSearch>>(KEY_RECENTS).orEmpty())
     val recents: StateFlow<List<RecentSearch>> = _recents.asStateFlow()
 
@@ -104,7 +110,42 @@ class Store(context: Context) {
         val existed = _favoriteStops.value.any { it.key == stop.key }
         _favoriteStops.update { list -> if (existed) list.filterNot { it.key == stop.key } else list + stop }
         write(KEY_FAV_STOPS, _favoriteStops.value)
+        if (existed) setHiddenLines(stop.key, emptyList())
         return !existed
+    }
+
+    fun removeFavoriteTrip(key: String) {
+        _favoriteTrips.update { list -> list.filterNot { it.key == key } }
+        write(KEY_FAV_TRIPS, _favoriteTrips.value)
+    }
+
+    /** Remet un trajet à la place qu'il occupait, pour annuler une suppression. */
+    fun insertFavoriteTrip(trip: FavoriteTrip, index: Int) {
+        _favoriteTrips.update { list ->
+            val others = list.filterNot { it.key == trip.key }
+            others.take(index) + trip + others.drop(index)
+        }
+        write(KEY_FAV_TRIPS, _favoriteTrips.value)
+    }
+
+    fun removeFavoriteStop(key: String) {
+        _favoriteStops.update { list -> list.filterNot { it.key == key } }
+        write(KEY_FAV_STOPS, _favoriteStops.value)
+        setHiddenLines(key, emptyList())
+    }
+
+    fun insertFavoriteStop(stop: Place, index: Int, hidden: List<LineChoice>) {
+        _favoriteStops.update { list ->
+            val others = list.filterNot { it.key == stop.key }
+            others.take(index) + stop + others.drop(index)
+        }
+        write(KEY_FAV_STOPS, _favoriteStops.value)
+        setHiddenLines(stop.key, hidden)
+    }
+
+    fun setHiddenLines(stopKey: String, hidden: List<LineChoice>) {
+        _hiddenLines.update { map -> if (hidden.isEmpty()) map - stopKey else map + (stopKey to hidden) }
+        write(KEY_HIDDEN_LINES, _hiddenLines.value)
     }
 
     fun addRecent(search: RecentSearch) {
@@ -132,6 +173,7 @@ class Store(context: Context) {
         private const val KEY_SETTINGS = "settings"
         private const val KEY_FAV_TRIPS = "favorite_trips"
         private const val KEY_FAV_STOPS = "favorite_stops"
+        private const val KEY_HIDDEN_LINES = "hidden_lines"
         private const val KEY_RECENTS = "recents"
         private const val KEY_HOME_CACHE = "home_cache"
         private const val KEY_NOTIFIED = "notified"

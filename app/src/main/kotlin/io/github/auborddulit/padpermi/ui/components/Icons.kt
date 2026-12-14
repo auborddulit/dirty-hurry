@@ -76,6 +76,11 @@ object PadIcons {
     val Tram = icon("tram", listOf("M8.5 6.5h7A2.5 2.5 0 0 1 18 9v6a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 15V9a2.5 2.5 0 0 1 2.5-2.5z", "M9 2.5h6M12 2.5v4M6 12h12M9.5 17.5l-1.5 3M14.5 17.5l1.5 3"))
     val Bus = icon("bus", listOf("M6.5 4.5h11A2.5 2.5 0 0 1 20 7v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15V7a2.5 2.5 0 0 1 2.5-2.5z", "M4 11h16M8 14.2h.2M16 14.2h.2M8 17.5V20M16 17.5V20"))
     val Bike = icon("bike", listOf(circle(6f, 16f, 3.5f), circle(18f, 16f, 3.5f), "M6 16l4-7h5l3 7M10 9l3 7M9 6h2.5M15 9l-.8-3H16"))
+    val More = icon(
+        "more",
+        strokes = emptyList(),
+        fills = listOf(circle(12f, 5f, 1.7f), circle(12f, 12f, 1.7f), circle(12f, 19f, 1.7f)),
+    )
     val Close = icon("close", listOf("M6 6l12 12M18 6L6 18"))
     val Settings = icon(
         "settings",

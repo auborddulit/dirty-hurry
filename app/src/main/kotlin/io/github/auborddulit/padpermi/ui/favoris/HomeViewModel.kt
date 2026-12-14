@@ -11,6 +11,9 @@ import io.github.auborddulit.padpermi.data.Store
 import io.github.auborddulit.padpermi.data.TripSnapshot
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.LineChoice
+import io.github.auborddulit.padpermi.model.LineChoices
+import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.motis.MotisException
@@ -34,6 +37,35 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
 
     val favoriteTrips = store.favoriteTrips
     val favoriteStops = store.favoriteStops
+    val hiddenLines = store.hiddenLines
+
+    /** Supprime le trajet et renvoie de quoi annuler. */
+    fun removeTrip(trip: FavoriteTrip): () -> Unit {
+        val index = store.favoriteTrips.value.indexOfFirst { it.key == trip.key }.coerceAtLeast(0)
+        store.removeFavoriteTrip(trip.key)
+        return { store.insertFavoriteTrip(trip, index) }
+    }
+
+    /** Supprime l'arrêt (et son choix de lignes) et renvoie de quoi annuler. */
+    fun removeStop(stop: Place): () -> Unit {
+        val index = store.favoriteStops.value.indexOfFirst { it.key == stop.key }.coerceAtLeast(0)
+        val hidden = store.hiddenLines.value[stop.key].orEmpty()
+        store.removeFavoriteStop(stop.key)
+        return { store.insertFavoriteStop(stop, index, hidden) }
+    }
+
+    /** Lignes et directions qu'on peut cocher pour cet arrêt. Nul si le serveur n'a pas répondu. */
+    suspend fun lineChoices(stop: Place): List<LineChoice>? {
+        val id = stop.id ?: return emptyList()
+        val hidden = store.hiddenLines.value[stop.key].orEmpty()
+        return try {
+            LineChoices.available(motis.departures(id, stop.name, count = CHOICES_COUNT).departures, hidden)
+        } catch (e: MotisException) {
+            null
+        }
+    }
+
+    fun setHiddenLines(stop: Place, hidden: List<LineChoice>) = store.setHiddenLines(stop.key, hidden)
 
     /** [withTrips] : les trajets demandent un calcul complet, on les rafraîchit moins souvent que les arrêts. */
     suspend fun refresh(withTrips: Boolean) {
@@ -47,7 +79,10 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
             val stopBoards = HashMap<String, List<Departure>>()
             for (stop in stops) {
                 val id = stop.id ?: continue
-                stopBoards[stop.key] = motis.departures(id, stop.name, count = 6).departures
+                // Avec des lignes décochées, il faut regarder plus loin pour trouver deux départs à montrer.
+                val hidden = store.hiddenLines.value[stop.key].orEmpty()
+                val board = motis.departures(id, stop.name, count = if (hidden.isEmpty()) 6 else FILTERED_COUNT)
+                stopBoards[stop.key] = LineChoices.visible(board.departures, hidden)
                     .filter { it.time >= now - 60 }.take(2)
             }
             val tripStates = HashMap<String, TripSnapshot?>()
@@ -72,5 +107,11 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
             ?: result.itineraries.firstOrNull()
             ?: return null
         return TripSnapshot(next.start, next.end, Delays.itineraryStatus(next.legs))
+    }
+
+    private companion object {
+        const val FILTERED_COUNT = 40
+        /** Assez loin pour voir passer les lignes peu fréquentes ; la fenêtre ne s'ouvre qu'à la demande. */
+        const val CHOICES_COUNT = 200
     }
 }

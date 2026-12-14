@@ -171,6 +171,38 @@ class ParcoursTest {
             waitForText("+6 min")
             capture("09-favoris")
 
+            // Choix des lignes d'un arrêt favori : on décoche une direction, elle quitte l'accueil.
+            waitForText("Ganges - Occitanie")
+            compose.onNodeWithContentDescription("Options pour GANGES - MAIRIE").performClick()
+            waitForText("Choisir les lignes")
+            capture("09b-favoris-menu")
+            compose.onNodeWithText("Choisir les lignes", useUnmergedTree = true).performClick()
+            waitForText("vers Ganges - Occitanie")
+            compose.onNodeWithText("vers Le Vigan - Occitanie", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("vers Ganges - Occitanie", useUnmergedTree = true).performClick()
+            capture("09c-favoris-lignes")
+            compose.onNodeWithText("Enregistrer", useUnmergedTree = true).performClick()
+            waitForText("Certaines lignes sont masquées")
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("Ganges - Occitanie", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+            }
+            compose.onAllNodesWithText("Le Vigan - Occitanie", useUnmergedTree = true).fetchSemanticsNodes()
+                .let { assert(it.size == 2) { "attendu : deux départs vers Le Vigan, trouvé ${it.size}" } }
+            assert(app.store.hiddenLines.value.values.single().single().destination == "Ganges - Occitanie")
+            capture("09d-favoris-filtre")
+
+            // Suppression d'un trajet favori depuis son menu, puis annulation.
+            val trajet = app.store.favoriteTrips.value.single()
+            compose.onNodeWithContentDescription("Options pour ${trajet.from.name} → ${trajet.to.name}").performClick()
+            waitForText("Supprimer")
+            compose.onNodeWithText("Supprimer", useUnmergedTree = true).performClick()
+            waitForText("Trajet retiré des favoris.")
+            assert(app.store.favoriteTrips.value.isEmpty())
+            capture("09e-favoris-trajet-supprime")
+            compose.onNodeWithText("Annuler", useUnmergedTree = true).performClick()
+            compose.waitUntil(5_000) { app.store.favoriteTrips.value.size == 1 }
+            waitForText("Trajets")
+
             // Réglages : accent, thème sombre, À propos.
             compose.onNodeWithContentDescription("Réglages").performClick()
             waitForText("Rien à régler côté moteur.")

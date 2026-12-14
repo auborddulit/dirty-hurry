@@ -47,7 +47,7 @@ L'app compte neuf écrans, organisés autour de trois onglets en bas : Favoris, 
 
 | Écran | Contenu | Actions |
 | --- | --- | --- |
-| Mes favoris (accueil) | Trajets favoris avec prochain départ et état ; arrêts favoris avec leurs prochains passages | Ouvrir un trajet ou un arrêt ; bouton flottant « Nouvel itinéraire » ; roue des réglages |
+| Mes favoris (accueil) | Trajets favoris avec prochain départ et état ; arrêts favoris avec leurs prochains passages | Ouvrir un trajet ou un arrêt ; bouton « ⋮ » de chaque favori : supprimer (avec « Annuler » pendant quelques secondes) et, pour un arrêt, choisir les lignes et directions à afficher ; bouton flottant « Nouvel itinéraire » ; roue des réglages |
 | Recherche d'itinéraire | Départ, arrivée, Partir ou Arriver, date et heure, modes de transport, recherches récentes | Inverser départ et arrivée ; choisir date et heure ; Chercher |
 | Trajets proposés | Liste de trajets : heures, durée, modes, correspondances, état | Trajets plus tôt, trajets plus tard ; ouvrir un trajet |
 | Détail d'un trajet | Durée, correspondances et temps total à pied ; étapes une à une sur une frise (pictogramme du mode, marche en pointillé, transport en trait plein) ; commune de chaque arrêt ; distance des marches ; réseau de chaque ligne ; heure d'arrivée et attente à chaque correspondance ; alerte éventuelle | Déplier les arrêts intermédiaires d'une étape ; voir sur la carte ; ajouter aux favoris ou retirer |
@@ -177,6 +177,7 @@ L'app est écrite en Kotlin avec Jetpack Compose et Material 3, pour Android 8 e
 L'app vérifie elle-même l'état des favoris, sans serveur d'envoi. Android n'autorise ces vérifications qu'environ toutes les 15 minutes, et peut les retarder pour économiser la batterie.
 
 - La vérification ne tourne que si les notifications sont activées dans les réglages.
+- Pour un arrêt favori, seules les lignes et directions cochées donnent lieu à une alerte.
 - Pour un trajet favori, elle commence une heure avant le départ habituel : l'heure de départ du trajet au moment où il a été mis en favori, chaque jour.
 - Une alerte part pour un retard d'au moins 5 minutes ou une suppression, une seule fois par changement. Elle repart si le retard s'aggrave d'au moins 5 minutes.
 - Une alerte peut donc arriver avec plusieurs minutes de décalage : l'app le dit dans les réglages.
@@ -277,6 +278,7 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Filtre des modes | Les modes décochés sont retirés de la demande, puis les trajets reçus sont refiltrés par l'app | Le serveur ne sait pas séparer car et bus |
 | Premier trajet de la liste | Mis en avant comme dans le prototype | Le serveur les renvoie déjà triés |
 | Heure de la recherche | « Maintenant » par défaut | Usage le plus courant |
+| Choix des lignes d'un arrêt favori | Depuis le menu « ⋮ » du favori, une case par ligne et par direction ; tout est coché au départ. Les lignes décochées disparaissent de l'accueil et des notifications, pas de l'écran de l'arrêt | Un arrêt sert souvent pour une seule direction. L'app retient les lignes décochées : une ligne inconnue au moment du choix reste affichée. La liste proposée vient des 200 prochains passages ; à l'accueil, l'app cherche les lignes cochées parmi les 40 prochains passages de l'arrêt (dans une très grande gare, une ligne rare peut donc n'apparaître qu'à l'approche de son départ) |
 | Étoile de favori d'un arrêt | Dans l'en-tête de l'écran de l'arrêt | Toujours visible, même liste longue |
 | Rafraîchissement de l'accueil | Arrêts toutes les 30 secondes, trajets environ toutes les 2 minutes | Un calcul d'itinéraire coûte plus cher au serveur communautaire qu'une liste de départs |
 | Lignes des arrêts proches | Affichées pour les six arrêts les plus proches seulement | Limite le nombre d'appels au serveur |

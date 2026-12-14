@@ -88,6 +88,19 @@
     <string name="favorite_trip_removed">Trajet retiré des favoris.</string>
     <string name="favorite_stop_added">Arrêt ajouté aux favoris.</string>
     <string name="favorite_stop_removed">Arrêt retiré des favoris.</string>
+    <string name="favorites_options">Options pour %1$s</string>
+    <string name="favorites_delete">Supprimer</string>
+    <string name="favorites_choose_lines">Choisir les lignes</string>
+    <string name="favorites_lines_title">Lignes à afficher</string>
+    <string name="favorites_lines_intro">Seules les lignes cochées apparaissent à l’accueil et dans les alertes pour cet arrêt.</string>
+    <string name="favorites_lines_towards">vers %1$s</string>
+    <string name="favorites_lines_none_checked">Cochez au moins une ligne.</string>
+    <string name="favorites_lines_error">Impossible de charger les lignes. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="favorites_lines_empty">Aucun passage à venir à cet arrêt : rien à choisir pour l’instant.</string>
+    <string name="favorites_lines_filtered">Certaines lignes sont masquées</string>
+    <string name="favorites_lines_no_departures">Aucun passage des lignes choisies pour l’instant</string>
+    <string name="favorites_lines_saved">Choix des lignes enregistré.</string>
+    <string name="action_save">Enregistrer</string>
 
     <!-- Recherche d'itinéraire -->
     <string name="search_title">Où allez-vous ?</string>
