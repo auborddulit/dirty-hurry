@@ -16,6 +16,13 @@ Le prototype contient des données inventées et des fonds de carte schématique
 
 Si deux documents se contredisent, ou si une demande contredit le cahier des charges, dis-le et demande avant de trancher.
 
+## Avant de commencer un ticket
+
+- Lis `CONTRIBUTING.md` (esprit, direction, règles de contribution) et le ticket en entier.
+- Ne fais que ce que le ticket demande. Un défaut vu en passant se signale dans la demande de fusion ; il ne se corrige pas d'office.
+- Une question ? Pose-la en commentaire du ticket et attends la réponse, plutôt que de trancher.
+- Le lien `padpermi://itineraire…` et l'identifiant `io.github.auborddulit.padpermi` sont un contrat avec The French Tchou : ne les modifie jamais sans accord du propriétaire.
+
 ## Avec qui tu travailles
 
 Le propriétaire du projet (auborddulit) n'est pas développeur.
@@ -53,10 +60,11 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 
 ## Façon de travailler
 
-- Une branche par tâche, puis une demande de fusion (pull request) décrite en français : quoi, pourquoi, comment tester.
+- Une branche et une demande de fusion (pull request) par ticket, décrite en français : quoi, pourquoi, comment tester. La description contient `Closes #N` (N = numéro du ticket) : le mot-clé reste en anglais, sinon GitHub ne ferme pas le ticket (« Ferme #16 » n'a pas fermé le n° 16).
+- Surveille la fabrication de la demande de fusion jusqu'au vert, et corrige-la si elle est rouge.
 - GitHub Actions fabrique un APK pour chaque demande de fusion. À chaque fusion dans `main`, il publie seul une version à trois chiffres (`v0.1.1`, `v0.1.2`…) avec son APK.
 - Messages de commit en français, à l'impératif, une idée par commit.
-- Numéros de version : 0.1, 0.2… sont décidés par le propriétaire (`versionAffichee` dans `app/build.gradle.kts`) ; le troisième chiffre est ajouté par la fabrication. À chaque changement, complète la partie « À venir » de `CHANGELOG.md` en français et en anglais.
+- Numéros de version : 0.1, 0.2… sont décidés par le propriétaire (`versionAffichee` dans `app/build.gradle.kts`) ; le troisième chiffre est ajouté par la fabrication. Si le produit change, complète la partie « À venir » de `CHANGELOG.md` en français et en anglais. Ne touche pas à `versionAffichee` sauf si le ticket le demande.
 - Quand un comportement change, mets à jour `docs/cahier-des-charges.md` dans la même demande de fusion.
 - Quand tu apprends quelque chose d'utile pour la suite (piège, décision, convention), ajoute-le à ce fichier.
 
