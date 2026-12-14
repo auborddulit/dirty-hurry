@@ -28,6 +28,7 @@ import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.data.LocaleHelper
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.LineChoices
 import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.model.RealtimeStatus
 import io.github.auborddulit.padpermi.model.StatusKind
@@ -74,8 +75,10 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         try {
             for (stop in store.favoriteStops.value) {
                 val id = stop.id ?: continue
-                val board = app.motis.departures(id, stop.name, count = 10)
-                for (departure in board.departures) {
+                // Seules les lignes et directions cochées pour cet arrêt donnent lieu à une alerte.
+                val hidden = store.hiddenLines.value[stop.key].orEmpty()
+                val board = app.motis.departures(id, stop.name, count = if (hidden.isEmpty()) 10 else 30)
+                for (departure in LineChoices.visible(board.departures, hidden)) {
                     val line = lineName(context, departure.line)
                     val text = when (departure.status.kind) {
                         StatusKind.LATE -> AlertText(

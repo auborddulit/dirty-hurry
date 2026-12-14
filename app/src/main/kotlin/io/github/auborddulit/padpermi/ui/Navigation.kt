@@ -16,8 +16,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -93,6 +95,7 @@ fun PadpermiRoot(app: PadpermiApp) {
     val search: TripSearchViewModel = viewModel { TripSearchViewModel(app.store, app.motis) }
     val nearby: NearbyViewModel = viewModel { NearbyViewModel(app.store, app.motis) }
 
+    val undoLabel = stringResource(R.string.action_cancel)
     val showMessage: (String) -> Unit = { message ->
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
@@ -145,6 +148,16 @@ fun PadpermiRoot(app: PadpermiApp) {
                         onOpenStop = { nav.navigate(Routes.arret(it)) },
                         onNewItinerary = { nav.openTab(Routes.ITINERAIRE) },
                         onSettings = { nav.navigate(Routes.REGLAGES) },
+                        onMessage = showMessage,
+                        onRemoved = { message, undo ->
+                            scope.launch {
+                                snackbar.currentSnackbarData?.dismiss()
+                                val result = snackbar.showSnackbar(
+                                    message, actionLabel = undoLabel, duration = SnackbarDuration.Long,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) undo()
+                            }
+                        },
                     )
                 }
                 composable(Routes.ITINERAIRE) {

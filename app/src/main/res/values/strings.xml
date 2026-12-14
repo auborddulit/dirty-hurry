@@ -88,6 +88,19 @@
     <string name="favorite_trip_removed">Route removed from favourites.</string>
     <string name="favorite_stop_added">Stop added to favourites.</string>
     <string name="favorite_stop_removed">Stop removed from favourites.</string>
+    <string name="favorites_options">Options for %1$s</string>
+    <string name="favorites_delete">Delete</string>
+    <string name="favorites_choose_lines">Choose lines</string>
+    <string name="favorites_lines_title">Lines to show</string>
+    <string name="favorites_lines_intro">Only ticked lines appear on the home screen and in alerts for this stop.</string>
+    <string name="favorites_lines_towards">to %1$s</string>
+    <string name="favorites_lines_none_checked">Tick at least one line.</string>
+    <string name="favorites_lines_error">Could not load the lines. Check your connection and try again.</string>
+    <string name="favorites_lines_empty">No upcoming departures at this stop: nothing to choose for now.</string>
+    <string name="favorites_lines_filtered">Some lines are hidden</string>
+    <string name="favorites_lines_no_departures">No departures on the chosen lines for now</string>
+    <string name="favorites_lines_saved">Line choice saved.</string>
+    <string name="action_save">Save</string>
 
     <!-- Route search -->
     <string name="search_title">Where to?</string>
