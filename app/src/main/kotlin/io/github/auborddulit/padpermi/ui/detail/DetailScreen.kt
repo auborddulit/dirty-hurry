@@ -4,6 +4,11 @@
 
 package io.github.auborddulit.padpermi.ui.detail
 
+import androidx.compose.ui.semantics.heading
+import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
+import io.github.auborddulit.padpermi.model.CalendarEvent
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -133,6 +138,19 @@ fun DetailScreen(
     val here = remember(position, legs) { position?.let { TripProgress.locate(legs, it) } }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    /** Rendez-vous proposés dans la fenêtre du calendrier ; nul : fenêtre fermée. */
+    var calendarEvents by remember(itinerary.id) { mutableStateOf<List<CalendarEvent>?>(null) }
+    var calendarSent by remember(itinerary.id) { mutableStateOf(emptySet<Int>()) }
+    calendarEvents?.let { events ->
+        CalendarDialog(
+            events = events,
+            sent = calendarSent,
+            onAdd = { index ->
+                if (TripExport.addToCalendar(context, events[index])) calendarSent = calendarSent + index else onMessage(noCalendar)
+            },
+            onDismiss = { calendarEvents = null },
+        )
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val fromName = request?.from?.name ?: legs.first().fromName
     val toName = request?.to?.name ?: legs.last().toName
@@ -175,7 +193,15 @@ fun DetailScreen(
                     Icon(PadIcons.Share, contentDescription = stringResource(R.string.detail_share))
                 }
                 IconButton(
-                    onClick = { if (!TripExport.openCalendar(context, itinerary, fromName, toName)) onMessage(noCalendar) },
+                    onClick = {
+                        val events = TripExport.calendarEvents(context, itinerary, fromName, toName)
+                        // Un seul véhicule : l'agenda s'ouvre tout de suite. Plusieurs : on les propose un par un.
+                        if (events.size == 1) {
+                            if (!TripExport.addToCalendar(context, events.first())) onMessage(noCalendar)
+                        } else {
+                            calendarEvents = events
+                        }
+                    },
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(PadIcons.Calendar, contentDescription = stringResource(R.string.detail_calendar_add))
@@ -591,4 +617,57 @@ private fun TimelineRow(
             content()
         }
     }
+}
+
+/**
+ * Un rendez-vous par véhicule, à ajouter un par un : « Ajouter » ouvre l'agenda sur un rendez-vous déjà rempli.
+ * [sent] : ceux déjà confiés à l'agenda. L'app ne sait pas s'ils y ont été enregistrés, d'où « Ouvert dans l'agenda ».
+ */
+@Composable
+fun CalendarDialog(events: List<CalendarEvent>, sent: Set<Int>, onAdd: (Int) -> Unit, onDismiss: () -> Unit) {
+    val c = Pad.colors
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.surface,
+        titleContentColor = c.onSurface,
+        textContentColor = c.onSurface,
+        title = {
+            Text(
+                stringResource(R.string.detail_calendar_add),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+        },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.calendar_dialog_hint), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                events.forEachIndexed { index, event ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            stringResource(R.string.calendar_dialog_item, index + 1, event.title),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            stringResource(R.string.time_range, Formats.hourMinute(event.start), Formats.hourMinute(event.end)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.onSurfaceVariant,
+                        )
+                        if (index in sent) {
+                            // Déjà confié à l'agenda : une coche et des mots, et le bouton reste là pour recommencer.
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(PadIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text(stringResource(R.string.calendar_dialog_sent), style = MaterialTheme.typography.labelLarge)
+                            }
+                            UnderlinedLink(stringResource(R.string.calendar_dialog_again), PadIcons.Calendar, onClick = { onAdd(index) })
+                        } else {
+                            SecondaryButton(stringResource(R.string.calendar_dialog_add, index + 1), onClick = { onAdd(index) }, icon = PadIcons.Calendar)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = c.onSurface) }
+        },
+    )
 }

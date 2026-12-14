@@ -306,7 +306,7 @@
     <string name="detail_refreshed">Trip updated</string>
     <string name="detail_refresh_gone">The server no longer offers this trip.</string>
     <string name="detail_refresh_failed">Update failed. Check your connection.</string>
-    <string name="detail_calendar_none">No app on this phone can open a calendar file.</string>
+    <string name="detail_calendar_none">No app on this phone can add a calendar event.</string>
     <string name="detail_updated_pull">Updated at %1$s · pull down to update</string>
     <string name="here">You are here</string>
     <string name="here_at">You are here, at %1$s</string>
@@ -336,4 +336,10 @@
     <string name="results_edit">Edit this search</string>
     <string name="detail_calendar_add">Add to calendar</string>
     <string name="map_fit_route">Show the whole trip</string>
+    <string name="action_done">Done</string>
+    <string name="calendar_dialog_hint">One event per vehicle. “Add” opens your calendar on an event that is already filled in: save it there, then come back here for the next one.</string>
+    <string name="calendar_dialog_item">%1$d. %2$s</string>
+    <string name="calendar_dialog_add">Add event %1$d</string>
+    <string name="calendar_dialog_sent">Opened in the calendar</string>
+    <string name="calendar_dialog_again">Open again</string>
 </resources>
