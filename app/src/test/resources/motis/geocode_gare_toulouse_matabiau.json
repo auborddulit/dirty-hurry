@@ -1,0 +1,766 @@
+[
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "Toulouse Matabiau",
+        "id": "fr-horaires-sncf_FR::LMU:7429fb60-cb0a-11e8-8bfa-f784c1c7c611:",
+        "lat": 43.611205999999996,
+        "lon": 1.4536159999999998,
+        "level": 0.0,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -29.679061889648438,
+        "modes": [
+            "HIGHSPEED_RAIL",
+            "LONG_DISTANCE",
+            "REGIONAL_RAIL",
+            "BUS"
+        ],
+        "importance": 0.0042938473634421825
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "TOULOUSE - Pont Matabiau",
+        "id": "fr-reseau-lio-occitanie_31S02070",
+        "lat": 43.614193,
+        "lon": 1.4496665999999996,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -26.600000381469727,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.2217045878060162e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "Toulouse - Matabiau Bus Station",
+        "id": "eu-blablacar-bus_XTS",
+        "lat": 43.6133,
+        "lon": 1.4522259999999998,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -26.399999618530273,
+        "modes": [
+            "COACH"
+        ],
+        "importance": 0.0011325962841510773
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "Pont Matabiau",
+        "id": "fr-tisseo-reseau-transport-urbain-toulousain_stop_area:SA_1282",
+        "lat": 43.613777,
+        "lon": 1.4502891,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": true,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -26.100000381469727,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.6243959180428647e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "Matabiau - Raynal",
+        "id": "fr-tisseo-reseau-transport-urbain-toulousain_stop_area:SA_911",
+        "lat": 43.61461,
+        "lon": 1.4515239999999996,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": true,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -25.600000381469727,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.0278269655827899e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "Matabiau Gare SNCF",
+        "id": "fr-tisseo-reseau-transport-urbain-toulousain_stop_area:SA_1373",
+        "lat": 43.61114,
+        "lon": 1.4528797999999998,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": true,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -25.100000381469727,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 1.0124559594260063e-05
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "TOULOUSE - Seel",
+        "id": "fr-reseau-lio-occitanie_31S16539",
+        "lat": 43.59763,
+        "lon": 1.4566916999999997,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -14.59999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 9.387911632074974e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "TOULOUSE - Crabe",
+        "id": "fr-reseau-lio-occitanie_31S15292",
+        "lat": 43.610476999999996,
+        "lon": 1.372044,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -14.34999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 3.0742003218620084e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "TOULOUSE - Lapin",
+        "id": "fr-reseau-lio-occitanie_31S02037",
+        "lat": 43.651889999999995,
+        "lon": 1.4325624,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Sept Deniers / Ginestous-Sesquières / Lalande",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -14.34999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 4.715707291325089e-06
+    },
+    {
+        "type": "STOP",
+        "tokens": [
+            [
+                0.0,
+                8.0
+            ],
+            [
+                9.0,
+                8.0
+            ]
+        ],
+        "name": "TOULOUSE - Riche",
+        "id": "fr-reseau-lio-occitanie_31S02078",
+        "lat": 43.648026,
+        "lon": 1.4330355,
+        "country": "FR",
+        "zip": "31000;31100;31200;31300;31400;31500",
+        "tz": "Europe/Paris",
+        "areas": [
+            {
+                "name": "France",
+                "adminLevel": 2.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "France métropolitaine",
+                "adminLevel": 3.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Occitanie",
+                "adminLevel": 4.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Haute-Garonne",
+                "adminLevel": 6.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 7.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            },
+            {
+                "name": "Toulouse",
+                "adminLevel": 8.0,
+                "matched": false,
+                "unique": true,
+                "default": true
+            },
+            {
+                "name": "Sept Deniers / Ginestous-Sesquières / Lalande",
+                "adminLevel": 10.0,
+                "matched": false,
+                "unique": false,
+                "default": false
+            }
+        ],
+        "score": -14.34999942779541,
+        "modes": [
+            "BUS"
+        ],
+        "importance": 4.715707291325089e-06
+    }
+]

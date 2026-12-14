@@ -167,6 +167,7 @@ class TripSearchViewModel(
     private var searchJob: Job? = null
 
     fun onText(field: Field, text: String) {
+        linkChoices = linkChoices - field
         _form.update { it.with(field, text, null) }
         suggestionJob?.cancel()
         if (text.trim().length < 2) {
@@ -195,7 +196,9 @@ class TripSearchViewModel(
     fun pick(field: Field, place: Place) {
         suggestionJob?.cancel()
         _form.update { it.with(field, place.name, place) }
-        _suggestions.value = Suggestions()
+        linkChoices = linkChoices - field
+        // Lien à deux gares : après la première, la liste de la seconde si elle reste à choisir.
+        _suggestions.value = nextLinkChoice()
     }
 
     /** Choisit « Ma position » : les coordonnées seront lues au moment de la recherche. */
@@ -242,39 +245,61 @@ class TripSearchViewModel(
         else -> place
     }
 
+    /** Arrêts proposés pour une gare d'un lien dont le nom laisse un doute, en attendant que son tour vienne. */
+    private var linkChoices: Map<Field, List<Place>> = emptyMap()
+
     /**
-     * Prépare la recherche demandée par une autre application : l'heure et le sens sont remplis, la gare est
+     * Prépare la recherche demandée par une autre application : l'heure et le sens sont remplis, chaque gare est
      * cherchée parmi les arrêts. Trouvée sans doute possible, elle est choisie ; sinon la liste s'affiche.
-     * L'autre lieu reste à choisir par l'utilisateur : rien n'est cherché avant.
+     * Un lieu absent du lien reste à choisir par l'utilisateur. La recherche d'itinéraire ne part qu'une fois
+     * les deux lieux choisis (voir [fromLink]).
      */
     fun openLink(link: SearchLink) {
-        val field = if (link.arriveBy) Field.TO else Field.FROM
+        val names = listOfNotNull(link.from?.let { Field.FROM to it }, link.to?.let { Field.TO to it })
         searchJob?.cancel()
         suggestionJob?.cancel()
+        linkChoices = emptyMap()
         _form.update {
-            SearchForm(modes = it.modes, arriveBy = link.arriveBy, dateTime = link.dateTime).with(field, link.station, null)
+            SearchForm(
+                modes = it.modes, arriveBy = link.arriveBy, dateTime = link.dateTime,
+                fromText = link.from.orEmpty(), toText = link.to.orEmpty(),
+            )
         }
         _fromLink.value = true
-        _suggestions.value = Suggestions(field, loading = true)
+        _suggestions.value = Suggestions(names.first().first, loading = true)
         suggestionJob = viewModelScope.launch {
-            try {
-                val candidates = motis.stationCandidates(link.station)
-                val station = SearchLinks.obvious(link.station, candidates)
-                if (station != null) {
-                    _form.update { it.with(field, station.name, station) }
-                    _suggestions.value = Suggestions()
-                } else {
-                    _suggestions.value = Suggestions(field, places = candidates.map { it.place })
+            val choices = mutableMapOf<Field, List<Place>>()
+            for ((field, name) in names) {
+                try {
+                    val candidates = motis.stationCandidates(name)
+                    val station = SearchLinks.obvious(name, candidates)
+                    if (station != null) {
+                        _form.update { it.with(field, station.name, station) }
+                    } else {
+                        choices[field] = candidates.map { it.place }
+                    }
+                } catch (e: MotisException) {
+                    linkChoices = emptyMap()
+                    _suggestions.value = Suggestions(field, failed = true)
+                    return@launch
                 }
-            } catch (e: MotisException) {
-                _suggestions.value = Suggestions(field, failed = true)
             }
+            linkChoices = choices
+            _suggestions.value = nextLinkChoice()
         }
+    }
+
+    /** La prochaine gare du lien à faire choisir, ou plus aucune liste. */
+    private fun nextLinkChoice(): Suggestions {
+        val form = _form.value
+        val field = linkChoices.keys.firstOrNull { form.place(it) == null } ?: return Suggestions()
+        return Suggestions(field, places = linkChoices.getValue(field))
     }
 
     fun search() {
         val form = _form.value
         _fromLink.value = false
+        linkChoices = emptyMap()
         searchJob?.cancel()
         _selected.value = null
         _results.value = ResultsState.Loading

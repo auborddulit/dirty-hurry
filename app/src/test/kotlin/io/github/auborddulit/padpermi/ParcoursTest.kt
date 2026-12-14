@@ -85,6 +85,8 @@ class ParcoursTest {
                             text.contains("Vigan") -> "geocode_le_vigan.json"
                             text.contains("St Roch") -> "geocode_gare_montpellier_st_roch.json"
                             text.contains("Nîmes") -> "geocode_gare_nimes.json"
+                            text.contains("Matabiau") -> "geocode_gare_toulouse_matabiau.json"
+                            text.contains("Narbonne") -> "geocode_gare_narbonne.json"
                             else -> "geocode_ganges_mairie.json"
                         }
                     }
@@ -494,6 +496,40 @@ class ParcoursTest {
             compose.onNodeWithText("Nîmes Pont du Gard", useUnmergedTree = true).assertExists()
             capture("41-lien-gare-a-choisir")
             assertTrue(plans().isEmpty())
+        }
+    }
+
+    @Test
+    fun `un lien a deux gares connues affiche directement les trajets`() {
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20St%20Roch&heure=${jour}T08:12&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Toulouse Matabiau → Montpellier Saint-Roch")
+            capture("42-lien-deux-gares")
+            val plan = plans().single()
+            assertEquals("false", plan.queryParameter("arriveBy"))
+            assertTrue(plan.queryParameter("fromPlace").orEmpty().contains("7429fb60"))
+            assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
+            assertEquals("${jour}T07:12:00Z", plan.queryParameter("time"))
+        }
+    }
+
+    @Test
+    fun `avec deux gares dont une incertaine, la recherche attend le choix`() {
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?de=Gare%20de%20N%C3%AEmes&a=Narbonne&heure=${jour}T18:30&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Où allez-vous ?")
+            // Narbonne est trouvée ; pour le départ, la liste s'affiche et rien n'est cherché.
+            waitForText("Nîmes Centre")
+            compose.onNodeWithText("Narbonne", useUnmergedTree = true).assertExists()
+            capture("43-lien-deux-gares-une-a-choisir")
+            assertTrue(plans().isEmpty())
+
+            // Le départ choisi, la recherche part toute seule.
+            compose.onNodeWithText("Nîmes Centre", useUnmergedTree = true).performClick()
+            waitForText("Nîmes Centre → Narbonne")
+            assertEquals("${jour}T17:30:00Z", plans().single().queryParameter("time"))
         }
     }
 
