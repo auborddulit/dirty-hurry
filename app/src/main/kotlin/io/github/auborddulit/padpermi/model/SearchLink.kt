@@ -10,12 +10,15 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeParseException
 
 /**
- * Recherche demandée par une autre application (The French Tchou) :
- * `padpermi://itineraire?gare=…&heure=…&sens=…`. Ce format est convenu avec l'autre application.
+ * Recherche demandée par une autre application (The French Tchou), avec une gare
+ * (`padpermi://itineraire?gare=…&heure=…&sens=…`) ou deux (`…?de=…&a=…&heure=…&sens=…`).
+ * Ce format est convenu avec l'autre application.
  */
 data class SearchLink(
-    /** Nom de la gare, tel que l'autre application le connaît. */
-    val station: String,
+    /** Nom de la gare de départ, tel que l'autre application le connaît. Rien : à choisir par l'utilisateur. */
+    val from: String?,
+    /** Nom de la gare d'arrivée. Rien : à choisir par l'utilisateur. */
+    val to: String?,
     /** Heure d'Occitanie (Europe/Paris). */
     val dateTime: LocalDateTime,
     /** Vrai : arriver à la gare avant cette heure. Faux : partir de la gare à cette heure. */
@@ -50,8 +53,8 @@ object SearchLinks {
                 null
             }
         }.toMap()
-        val station = params["gare"]?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
-        if (station.length < 2 || station.length > MAX_NAME) return null
+        fun name(key: String): String? =
+            params[key]?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.length in 2..MAX_NAME }
         val dateTime = try {
             LocalDateTime.parse(params["heure"].orEmpty().trim())
         } catch (e: DateTimeParseException) {
@@ -62,7 +65,12 @@ object SearchLinks {
             "partir" -> false
             else -> return null
         }
-        return SearchLink(station, dateTime, arriveBy)
+        // Deux gares (`de` et `a`) : il faut les deux. Sinon une seule (`gare`), rangée selon le sens.
+        if (params.containsKey("de") || params.containsKey("a")) {
+            return SearchLink(name("de") ?: return null, name("a") ?: return null, dateTime, arriveBy)
+        }
+        val station = name("gare") ?: return null
+        return if (arriveBy) SearchLink(null, station, dateTime, true) else SearchLink(station, null, dateTime, false)
     }
 
     /** Nom ramené à l'essentiel : sans majuscules, accents ni tirets, « St » et « Ste » écrits en entier. */

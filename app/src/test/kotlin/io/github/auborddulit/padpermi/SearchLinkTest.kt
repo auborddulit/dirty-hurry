@@ -23,7 +23,7 @@ class SearchLinkTest {
     @Test
     fun `sens arriver, la gare et l'heure sont lues`() {
         assertEquals(
-            SearchLink("Montpellier Saint-Roch", LocalDateTime.of(2026, 12, 20, 8, 2), arriveBy = true),
+            SearchLink(from = null, to = "Montpellier Saint-Roch", LocalDateTime.of(2026, 12, 20, 8, 2), arriveBy = true),
             SearchLinks.parse("padpermi://itineraire?gare=Montpellier%20Saint-Roch&heure=2026-12-20T08:02&sens=arriver"),
         )
     }
@@ -31,14 +31,32 @@ class SearchLinkTest {
     @Test
     fun `sens partir, avec des plus pour les espaces et des accents`() {
         assertEquals(
-            SearchLink("Béziers Gare", LocalDateTime.of(2026, 12, 20, 18, 45), arriveBy = false),
+            SearchLink(from = "Béziers Gare", to = null, LocalDateTime.of(2026, 12, 20, 18, 45), arriveBy = false),
             SearchLinks.parse("padpermi://itineraire?sens=partir&heure=2026-12-20T18%3A45&gare=B%C3%A9ziers+Gare"),
+        )
+    }
+
+    @Test
+    fun `deux gares, depart et arrivee`() {
+        assertEquals(
+            SearchLink("Toulouse Matabiau", "Montpellier Saint-Roch", LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = false),
+            SearchLinks.parse("padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20Saint-Roch&heure=2026-12-20T08:12&sens=partir"),
+        )
+        // « arriver » reste accepté avec deux gares.
+        assertEquals(
+            SearchLink("Sète", "Narbonne", LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = true),
+            SearchLinks.parse("padpermi://itineraire?a=Narbonne&de=S%C3%A8te&heure=2026-12-20T08:12&sens=arriver"),
         )
     }
 
     @Test
     fun `un lien incomplet ou illisible ne donne rien`() {
         listOf(
+            "padpermi://itineraire?de=Narbonne&heure=2026-12-20T08:02&sens=partir",
+            "padpermi://itineraire?a=Narbonne&heure=2026-12-20T08:02&sens=partir",
+            "padpermi://itineraire?de=Narbonne&a=&heure=2026-12-20T08:02&sens=partir",
+            "padpermi://itineraire?de=Narbonne&a=S%C3%A8te&heure=2026-12-20T08:02",
+            "padpermi://itineraire?de=Narbonne&gare=S%C3%A8te&heure=2026-12-20T08:02&sens=partir",
             null,
             "",
             "padpermi://itineraire",
