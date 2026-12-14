@@ -342,4 +342,16 @@
     <string name="calendar_dialog_add">Add event %1$d</string>
     <string name="calendar_dialog_sent">Opened in the calendar</string>
     <string name="calendar_dialog_again">Open again</string>
+    <string name="next_label">Departures:</string>
+    <string name="next_planned">Planned departure at %1$s</string>
+    <string name="next_more">Next</string>
+    <string name="next_more_spoken">Show the next departures</string>
+    <string name="next_live">real time</string>
+    <string name="next_cancelled">%1$s cancelled</string>
+    <string name="next_missed">%1$s: next connection missed</string>
+    <string name="next_missed_spoken">next connection missed</string>
+    <string name="next_none">No other departure today.</string>
+    <string name="next_failed">Next departures unavailable for now.</string>
+    <string name="next_live_legend">= real time</string>
+    <string name="next_pick_hint">Tap a time to search for the rest of the trip from this stop.</string>
 </resources>

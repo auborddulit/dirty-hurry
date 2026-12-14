@@ -4,6 +4,7 @@
 
 package io.github.auborddulit.padpermi
 
+import io.github.auborddulit.padpermi.model.NextDepartures
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.GeoPoint
@@ -433,5 +434,47 @@ class MotisClientTest {
         assertTrue(legs.filterNot { it.isTransit }.all { it.fromTrack == null && it.toTrack == null })
         val stops = legs.flatMap { it.intermediateStops }
         assertTrue(stops.isNotEmpty() && stops.all { it.point != null && it.point!!.lat > 43.0 })
+    }
+
+    @Test
+    fun `les departs suivants sont ceux de la meme ligne qui vont jusqu'a l'arret de descente`() = runBlocking {
+        enqueue("plan_sud_de_france_le_vigan.json")
+        val legs = client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, ModeFilter.ALL_TRANSIT)).itineraries.first().legs
+        server.takeRequest()
+        val car = legs.last { it.isTransit }
+        assertEquals("fr-reseau-lio-occitanie_608", car.routeId)
+
+        // Réponse réelle du 14 décembre 2026 : trajets directs entre les deux arrêts du car 608 (tracés retirés).
+        enqueue("plan_suivants_608.json")
+        val suivants = client.nextDepartures(car)
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("/api/v6/plan", url.encodedPath)
+        assertEquals(car.fromStopId, url.queryParameter("fromPlace"))
+        assertEquals(car.toStopId, url.queryParameter("toPlace"))
+        assertEquals("0", url.queryParameter("maxTransfers"))
+        assertEquals("2026-12-14T11:45:00Z", url.queryParameter("time"))
+        // Le départ du trajet lui-même est écarté, celui du lendemain aussi ; il en reste deux.
+        assertEquals(listOf("17:45", "18:05"), suivants.map { Formats.hourMinute(it.scheduledStart) })
+        assertEquals(listOf("19:00", "19:21"), suivants.map { Formats.hourMinute(it.end) })
+        assertTrue(suivants.all { it.status.kind == StatusKind.THEORETICAL })
+
+        // Sans identifiant d'arrêt, rien n'est demandé.
+        assertTrue(client.nextDepartures(car.copy(fromStopId = null)).isEmpty())
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `un depart suivant qui arrive trop tard signale la correspondance manquee`() = runBlocking {
+        enqueue("plan_retard_retouche.json")
+        val legs = client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, ModeFilter.ALL_TRANSIT)).itineraries.first().legs
+        val tram = legs.indexOfFirst { it.isTransit }
+        enqueue("plan_suivants_tram1.json")
+        val suivants = client.nextDepartures(legs[tram])
+        assertEquals(listOf("12:01", "12:06"), suivants.map { Formats.hourMinute(it.scheduledStart) })
+        // Car à 12:49 après deux minutes de marche : le tram arrivé à 12:44 passe, celui de 12:49 non.
+        assertEquals(listOf(false, true), suivants.map { NextDepartures.missesNext(legs, tram, it) })
+        // Après la dernière étape en transport, il n'y a plus rien à manquer.
+        val car = legs.indexOfLast { it.isTransit }
+        assertFalse(NextDepartures.missesNext(legs, car, suivants[1].copy(end = Long.MAX_VALUE / 2)))
     }
 }

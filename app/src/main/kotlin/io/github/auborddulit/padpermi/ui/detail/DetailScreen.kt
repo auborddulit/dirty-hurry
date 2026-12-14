@@ -4,6 +4,13 @@
 
 package io.github.auborddulit.padpermi.ui.detail
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.wrapContentHeight
+import io.github.auborddulit.padpermi.ui.itineraire.NextState
+import io.github.auborddulit.padpermi.model.NextDepartures
+import io.github.auborddulit.padpermi.model.NextDeparture
 import androidx.compose.ui.semantics.heading
 import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
 import io.github.auborddulit.padpermi.model.CalendarEvent
@@ -112,14 +119,19 @@ fun DetailScreen(
     onBack: () -> Unit,
     onMap: () -> Unit,
     onMessage: (String) -> Unit,
+    /** Une nouvelle recherche vient d'être lancée depuis le détail : montrer la liste des trajets. */
+    onSearchAgain: () -> Unit = {},
 ) {
     val selected by viewModel.selected.collectAsStateWithLifecycle()
+    val nextDepartures by viewModel.nextDepartures.collectAsStateWithLifecycle()
     val request by viewModel.request.collectAsStateWithLifecycle()
     val favorites by viewModel.favoriteTrips.collectAsStateWithLifecycle()
     val itinerary = selected
+    /** Vrai quand une nouvelle recherche a été lancée d'ici : l'écran se ferme déjà, inutile de revenir en arrière en plus. */
+    var leaving by remember { mutableStateOf(false) }
     if (itinerary == null) {
         // L'app a été relancée par Android : le trajet n'est plus en mémoire, on revient à la liste.
-        LaunchedEffect(Unit) { onBack() }
+        if (!leaving) LaunchedEffect(Unit) { onBack() }
         return
     }
     val isFavorite = viewModel.isFavorite(favorites)
@@ -227,7 +239,16 @@ fun DetailScreen(
                 }
                 itinerary.legs.flatMap { it.alerts }.distinct().take(3).forEach { AlertBox(it) }
 
-                TripTimeline(legs, communes, here)
+                TripTimeline(
+                    legs, communes, here,
+                    next = nextDepartures,
+                    onLoadNext = viewModel::loadNextDepartures,
+                    onPickNext = { index, departure ->
+                        leaving = true
+                        onSearchAgain()
+                        viewModel.searchFromLeg(index, departure)
+                    },
+                )
 
                 if (updatedAt > 0) {
                     Text(
@@ -274,7 +295,17 @@ fun hereText(here: TripPosition, leg: Leg): String = when {
 /** La frise du trajet : une étape après l'autre, puis l'arrivée. [here] : où se trouve l'utilisateur, s'il est sur le trajet. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TripTimeline(legs: List<Leg>, communes: Map<String, String>, here: TripPosition?) {
+fun TripTimeline(
+    legs: List<Leg>,
+    communes: Map<String, String>,
+    here: TripPosition?,
+    /** Départs suivants déjà demandés, par rang d'étape. */
+    next: Map<Int, NextState> = emptyMap(),
+    /** Demande les départs suivants d'une étape ; nul : la ligne « Départs » n'est pas affichée. */
+    onLoadNext: ((Int) -> Unit)? = null,
+    /** Un départ suivant a été touché : chercher la suite depuis cet arrêt. */
+    onPickNext: (Int, NextDeparture) -> Unit = { _, _ -> },
+) {
     Column(Modifier.padding(horizontal = 4.dp)) {
         legs.forEachIndexed { index, leg ->
             TimelineStep(
@@ -283,6 +314,19 @@ fun TripTimeline(legs: List<Leg>, communes: Map<String, String>, here: TripPosit
                 first = index == 0,
                 commune = communes[Formats.pointKey(leg.from)],
                 here = here?.takeIf { it.legIndex == index },
+                departures = if (onLoadNext != null && leg.isTransit && leg.fromStopId != null && leg.toStopId != null) {
+                    {
+                        DeparturesLine(
+                            leg = leg,
+                            state = next[index],
+                            misses = { NextDepartures.missesNext(legs, index, it) },
+                            onLoad = { onLoadNext(index) },
+                            onPick = { onPickNext(index, it) },
+                        )
+                    }
+                } else {
+                    null
+                },
             )
         }
         val last = legs.last()
@@ -339,7 +383,14 @@ private fun DrawScope.hereDot(center: Offset, accent: Color, ring: Color) {
 }
 
 @Composable
-private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: String?, here: TripPosition? = null) {
+private fun TimelineStep(
+    leg: Leg,
+    previous: Leg?,
+    first: Boolean,
+    commune: String?,
+    here: TripPosition? = null,
+    departures: (@Composable () -> Unit)? = null,
+) {
     val c = Pad.colors
     val status = leg.status
     val late = status?.kind == StatusKind.LATE || status?.kind == StatusKind.CANCELLED
@@ -408,6 +459,7 @@ private fun TimelineStep(leg: Leg, previous: Leg?, first: Boolean, commune: Stri
                 StatusLabel(status)
             }
         }
+        departures?.invoke()
         if (here != null && !showStops) HereLabel(hereText(here, leg))
         if (leg.intermediateStops.isNotEmpty()) {
             StopsToggle(count = leg.intermediateStops.size, open = stopsOpen, onToggle = { stopsOpen = !stopsOpen })
@@ -670,4 +722,155 @@ fun CalendarDialog(events: List<CalendarEvent>, sent: Set<Int>, onAdd: (Int) -> 
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = c.onSurface) }
         },
     )
+}
+
+/**
+ * Ligne « Départs » d'une étape en transport : l'heure prévue, puis, à la demande seulement, les départs suivants de la
+ * même ligne. Chaque heure se touche pour chercher la suite du trajet depuis cet arrêt.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DeparturesLine(
+    leg: Leg,
+    state: NextState?,
+    misses: (NextDeparture) -> Boolean,
+    onLoad: () -> Unit,
+    onPick: (NextDeparture) -> Unit,
+) {
+    val c = Pad.colors
+    val loaded = (state as? NextState.Loaded)?.departures
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.next_label),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant,
+                modifier = Modifier.heightIn(min = 48.dp).wrapContentHeight(),
+            )
+            TimeChip(Formats.hourMinute(leg.start), current = true, spoken = stringResource(R.string.next_planned, Formats.hourMinute(leg.start)))
+            when (state) {
+                null, NextState.Failed -> TimeChip(
+                    stringResource(R.string.next_more),
+                    dashed = true,
+                    trailing = PadIcons.ChevronDown,
+                    spoken = stringResource(R.string.next_more_spoken),
+                    onClick = onLoad,
+                )
+                NextState.Loading -> Text(
+                    stringResource(R.string.loading_search),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant,
+                    modifier = Modifier.heightIn(min = 48.dp).wrapContentHeight(),
+                )
+                is NextState.Loaded -> state.departures.forEach { departure ->
+                    val time = Formats.hourMinute(departure.start)
+                    val cancelled = departure.status.kind == StatusKind.CANCELLED
+                    val live = departure.status.kind == StatusKind.ON_TIME || departure.status.kind == StatusKind.LATE
+                    val missed = misses(departure)
+                    val spoken = listOfNotNull(
+                        time,
+                        stringResource(
+                            when {
+                                cancelled -> R.string.status_cancelled
+                                live -> R.string.next_live
+                                else -> R.string.status_theoretical
+                            },
+                        ),
+                        if (missed && !cancelled) stringResource(R.string.next_missed_spoken) else null,
+                    ).joinToString(", ")
+                    TimeChip(
+                        if (cancelled) stringResource(R.string.next_cancelled, time) else time,
+                        leading = if (live) PadIcons.Live else null,
+                        trailing = if (missed && !cancelled) PadIcons.Warning else null,
+                        spoken = spoken,
+                        // Un départ supprimé ne mène nulle part : il ne se touche pas.
+                        onClick = if (cancelled) null else ({ onPick(departure) }),
+                    )
+                }
+            }
+        }
+        if (state == NextState.Failed) NextNote(stringResource(R.string.next_failed))
+        if (loaded != null) {
+            if (loaded.isEmpty()) NextNote(stringResource(R.string.next_none))
+            loaded.filter { it.status.kind != StatusKind.CANCELLED && misses(it) }.forEach { departure ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(PadIcons.Warning, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text(
+                        stringResource(R.string.next_missed, Formats.hourMinute(departure.start)),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+            if (loaded.any { it.status.kind == StatusKind.ON_TIME || it.status.kind == StatusKind.LATE }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(PadIcons.Live, contentDescription = null, modifier = Modifier.size(14.dp), tint = c.onSurfaceVariant)
+                    NextNote(stringResource(R.string.next_live_legend))
+                }
+            }
+            if (loaded.any { it.status.kind != StatusKind.CANCELLED }) NextNote(stringResource(R.string.next_pick_hint))
+        }
+    }
+}
+
+@Composable
+private fun NextNote(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = Pad.colors.onSurfaceVariant)
+}
+
+/**
+ * Petite pastille d'heure. Le dessin reste compact, mais la zone tactile fait 48 de haut.
+ * [current] : l'heure du trajet, sur fond gris ; [dashed] : une action, bordée de pointillés.
+ */
+@Composable
+private fun TimeChip(
+    text: String,
+    spoken: String,
+    current: Boolean = false,
+    dashed: Boolean = false,
+    leading: ImageVector? = null,
+    trailing: ImageVector? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val c = Pad.colors
+    val shape = RoundedCornerShape(50)
+    Box(
+        Modifier
+            .heightIn(min = 48.dp)
+            .then(if (onClick != null) Modifier.clip(shape).clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics(mergeDescendants = true) { contentDescription = spoken },
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier
+                .then(
+                    when {
+                        current -> Modifier.background(c.card, shape)
+                        dashed -> Modifier.drawBehind {
+                            drawRoundRect(
+                                color = c.outline,
+                                cornerRadius = CornerRadius(size.height / 2),
+                                style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))),
+                            )
+                        }
+                        else -> Modifier.border(1.5.dp, c.outline, shape)
+                    },
+                )
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            if (leading != null) Icon(leading, contentDescription = null, modifier = Modifier.size(14.dp))
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (dashed) FontWeight.Normal else FontWeight.Bold,
+                color = c.onSurface,
+            )
+            if (trailing != null) Icon(trailing, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+    }
 }

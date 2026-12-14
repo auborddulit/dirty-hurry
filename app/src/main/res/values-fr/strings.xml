@@ -334,4 +334,16 @@
     <string name="calendar_dialog_add">Ajouter le rendez-vous %1$d</string>
     <string name="calendar_dialog_sent">Ouvert dans l’agenda</string>
     <string name="calendar_dialog_again">Ouvrir à nouveau</string>
+    <string name="next_label">Départs :</string>
+    <string name="next_planned">Départ prévu à %1$s</string>
+    <string name="next_more">Suivants</string>
+    <string name="next_more_spoken">Voir les départs suivants</string>
+    <string name="next_live">temps réel</string>
+    <string name="next_cancelled">%1$s supprimé</string>
+    <string name="next_missed">%1$s : correspondance suivante manquée</string>
+    <string name="next_missed_spoken">correspondance suivante manquée</string>
+    <string name="next_none">Pas d’autre départ aujourd’hui.</string>
+    <string name="next_failed">Départs suivants indisponibles pour le moment.</string>
+    <string name="next_live_legend">= temps réel</string>
+    <string name="next_pick_hint">Touchez une heure pour chercher la suite depuis cet arrêt.</string>
 </resources>

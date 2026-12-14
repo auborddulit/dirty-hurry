@@ -196,6 +196,7 @@ fun PadpermiRoot(app: PadpermiApp) {
                         onBack = { nav.popBackStack() },
                         onMap = { nav.navigate(Routes.CARTE_TRAJET) },
                         onMessage = showMessage,
+                        onSearchAgain = { nav.popBackStack(Routes.TRAJETS, inclusive = false) },
                     )
                 }
                 composable(Routes.CARTE_TRAJET) {

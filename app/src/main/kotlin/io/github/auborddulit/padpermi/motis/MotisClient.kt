@@ -4,6 +4,9 @@
 
 package io.github.auborddulit.padpermi.motis
 
+import io.github.auborddulit.padpermi.model.NextDepartures
+import io.github.auborddulit.padpermi.model.NextDeparture
+import io.github.auborddulit.padpermi.model.Leg
 import io.github.auborddulit.padpermi.model.GeoPoint
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Line
@@ -165,6 +168,29 @@ class MotisClient(
             nextCursor = dto.nextPageCursor.takeIf { it.isNotBlank() },
             longWalk = longWalk,
         )
+    }
+
+    /**
+     * Départs suivants de la même ligne entre les deux arrêts de [leg] : un seul appel, à ne faire que sur demande.
+     * On demande des trajets directs d'arrêt à arrêt plutôt que le tableau des départs : sur une même ligne et dans
+     * un même sens, certains véhicules s'arrêtent avant (un car 608 sur deux ne va pas jusqu'au Vigan), et l'on
+     * obtient au passage l'heure d'arrivée, qui dit si la correspondance suivante tient encore.
+     */
+    suspend fun nextDepartures(leg: Leg, count: Int = 2): List<NextDeparture> {
+        val from = leg.fromStopId ?: return emptyList()
+        val to = leg.toStopId ?: return emptyList()
+        val url = url("/api/v6/plan") {
+            addQueryParameter("fromPlace", from)
+            addQueryParameter("toPlace", to)
+            addQueryParameter("time", Instant.ofEpochSecond(leg.scheduledStart).toString())
+            addQueryParameter("maxTransfers", "0")
+            addQueryParameter("directModes", "")
+            // Le premier trajet rendu est celui qu'on connaît déjà ; une marge couvre les autres lignes directes.
+            addQueryParameter("numItineraries", (count + 3).toString())
+            addQueryParameter("language", language())
+        }
+        val dto = decode<PlanDto>(get(url))
+        return NextDepartures.pick(leg, dto.itineraries.mapNotNull(MotisMapper::itinerary), count)
     }
 
     /** Parcours complet d'un véhicule (tous ses arrêts et son tracé). */

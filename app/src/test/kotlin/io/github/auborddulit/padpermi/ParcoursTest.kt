@@ -4,6 +4,7 @@
 
 package io.github.auborddulit.padpermi
 
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
@@ -79,7 +80,12 @@ class ParcoursTest {
                     "/api/v1/geocode" ->
                         if (url.queryParameter("text").orEmpty().contains("Vigan")) "geocode_le_vigan.json" else "geocode_ganges_mairie.json"
                     "/api/v6/stoptimes" -> "stoptimes_retard_suppression_retouche.json"
-                    "/api/v6/plan" -> "plan_retard_retouche.json"
+                    "/api/v6/plan" -> when {
+                        // Départs suivants d'une étape : trajets directs d'arrêt à arrêt.
+                        url.queryParameter("maxTransfers") != "0" -> "plan_retard_retouche.json"
+                        url.queryParameter("fromPlace").orEmpty().endsWith("_41269") -> "plan_suivants_tram1.json"
+                        else -> "plan_suivants_608.json"
+                    }
                     "/api/v6/stop" -> "stop_ganges_mairie.json"
                     "/api/v6/map/stops" -> "map_stops_ganges.json"
                     "/api/v1/reverse-geocode" -> "reverse_geocode_gare_sud_de_france.json"
@@ -320,6 +326,52 @@ class ParcoursTest {
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Mes favoris")
             capture("12-favoris-sombre-sauge")
+        }
+    }
+
+    @Test
+    fun `les departs suivants ne sont demandes qu'au toucher, puis relancent la recherche depuis l'arret`() {
+        donnerLaPosition()
+        app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText("Lieux")
+            compose.onNodeWithText("Chez Mamie", useUnmergedTree = true).performClick()
+            waitForText("Car 608 en retard de 4 min")
+            compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
+            waitForText("Voir sur la carte")
+            compose.waitForIdle()
+
+            // Ouvrir le détail ne demande aucun départ suivant au serveur.
+            fun directs() = generateSequence { server.takeRequest(200, TimeUnit.MILLISECONDS) }
+                .map { it.requestUrl!! }.filter { it.queryParameter("maxTransfers") == "0" }.toList()
+            assertTrue(directs().isEmpty())
+            val suivants = compose.onAllNodesWithContentDescription("Voir les départs suivants")
+            assertEquals(2, suivants.fetchSemanticsNodes().size)
+
+            // Un toucher : un seul appel, pour l'étape du tram, d'arrêt à arrêt et sans correspondance.
+            suivants[0].performScrollTo().performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithContentDescription("12:01, Théorique").fetchSemanticsNodes().isNotEmpty()
+            }
+            val appels = directs()
+            assertEquals(1, appels.size)
+            assertTrue(appels[0].queryParameter("fromPlace")!!.endsWith("_41269"))
+            assertTrue(appels[0].queryParameter("toPlace")!!.endsWith("_41241"))
+            // Le tram de 12:06 arrive à 12:49, trop tard pour le car de 12:49 après deux minutes de marche.
+            compose.onNodeWithContentDescription("12:06, Théorique, correspondance suivante manquée").assertExists()
+            compose.onNodeWithText("12:06 : correspondance suivante manquée", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Touchez une heure pour chercher la suite depuis cet arrêt.", useUnmergedTree = true).assertExists()
+            capture("05c-detail-departs-suivants")
+
+            // Toucher un départ : la recherche repart de cet arrêt, à cette heure, vers la même arrivée.
+            compose.onNodeWithContentDescription("12:06, Théorique, correspondance suivante manquée").performClick()
+            waitForText("Gare Sud de France → Chez Mamie")
+            val relance = generateSequence { server.takeRequest(1, TimeUnit.SECONDS) }
+                .map { it.requestUrl!! }.first { it.encodedPath == "/api/v6/plan" && it.queryParameter("maxTransfers") != "0" }
+            assertTrue(relance.queryParameter("fromPlace")!!.endsWith("_41269"))
+            assertEquals("43.9919626,3.6062857", relance.queryParameter("toPlace"))
+            assertTrue(relance.queryParameter("time")!!.endsWith("T11:06:00Z"))
+            assertEquals("false", relance.queryParameter("arriveBy"))
         }
     }
 

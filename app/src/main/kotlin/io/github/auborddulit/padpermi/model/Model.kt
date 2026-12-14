@@ -126,6 +126,10 @@ data class Leg(
     /** Voie ou quai de montée et de descente, quand le réseau les publie. */
     val fromTrack: String? = null,
     val toTrack: String? = null,
+    /** Identifiants des arrêts de montée et de descente, et de la ligne : servent à demander les départs suivants. */
+    val fromStopId: String? = null,
+    val toStopId: String? = null,
+    val routeId: String? = null,
 ) {
     val isTransit: Boolean get() = kind != VehicleKind.WALK && kind != VehicleKind.BIKE
     val durationSeconds: Long get() = end - start

@@ -188,6 +188,9 @@ internal object MotisMapper {
             tripId = dto.tripId?.takeIf { it.isNotBlank() },
             fromTrack = if (transit) dto.from.track?.trim()?.takeIf { it.isNotEmpty() } else null,
             toTrack = if (transit) dto.to.track?.trim()?.takeIf { it.isNotEmpty() } else null,
+            fromStopId = if (transit) dto.from.stopId?.takeIf { it.isNotBlank() } else null,
+            toStopId = if (transit) dto.to.stopId?.takeIf { it.isNotBlank() } else null,
+            routeId = if (transit) dto.routeId?.takeIf { it.isNotBlank() } else null,
         )
     }
 }
