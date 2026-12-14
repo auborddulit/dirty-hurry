@@ -1,0 +1,48 @@
+# Contribuer à Padpermi
+
+Padpermi est une application Android libre pour se déplacer sans voiture en Occitanie. Ce document dit comment le projet avance, pour les personnes comme pour Claude Code.
+
+## Esprit
+
+Une app libre, sobre et honnête :
+
+- pas de compte, pas de pistage, pas de publicité, aucun service Google ;
+- elle dit ce qu'elle envoie au serveur ;
+- elle ménage le serveur communautaire (Transitous) ;
+- elle ne vend rien.
+
+## Direction
+
+Dans cet ordre :
+
+1. fiabiliser l'app sur un vrai téléphone ;
+2. finir le lien avec The French Tchou ;
+3. nouvelles fonctions, chacune avec des maquettes validées par le propriétaire ;
+4. préparer la publication : politique d'usage de Transitous, serveur dédié, F-Droid, vérification du nom.
+
+## Public
+
+Usage personnel d'abord, publication ensuite, comme dans le [cahier des charges](docs/cahier-des-charges.md).
+
+## Comment le projet est piloté
+
+Une conversation de pilotage propose des tickets. Le propriétaire (auborddulit) les valide. Chaque ticket est ensuite traité dans sa propre conversation de développement, avec une branche et une demande de fusion.
+
+## Règles de contribution
+
+- Tout changement passe par un ticket validé par le propriétaire, puis par une demande de fusion.
+- Tout est en français : échanges, tickets, demandes de fusion, messages de commit.
+- Le dépôt est public : aucune donnée personnelle ni vrai document (billet, justificatif…) dans le dépôt, les tickets ou les demandes de fusion. Les essais utilisent des données fictives.
+- Tout changement d'interface suit une maquette validée par le propriétaire.
+- La fabrication (GitHub Actions) doit être verte avant toute fusion.
+- Versions : le troisième chiffre (0.1.7…) est ajouté seul par la fabrication à chaque fusion ; 0.2, 0.3… sont décidés par le propriétaire.
+
+## Lien avec The French Tchou
+
+Le lien `padpermi://itineraire…` et l'identifiant d'application `io.github.auborddulit.padpermi` sont un contrat en service (détail dans le [cahier des charges](docs/cahier-des-charges.md)). Aucune modification sans l'accord du propriétaire : l'autre application doit changer en même temps.
+
+## Pour aller plus loin
+
+- [CLAUDE.md](CLAUDE.md) : les consignes techniques et les pièges déjà rencontrés.
+- [Cahier des charges](docs/cahier-des-charges.md) : le comportement attendu.
+- [Prompts de maintenance](docs/PROMPTS-MAINTENANCE.md) : comment demander une analyse ou un entretien.

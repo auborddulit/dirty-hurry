@@ -18,7 +18,8 @@ La liste des changements est dans [CHANGELOG.md](CHANGELOG.md).
 | [Prototype](docs/prototype/index.html) | Les neuf écrans cliquables, avec des données d'exemple |
 | [Identité visuelle](docs/identite/) | Logo, mascotte, icônes et règles d'usage |
 | [Prompt initial](docs/PROMPT-INITIAL.md) | La demande de construction de la version 1, pour Claude Code |
-| [Prompts de maintenance](docs/PROMPTS-MAINTENANCE.md) | Les demandes types pour faire vivre l'app |
+| [Prompts de maintenance](docs/PROMPTS-MAINTENANCE.md) | Les demandes types pour faire vivre l'app, par tickets |
+| [Contribuer](CONTRIBUTING.md) | L'esprit du projet, sa direction et les règles de contribution |
 | [CLAUDE.md](CLAUDE.md) | Les consignes permanentes pour Claude Code |
 
 ## Données
