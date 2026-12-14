@@ -43,12 +43,13 @@ Réseaux couverts : cars liO, trains SNCF (TER, Intercités, TGV) et réseaux ur
 
 ## Écrans et parcours
 
-L'app compte neuf écrans, organisés autour de trois onglets en bas : Favoris, Itinéraire, Départs. Les réglages s'ouvrent par la roue en haut de l'accueil et s'affichent en plein écran.
+L'app compte dix écrans, organisés autour de trois onglets en bas : Favoris, Itinéraire, Départs. Les réglages s'ouvrent par la roue en haut de l'accueil et s'affichent en plein écran.
 
 | Écran | Contenu | Actions |
 | --- | --- | --- |
 | Mes favoris (accueil) | Trajets favoris avec prochain départ et état ; arrêts favoris avec leurs prochains passages | Ouvrir un trajet ou un arrêt ; bouton « ⋮ » de chaque favori : supprimer (avec « Annuler » pendant quelques secondes) et, pour un arrêt, choisir les lignes et directions à afficher ; bouton flottant « Nouvel itinéraire » ; roue des réglages |
-| Recherche d'itinéraire | Départ, arrivée, Partir ou Arriver, date et heure, modes de transport, recherches récentes | Inverser départ et arrivée ; choisir date et heure ; Chercher |
+| Recherche d'itinéraire | Départ, arrivée, Partir ou Arriver, date et heure, résumé des options de trajet, recherches récentes | Inverser départ et arrivée ; choisir date et heure ; ouvrir les options de trajet ; Chercher |
+| Options de trajet | Un interrupteur par mode : train à grande vitesse, train grandes lignes, train régional, car, métro, tram, bus, vélo. Jamais la voiture | Activer ou couper un mode ; le choix est gardé d'une recherche à l'autre |
 | Trajets proposés | Liste de trajets : heures, durée, modes, correspondances, état | Trajets plus tôt, trajets plus tard ; ouvrir un trajet |
 | Détail d'un trajet | Durée, correspondances et temps total à pied ; étapes une à une sur une frise (pictogramme du mode, marche en pointillé, transport en trait plein) ; commune de chaque arrêt ; distance des marches ; réseau de chaque ligne ; heure d'arrivée et attente à chaque correspondance ; alerte éventuelle | Déplier les arrêts intermédiaires d'une étape ; voir sur la carte ; ajouter aux favoris ou retirer |
 | Carte du trajet | Tracé par mode, arrêts de correspondance, légende | Retour au détail |
@@ -279,6 +280,9 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Premier trajet de la liste | Mis en avant comme dans le prototype | Le serveur les renvoie déjà triés |
 | Heure de la recherche | « Maintenant » par défaut | Usage le plus courant |
 | Choix des lignes d'un arrêt favori | Depuis le menu « ⋮ » du favori, une case par ligne et par direction ; tout est coché au départ. Les lignes décochées disparaissent de l'accueil et des notifications, pas de l'écran de l'arrêt | Un arrêt sert souvent pour une seule direction. L'app retient les lignes décochées : une ligne inconnue au moment du choix reste affichée. La liste proposée vient des 200 prochains passages ; à l'accueil, l'app cherche les lignes cochées parmi les 40 prochains passages de l'arrêt (dans une très grande gare, une ligne rare peut donc n'apparaître qu'à l'approche de son départ) |
+| Options de trajet | Écran à part (dixième écran), ouvert depuis la recherche, à la demande du propriétaire | Sept transports et le vélo ne tiennent plus en cases sur l'écran de recherche. Funiculaires, téléphériques, bateaux et navettes suivent le réglage « Bus ». Vitesse de marche et mobilité réduite ne sont pas proposées |
+| Adresse sans arrêt proche | Si le départ ou l'arrivée est une adresse et qu'aucun trajet ne ressort, l'app relance la recherche en acceptant jusqu'à une heure de marche à chaque bout (et un trajet entièrement à pied d'une heure au plus), et le dit au-dessus des résultats | Le serveur limite d'habitude la marche à un quart d'heure, ce qui ne donne rien en zone rurale |
+| Versions | Chaque fusion dans la branche principale publie seule une version à trois chiffres (0.1.1, 0.1.2…) avec son APK ; les numéros 0.2, 0.3 restent décidés par le propriétaire | Avoir un APK à installer après chaque changement |
 | Étoile de favori d'un arrêt | Dans l'en-tête de l'écran de l'arrêt | Toujours visible, même liste longue |
 | Rafraîchissement de l'accueil | Arrêts toutes les 30 secondes, trajets environ toutes les 2 minutes | Un calcul d'itinéraire coûte plus cher au serveur communautaire qu'une liste de départs |
 | Lignes des arrêts proches | Affichées pour les six arrêts les plus proches seulement | Limite le nombre d'appels au serveur |

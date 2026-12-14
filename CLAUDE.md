@@ -54,9 +54,9 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 ## Façon de travailler
 
 - Une branche par tâche, puis une demande de fusion (pull request) décrite en français : quoi, pourquoi, comment tester.
-- GitHub Actions fabrique un APK pour chaque demande de fusion et pour chaque version publiée.
+- GitHub Actions fabrique un APK pour chaque demande de fusion. À chaque fusion dans `main`, il publie seul une version à trois chiffres (`v0.1.1`, `v0.1.2`…) avec son APK.
 - Messages de commit en français, à l'impératif, une idée par commit.
-- Numéros de version : 0.1, 0.2… À chaque version, mets à jour `CHANGELOG.md` en français et en anglais.
+- Numéros de version : 0.1, 0.2… sont décidés par le propriétaire (`versionAffichee` dans `app/build.gradle.kts`) ; le troisième chiffre est ajouté par la fabrication. À chaque changement, complète la partie « À venir » de `CHANGELOG.md` en français et en anglais.
 - Quand un comportement change, mets à jour `docs/cahier-des-charges.md` dans la même demande de fusion.
 - Quand tu apprends quelque chose d'utile pour la suite (piège, décision, convention), ajoute-le à ce fichier.
 
@@ -89,3 +89,6 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Branche de travail déjà en demande de fusion** : avant de repartir de `main`, vérifie que la branche n'a pas une demande de fusion encore ouverte, sinon tu écraserais son contenu.
 - **Lignes d'un arrêt favori** : `Store.hiddenLines` retient les lignes et directions *décochées* (`LineChoice` = ligne + destination affichée), pas les cochées, pour qu'une ligne inconnue reste visible. Tout affichage ou alerte sur un arrêt favori passe par `LineChoices.visible`. L'écran de l'arrêt, lui, montre toujours tout.
 - **Captures des menus** : dans `ParcoursTest`, les menus déroulants apparaissent tronqués dans les captures ; ce n'est pas un défaut de l'app.
+- **Filtres de modes** : `ModeFilter` garde les anciens noms `TRAIN` et `URBAN` uniquement pour relire les favoris enregistrés avant ; ne les supprime pas, et passe toujours par `ModeFilter.normalize`.
+- **Longue marche** : `MotisClient.plan` relance seul la recherche avec une heure de marche quand une adresse ne donne rien ; pour les pages « plus tôt / plus tard », repasser `longWalk` de la première réponse.
+- **Version publiée par la fabrication** : une version créée par GitHub Actions ne déclenche pas d'autre fabrication ; l'APK est donc joint dans la même fabrication (étape « Publier la version »).
