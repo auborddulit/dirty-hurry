@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
 internal data class AreaDto(
     val name: String = "",
     val default: Boolean = false,
+    val adminLevel: Double? = null,
 )
 
 @Serializable

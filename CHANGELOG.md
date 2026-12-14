@@ -4,15 +4,13 @@
 
 ### Français
 
-- Détail d'un trajet enrichi : arrêts intermédiaires à déplier, distance de chaque marche et temps total à pied, frise avec un pictogramme par mode (marche en pointillé), commune de chaque arrêt, réseau de chaque ligne.
-- Chargements animés : la mascotte marche dans le bandeau « Recherche en cours… », des silhouettes de la liste attendue battent doucement, et les résultats arrivent par un fondu court.
+- Suggestions de recherche : seuls les lieux de France sont proposés, classés du plus proche au plus lointain de votre dernière position connue. Ce classement se fait sur le téléphone : la position n'est pas envoyée.
 
 ### English
 
-- Richer trip details: expandable intermediate stops, distance of each walk and total walking time, timeline with one pictogram per mode (dotted for walking), town of each stop, network of each line.
-- Animated loading: the mascot walks in the “Searching…” banner, soft placeholders hint at the coming list, and results fade in.
+- Search suggestions: only places in France are offered, sorted from nearest to farthest from your last known position. Sorting happens on the phone: the position is not sent.
 
-## 0.1 — 2026-12-13
+## 0.1 — 2026-12-14
 
 ### Français
 
@@ -27,6 +25,8 @@ Première version de Padpermi.
 - Cartes : tracé d'un trajet et arrêts proches, sur fond OpenStreetMap (OpenFreeMap).
 - Notifications : retard d'au moins 5 minutes ou suppression sur un favori.
 - Réglages : six couleurs d'accent, thème clair, sombre ou automatique, langue, À propos.
+- Détail d'un trajet enrichi : arrêts intermédiaires à déplier, distance de chaque marche et temps total à pied, frise avec un pictogramme par mode (marche en pointillé), commune de chaque arrêt, réseau de chaque ligne.
+- Chargements animés : la mascotte marche dans le bandeau « Recherche en cours… », des silhouettes de la liste attendue battent doucement, et les résultats arrivent par un fondu court.
 - Français et anglais.
 
 ### English
@@ -42,4 +42,6 @@ First version of Padpermi.
 - Maps: trip route and nearby stops, on an OpenStreetMap background (OpenFreeMap).
 - Notifications: delay of 5 minutes or more, or cancellation, on a favourite.
 - Settings: six accent colours, light, dark or automatic theme, language, About.
+- Richer trip details: expandable intermediate stops, distance of each walk and total walking time, timeline with one pictogram per mode (dotted for walking), town of each stop, network of each line.
+- Animated loading: the mascot walks in the “Searching…” banner, soft placeholders hint at the coming list, and results fade in.
 - French and English.

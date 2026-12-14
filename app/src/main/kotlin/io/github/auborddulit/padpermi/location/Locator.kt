@@ -33,6 +33,20 @@ object Locator {
     fun isEnabled(context: Context): Boolean =
         LocationManagerCompat.isLocationEnabled(context.getSystemService(LocationManager::class.java))
 
+    /**
+     * Dernière position que le téléphone connaît déjà, sans rien demander ni rien allumer.
+     * Rien si l'autorisation de position n'a pas été donnée.
+     */
+    @SuppressLint("MissingPermission")
+    fun lastKnown(context: Context): GeoPoint? {
+        if (!hasPermission(context)) return null
+        val manager = context.getSystemService(LocationManager::class.java) ?: return null
+        return runCatching { manager.allProviders }.getOrDefault(emptyList())
+            .mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
+            .maxByOrNull { it.elapsedRealtimeNanos }
+            ?.toPoint()
+    }
+
     /** Renvoie la position actuelle, ou null si le téléphone n'a pas pu la donner à temps. */
     @SuppressLint("MissingPermission")
     suspend fun current(context: Context): GeoPoint? {
