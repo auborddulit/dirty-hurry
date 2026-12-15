@@ -87,6 +87,7 @@ class ParcoursTest {
                             text.contains("Nîmes") -> "geocode_gare_nimes.json"
                             text.contains("Matabiau") -> "geocode_gare_toulouse_matabiau.json"
                             text.contains("Narbonne") -> "geocode_gare_narbonne.json"
+                            text.contains("Zzyzx") -> "geocode_aucun_resultat.json"
                             else -> "geocode_ganges_mairie.json"
                         }
                     }
@@ -530,6 +531,103 @@ class ParcoursTest {
             compose.onNodeWithText("Nîmes Centre", useUnmergedTree = true).performClick()
             waitForText("Nîmes Centre → Narbonne")
             assertEquals("${jour}T17:30:00Z", plans().single().queryParameter("time"))
+        }
+    }
+
+    @Test
+    fun `lien a une gare avec une heure passee, rien n'est cherche avant Partir maintenant`() {
+        app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
+        val hier = LocalDate.now(ZoneOffset.UTC).minusDays(1)
+        val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${hier}T08:02&sens=arriver"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Où allez-vous ?")
+            waitForText("Cette heure est déjà passée", substring = true)
+            compose.onNodeWithText("Rien n'a encore été cherché", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Partir maintenant", useUnmergedTree = true).assertExists()
+            capture("44-lien-heure-passee-une-gare")
+
+            // Même avec les deux lieux choisis, la recherche attend.
+            waitForText("Chez Mamie")
+            compose.onNodeWithText("Chez Mamie", useUnmergedTree = true).performClick()
+            compose.waitForIdle()
+            waitForText("Partir maintenant")
+            assertTrue("aucune recherche d'itinéraire avec une heure passée", plans().isEmpty())
+            capture("45-lien-heure-passee-lieux-choisis")
+
+            // « Partir maintenant » : Partir, Maintenant, et la recherche part tout de suite.
+            compose.onNodeWithText("Partir maintenant", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Chez Mamie → Montpellier Saint-Roch")
+            val plan = plans().single()
+            assertEquals("false", plan.queryParameter("arriveBy"))
+            assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
+            // « Maintenant » : l'heure n'est pas celle du lien (hier).
+            assertTrue(!plan.queryParameter("time").orEmpty().startsWith(hier.toString()))
+        }
+    }
+
+    @Test
+    fun `lien a une gare avec une heure passee, Chercher cherche a l'heure affichee`() {
+        app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
+        val hier = LocalDate.now(ZoneOffset.UTC).minusDays(1)
+        val uri = "padpermi://itineraire?gare=Toulouse%20Matabiau&heure=${hier}T08:12&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Cette heure est déjà passée", substring = true)
+            capture("46-lien-heure-passee-partir")
+            assertTrue(plans().isEmpty())
+            // L'arrivée est choisie à la main, puis Chercher : l'heure du lien est gardée.
+            waitForText("Chez Mamie")
+            compose.onNodeWithText("Chez Mamie", useUnmergedTree = true).performClick()
+            compose.onNodeWithText("Chercher", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Toulouse Matabiau → Chez Mamie")
+            val plan = plans().single()
+            assertEquals("false", plan.queryParameter("arriveBy"))
+            assertEquals("${hier}T07:12:00Z", plan.queryParameter("time"))
+        }
+    }
+
+    @Test
+    fun `lien a deux gares avec une heure passee, rien n'est cherche avant Partir maintenant`() {
+        val hier = LocalDate.now(ZoneOffset.UTC).minusDays(1)
+        val uri = "padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20St%20Roch&heure=${hier}T08:12&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Cette heure est déjà passée", substring = true)
+            // Les deux gares sont choisies, l'heure est affichée comme reçue, et rien n'est cherché.
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("Toulouse Matabiau", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodesWithText("Montpellier Saint-Roch", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            capture("47-lien-heure-passee-deux-gares")
+            assertTrue(plans().isEmpty())
+
+            compose.onNodeWithText("Partir maintenant", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Toulouse Matabiau → Montpellier Saint-Roch")
+            val plan = plans().single()
+            assertEquals("false", plan.queryParameter("arriveBy"))
+            assertTrue(!plan.queryParameter("time").orEmpty().startsWith(hier.toString()))
+        }
+    }
+
+    @Test
+    fun `une gare inconnue du serveur est dite, le nom reste et rien n'est cherche`() {
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?de=Zzyzx%20Centrale&a=Narbonne&heure=${jour}T18:30&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Padpermi ne trouve pas la gare", substring = true)
+            compose.onNodeWithText("«\u00a0Zzyzx Centrale\u00a0»", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("dans «\u00a0Départ\u00a0»", substring = true, useUnmergedTree = true).assertExists()
+            // Le nom reçu reste dans le champ ; l'heure aussi ; aucun avertissement d'heure passée.
+            compose.onNodeWithText("Zzyzx Centrale", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("18:30", substring = true, useUnmergedTree = true).assertExists()
+            assertTrue(compose.onAllNodesWithText("Cette heure est déjà passée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+            capture("48-lien-gare-inconnue")
+            assertTrue(plans().isEmpty())
+
+            // Dès que le nom est modifié, l'encadré disparaît.
+            compose.onNodeWithText("Zzyzx Centrale").performTextInput("e")
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("Padpermi ne trouve pas la gare", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+            }
+            assertTrue(plans().isEmpty())
         }
     }
 

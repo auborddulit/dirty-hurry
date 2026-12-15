@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.ui.components.AlertBox
 import io.github.auborddulit.padpermi.ui.components.LoadingBanner
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.PlaceRow
@@ -161,7 +162,19 @@ fun ItineraireScreen(
             else -> Unit
         }
     }
-    val linkReady = fromLink && form.from != null && form.to != null
+    // Gare du lien que le serveur ne connaît pas : le curseur y va, l'encadré explique.
+    val linkPast by viewModel.linkPast.collectAsStateWithLifecycle()
+    val linkUnknown by viewModel.linkUnknown.collectAsStateWithLifecycle()
+    val unknownField = listOf(Field.FROM, Field.TO).firstOrNull { it in linkUnknown }
+    LaunchedEffect(unknownField, suggestions.field == null) {
+        when (unknownField) {
+            Field.FROM -> fromFocus.requestFocus()
+            Field.TO -> toFocus.requestFocus()
+            else -> Unit
+        }
+    }
+    // Heure déjà passée : la recherche attend un geste de l'utilisateur.
+    val linkReady = fromLink && linkPast == null && form.from != null && form.to != null
     LaunchedEffect(linkReady) {
         if (linkReady) launchSearch()
     }
@@ -169,9 +182,11 @@ fun ItineraireScreen(
     val activeField = suggestions.field
     val activeText = activeField?.let(form::text).orEmpty()
     val activePlace = activeField?.let(form::place)
-    val showSuggestions = activeField != null && activePlace == null && activeText.trim().length >= 2
+    // Gare inconnue du lien : tant que le nom n'est pas modifié, l'encadré remplace la liste (vide).
+    val activeIsUnknown = activeField != null && activeField in linkUnknown
+    val showSuggestions = activeField != null && activePlace == null && activeText.trim().length >= 2 && !activeIsUnknown
     // Champ Départ ou Arrivée touché mais encore vide : « Ma position » et les lieux enregistrés sont proposés.
-    val showShortcuts = activeField != null && activeField != Field.VIA && activePlace == null && !showSuggestions
+    val showShortcuts = activeField != null && activeField != Field.VIA && activePlace == null && !showSuggestions && !activeIsUnknown
 
     naming?.let { place ->
         PlaceNameDialog(
@@ -347,6 +362,22 @@ fun ItineraireScreen(
                 }
                 if (whenPanelOpen) {
                     WhenPanel(dateTime = form.dateTime, onChange = viewModel::setDateTime)
+                }
+                linkPast?.let { now ->
+                    AlertBox(
+                        stringResource(R.string.link_past, now.format(DateTimeFormatter.ofPattern("HH:mm"))),
+                        actionText = stringResource(R.string.link_past_now),
+                        onAction = viewModel::departNow,
+                    )
+                }
+                listOf(Field.FROM, Field.TO).filter { it in linkUnknown }.forEach { field ->
+                    AlertBox(
+                        stringResource(
+                            R.string.link_unknown_station,
+                            form.text(field),
+                            stringResource(if (field == Field.FROM) R.string.search_from else R.string.search_to),
+                        ),
+                    )
                 }
 
                 Row(
