@@ -181,7 +181,7 @@
     <string name="departures_no_stop">No stop found with this name.</string>
     <string name="nearby_title">Around me</string>
     <string name="nearby_map">Map</string>
-    <string name="nearby_explain">To list the stops around you, Padpermi sends your position to the routing server, only when this screen opens. Nothing is stored.</string>
+    <string name="nearby_explain">To list the stops around you, Padpermi sends your position to the routing server, only when this screen opens. Nothing is stored. The map loads its background from OpenFreeMap, which sees the area shown.</string>
     <string name="nearby_enable">Use my position</string>
     <string name="nearby_denied">Location is not allowed, so you can still search for a stop by name above. To allow it: Android settings &gt; Apps &gt; Padpermi &gt; Permissions &gt; Location.</string>
     <string name="nearby_open_settings">Open settings</string>
