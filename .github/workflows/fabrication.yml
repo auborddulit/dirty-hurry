@@ -3,8 +3,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Fabrique l'APK à chaque demande de fusion et à chaque version publiée.
-# À chaque fusion dans la branche principale, publie toute seule une version
-# numérotée à trois chiffres (0.1.1, 0.1.2…) avec son APK.
+# À chaque fusion dans la branche principale qui touche l'app (app/, gradle/,
+# build.gradle.kts, settings.gradle.kts, gradle.properties ou CHANGELOG.md),
+# publie toute seule une version numérotée à trois chiffres (0.1.1, 0.1.2…)
+# avec son APK. Une fusion qui ne change que des documents ne publie rien,
+# mais les essais et la fabrication tournent quand même.
 # L'APK est signé avec la clé stable si les secrets GitHub existent,
 # sinon avec une clé de test (installable, mais sans mise à jour par-dessus).
 name: Fabrication
@@ -40,6 +43,30 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Voir si la fusion touche l'app
+        id: app
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          AVANT: ${{ github.event.before }}
+        run: |
+          publier=non
+          if [ "$EVENEMENT" = "push" ]; then
+            publier=oui
+            # Sans point de comparaison connu (premier envoi, historique réécrit), on publie par prudence.
+            if git cat-file -e "${AVANT}^{commit}" 2>/dev/null; then
+              if git diff --name-only "$AVANT" "$GITHUB_SHA" \
+                | grep -qE '^(app/|gradle/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|CHANGELOG\.md$)'; then
+                publier=oui
+              else
+                publier=non
+                echo "Documents seuls : pas de nouvelle version" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
+          fi
+          echo "publier=$publier" >> "$GITHUB_OUTPUT"
 
       - name: Choisir le numéro de version
         id: version
@@ -116,7 +143,7 @@ jobs:
         run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.apk.outputs.nom }}" --clobber
 
       - name: Publier la version
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.app.outputs.publier == 'oui'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
