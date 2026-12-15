@@ -495,20 +495,26 @@ fun OutlineChip(text: String, modifier: Modifier = Modifier) {
 
 // ----- Encadré d'alerte
 
+/** Encadré d'alerte en ton d'accent clair, avec un bouton à contour facultatif sous le texte. */
 @Composable
-fun AlertBox(text: String, modifier: Modifier = Modifier) {
+fun AlertBox(text: String, modifier: Modifier = Modifier, actionText: String? = null, onAction: (() -> Unit)? = null) {
     val c = Pad.colors
-    Row(
+    Column(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(c.accentContainer)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(PadIcons.Warning, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = c.onSurface, modifier = Modifier.weight(1f))
+        Row(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(PadIcons.Warning, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = c.onSurface, modifier = Modifier.weight(1f))
+        }
+        if (actionText != null && onAction != null) SecondaryButton(actionText, onClick = onAction)
     }
 }
 

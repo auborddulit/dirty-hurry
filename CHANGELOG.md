@@ -4,6 +4,7 @@
 
 ### Français
 
+- Lien de The French Tchou : si l'heure reçue est déjà passée, Padpermi le dit (« il est 08:47 ») et ne cherche rien tout seul ; le bouton « Partir maintenant » lance la recherche à l'heure actuelle. Si la gare demandée est inconnue du serveur, un encadré l'explique et laisse corriger le nom, l'heure restant remplie.
 - Accueil : un favori que le serveur n'arrive pas à renseigner ne bloque plus la mise à jour des autres ; il garde ses derniers horaires. Un trajet favori sans départ trouvé n'est plus recalculé toutes les 30 secondes, mais seulement avec les autres trajets (environ toutes les 2 minutes).
 - Vie privée : l'écran « Départs » dit que la carte charge son fond chez OpenFreeMap, qui voit la zone affichée. Le cahier des charges décrit aussi cet envoi et celui de la commune du départ.
 - The French Tchou peut aussi ouvrir Padpermi avec deux gares, départ et arrivée (train supprimé, correspondance ratée) : si les deux sont reconnues, les trajets s'affichent directement ; sinon Padpermi demande de choisir avant de chercher.
@@ -34,6 +35,7 @@
 
 ### English
 
+- Link from The French Tchou: if the time received has already passed, Padpermi says so (“it is 08:47”) and searches nothing by itself; the “Depart now” button searches from the current time. If the requested station is unknown to the server, a box explains it and lets you correct the name, with the time kept.
 - Home: a favourite the server cannot answer for no longer blocks the others from updating; it keeps its last known times. A favourite trip with no departure found is no longer recalculated every 30 seconds, only along with the other trips (about every 2 minutes).
 - Privacy: the Departures screen now says the map loads its background from OpenFreeMap, which sees the area shown. The specification also describes this and the start town lookup.
 - The French Tchou can also open Padpermi with two stations, origin and destination (cancelled train, missed connection): if both are recognised, the trips are shown straight away; otherwise Padpermi asks you to choose before searching.

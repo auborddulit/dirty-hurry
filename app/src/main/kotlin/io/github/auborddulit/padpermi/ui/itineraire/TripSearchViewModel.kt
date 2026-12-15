@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 enum class Field { FROM, TO, VIA }
 
@@ -111,6 +112,8 @@ class TripSearchViewModel(
     private val motis: MotisClient,
     /** Position actuelle du téléphone, ou rien s'il ne la donne pas (autorisation refusée, localisation éteinte). */
     private val locate: suspend () -> GeoPoint? = { null },
+    /** Heure actuelle, en secondes depuis 1970. Remplaçable dans les essais. */
+    private val clock: () -> Long = { System.currentTimeMillis() / 1000 },
 ) : ViewModel() {
     private val _form = MutableStateFlow(SearchForm(modes = ModeFilter.normalize(store.settings.value.modes)))
     val form: StateFlow<SearchForm> = _form.asStateFlow()
@@ -119,6 +122,19 @@ class TripSearchViewModel(
 
     /** Vrai tant qu'une recherche demandée par une autre application attend son second lieu : elle part dès qu'il est choisi. */
     val fromLink: StateFlow<Boolean> = _fromLink.asStateFlow()
+
+    private val _linkPast = MutableStateFlow<LocalDateTime?>(null)
+
+    /**
+     * Quand le lien reçu donne une heure déjà passée : l'heure qu'il est alors (Europe/Paris), pour le dire à l'écran.
+     * Tant qu'elle est là, la recherche ne part pas seule. Rien : l'heure est à venir, ou l'utilisateur l'a changée.
+     */
+    val linkPast: StateFlow<LocalDateTime?> = _linkPast.asStateFlow()
+
+    private val _linkUnknown = MutableStateFlow<Set<Field>>(emptySet())
+
+    /** Gares du lien que le serveur ne connaît pas du tout. Chacune sort de cette liste dès que son champ est modifié. */
+    val linkUnknown: StateFlow<Set<Field>> = _linkUnknown.asStateFlow()
 
     private val _suggestions = MutableStateFlow(Suggestions())
     val suggestions: StateFlow<Suggestions> = _suggestions.asStateFlow()
@@ -168,6 +184,7 @@ class TripSearchViewModel(
 
     fun onText(field: Field, text: String) {
         linkChoices = linkChoices - field
+        _linkUnknown.update { it - field }
         _form.update { it.with(field, text, null) }
         suggestionJob?.cancel()
         if (text.trim().length < 2) {
@@ -197,6 +214,7 @@ class TripSearchViewModel(
         suggestionJob?.cancel()
         _form.update { it.with(field, place.name, place) }
         linkChoices = linkChoices - field
+        _linkUnknown.update { it - field }
         // Lien à deux gares : après la première, la liste de la seconde si elle reste à choisir.
         _suggestions.value = nextLinkChoice()
     }
@@ -219,13 +237,35 @@ class TripSearchViewModel(
 
     fun setPreference(preference: TripPreference) = store.updateSettings { it.copy(preference = preference) }
 
-    fun swap() = _form.update {
-        it.copy(fromText = it.toText, from = it.to, toText = it.fromText, to = it.from)
+    fun swap() {
+        _linkUnknown.update { unknown -> unknown.mapNotNull { if (it == Field.FROM) Field.TO else if (it == Field.TO) Field.FROM else it }.toSet() }
+        _form.update { it.copy(fromText = it.toText, from = it.to, toText = it.fromText, to = it.from) }
     }
 
     fun setArriveBy(arriveBy: Boolean) = _form.update { it.copy(arriveBy = arriveBy) }
 
-    fun setDateTime(dateTime: LocalDateTime?) = _form.update { it.copy(dateTime = dateTime) }
+    /**
+     * Change l'heure à la main. Si le lien avait une heure passée et que la nouvelle est à venir (ou « maintenant »),
+     * l'avertissement disparaît ; la recherche, elle, ne part pas seule : c'est « Chercher » qui la lance.
+     */
+    fun setDateTime(dateTime: LocalDateTime?) {
+        if (_linkPast.value != null && (dateTime == null || !isPast(dateTime))) {
+            _linkPast.value = null
+            _fromLink.value = false
+            linkChoices = emptyMap()
+        }
+        _form.update { it.copy(dateTime = dateTime) }
+    }
+
+    /** « Partir maintenant » après un lien à l'heure passée : la recherche part dès que les deux lieux sont choisis. */
+    fun departNow() {
+        _linkPast.value = null
+        _form.update { it.copy(arriveBy = false, dateTime = null) }
+    }
+
+    /** Vrai si cette heure est avant l'heure actuelle à Paris, d'une minute au moins. */
+    private fun isPast(dateTime: LocalDateTime): Boolean =
+        dateTime.isBefore(Formats.localDateTime(clock()).truncatedTo(ChronoUnit.MINUTES))
 
     fun toggleMode(mode: ModeFilter) {
         _form.update { it.copy(modes = if (mode in it.modes) it.modes - mode else it.modes + mode) }
@@ -259,6 +299,8 @@ class TripSearchViewModel(
         searchJob?.cancel()
         suggestionJob?.cancel()
         linkChoices = emptyMap()
+        _linkUnknown.value = emptySet()
+        _linkPast.value = if (isPast(link.dateTime)) Formats.localDateTime(clock()) else null
         _form.update {
             SearchForm(
                 modes = it.modes, arriveBy = link.arriveBy, dateTime = link.dateTime,
@@ -269,11 +311,14 @@ class TripSearchViewModel(
         _suggestions.value = Suggestions(names.first().first, loading = true)
         suggestionJob = viewModelScope.launch {
             val choices = mutableMapOf<Field, List<Place>>()
+            val unknown = mutableSetOf<Field>()
             for ((field, name) in names) {
                 try {
                     val candidates = motis.stationCandidates(name)
                     val station = SearchLinks.obvious(name, candidates)
-                    if (station != null) {
+                    if (candidates.isEmpty()) {
+                        unknown += field
+                    } else if (station != null) {
                         _form.update { it.with(field, station.name, station) }
                     } else {
                         choices[field] = candidates.map { it.place }
@@ -285,6 +330,7 @@ class TripSearchViewModel(
                 }
             }
             linkChoices = choices
+            _linkUnknown.value = unknown
             _suggestions.value = nextLinkChoice()
         }
     }
@@ -299,6 +345,8 @@ class TripSearchViewModel(
     fun search() {
         val form = _form.value
         _fromLink.value = false
+        _linkPast.value = null
+        _linkUnknown.value = emptySet()
         linkChoices = emptyMap()
         searchJob?.cancel()
         _selected.value = null

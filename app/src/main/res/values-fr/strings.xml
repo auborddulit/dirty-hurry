@@ -145,6 +145,9 @@
     <string name="search_action">Chercher</string>
     <string name="search_recents">Recherches récentes</string>
     <string name="search_missing_places">Indiquez un départ et une arrivée.</string>
+    <string name="link_past">Cette heure est déjà passée : il est %1$s. Rien n\'a encore été cherché.</string>
+    <string name="link_past_now">Partir maintenant</string>
+    <string name="link_unknown_station">Padpermi ne trouve pas la gare « %1$s » demandée par The French Tchou. Corrigez le nom dans « %2$s » ou choisissez un arrêt proche : l\'heure reste remplie.</string>
     <string name="search_no_place">Aucun arrêt ni lieu trouvé à ce nom.</string>
 
     <!-- Trajets proposés -->

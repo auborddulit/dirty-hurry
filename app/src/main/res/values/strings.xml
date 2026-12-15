@@ -144,6 +144,9 @@
     <string name="search_action">Search</string>
     <string name="search_recents">Recent searches</string>
     <string name="search_missing_places">Enter an origin and a destination.</string>
+    <string name="link_past">This time has already passed: it is %1$s. Nothing has been searched yet.</string>
+    <string name="link_past_now">Depart now</string>
+    <string name="link_unknown_station">Padpermi can\'t find the station “%1$s” requested by The French Tchou. Fix the name in “%2$s” or pick a nearby stop: the time stays filled in.</string>
     <string name="search_no_place">No stop or place found with this name.</string>
 
     <!-- Suggested routes -->
