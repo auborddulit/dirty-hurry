@@ -4,6 +4,7 @@
 
 ### Français
 
+- Accueil : un favori que le serveur n'arrive pas à renseigner ne bloque plus la mise à jour des autres ; il garde ses derniers horaires. Un trajet favori sans départ trouvé n'est plus recalculé toutes les 30 secondes, mais seulement avec les autres trajets (environ toutes les 2 minutes).
 - The French Tchou peut aussi ouvrir Padpermi avec deux gares, départ et arrivée (train supprimé, correspondance ratée) : si les deux sont reconnues, les trajets s'affichent directement ; sinon Padpermi demande de choisir avant de chercher.
 - Padpermi peut être ouvert par l'application de billets The French Tchou sur une recherche déjà remplie avec la gare et l'heure d'un train. Il reste à choisir l'autre lieu, et la recherche part. La gare est retrouvée parmi les arrêts ; si son nom laisse un doute, une liste est proposée.
 - Détail d'un trajet : sous chaque étape en transport, une ligne « Départs » avec l'heure prévue. Toucher « Suivants » montre les deux départs suivants de la même ligne qui vont jusqu'à votre arrêt de descente ; un départ qui ferait manquer la correspondance d'après est signalé. Toucher une de ces heures cherche la suite du trajet depuis cet arrêt. Le serveur n'est interrogé qu'à ce moment-là.
@@ -32,6 +33,7 @@
 
 ### English
 
+- Home: a favourite the server cannot answer for no longer blocks the others from updating; it keeps its last known times. A favourite trip with no departure found is no longer recalculated every 30 seconds, only along with the other trips (about every 2 minutes).
 - The French Tchou can also open Padpermi with two stations, origin and destination (cancelled train, missed connection): if both are recognised, the trips are shown straight away; otherwise Padpermi asks you to choose before searching.
 - Padpermi can be opened by the ticket app The French Tchou on a search already filled in with a train’s station and time. Choose the other place and the search starts. The station is looked up among stops; if its name is ambiguous, a list is offered.
 - Trip detail: under each transit step, a “Departures” line with the planned time. Tapping “Next” shows the next two departures of the same line that reach your alighting stop; a departure that would miss the following connection is flagged. Tapping one of those times searches for the rest of the trip from that stop. The server is only queried at that moment.

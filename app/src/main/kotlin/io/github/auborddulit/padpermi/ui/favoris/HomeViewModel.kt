@@ -88,27 +88,58 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
         val previous = _state.value.cache
         try {
             val stopBoards = HashMap<String, List<Departure>>()
+            val tripStates = HashMap<String, TripSnapshot?>()
+            var asked = 0
+            var failed = 0
             for (stop in stops) {
                 val id = stop.id ?: continue
-                // Avec des lignes décochées, il faut regarder plus loin pour trouver deux départs à montrer.
-                val hidden = store.hiddenLines.value[stop.key].orEmpty()
-                val board = motis.departures(id, stop.name, count = if (hidden.isEmpty()) 6 else FILTERED_COUNT)
-                stopBoards[stop.key] = LineChoices.visible(board.departures, hidden)
-                    .filter { it.time >= now - 60 }.take(2)
+                asked++
+                try {
+                    // Avec des lignes décochées, il faut regarder plus loin pour trouver deux départs à montrer.
+                    val hidden = store.hiddenLines.value[stop.key].orEmpty()
+                    val board = motis.departures(id, stop.name, count = if (hidden.isEmpty()) 6 else FILTERED_COUNT)
+                    stopBoards[stop.key] = LineChoices.visible(board.departures, hidden)
+                        .filter { it.time >= now - 60 }.take(2)
+                } catch (e: MotisException.Offline) {
+                    throw e
+                } catch (e: MotisException) {
+                    // Cet arrêt seul est en erreur : il garde ses derniers horaires connus.
+                    failed++
+                    previous.stops[stop.key]?.let { stopBoards[stop.key] = it }
+                }
             }
-            val tripStates = HashMap<String, TripSnapshot?>()
             for (trip in trips) {
+                // « Aucun départ trouvé » est gardé comme une absence (clé présente, valeur nulle) :
+                // seule une clé absente veut dire « jamais demandé ».
+                val asKnown = previous.trips.containsKey(trip.key)
                 val known = previous.trips[trip.key]
-                tripStates[trip.key] =
-                    if (withTrips || known == null || known.start < now) nextDeparture(trip, now) else known
+                if (asKnown && !withTrips && (known == null || known.start >= now)) {
+                    tripStates[trip.key] = known
+                    continue
+                }
+                asked++
+                try {
+                    tripStates[trip.key] = nextDeparture(trip, now)
+                } catch (e: MotisException.Offline) {
+                    throw e
+                } catch (e: MotisException) {
+                    failed++
+                    if (asKnown) tripStates[trip.key] = known
+                }
             }
-            val cache = HomeCache(updatedAt = now, stops = stopBoards, trips = tripStates)
-            store.homeCache = cache
-            _state.value = HomeState(cache = cache)
+            if (asked > 0 && failed == asked) {
+                // Rien n'a répondu : on garde l'affichage tel quel et on le dit.
+                _state.update { it.copy(offline = false, serverError = true) }
+            } else {
+                val cache = HomeCache(updatedAt = now, stops = stopBoards, trips = tripStates)
+                store.homeCache = cache
+                _state.value = HomeState(cache = cache)
+            }
         } catch (e: MotisException.Offline) {
-            _state.update { it.copy(refreshing = false, offline = true, serverError = false) }
-        } catch (e: MotisException) {
-            _state.update { it.copy(refreshing = false, offline = false, serverError = true) }
+            _state.update { it.copy(offline = true, serverError = false) }
+        } finally {
+            // Aussi quand la tâche est annulée : l'indicateur ne reste pas allumé.
+            _state.update { it.copy(refreshing = false) }
         }
     }
 
