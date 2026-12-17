@@ -4,6 +4,15 @@
 
 package io.github.auborddulit.padpermi.map
 
+import android.animation.ValueAnimator
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -13,16 +22,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.GeoPoint
 import io.github.auborddulit.padpermi.ui.theme.Pad
 import io.github.auborddulit.padpermi.ui.theme.PadpermiColors
@@ -105,6 +122,8 @@ private fun MapHost(
     val currentClick by rememberUpdatedState(onMarkerClick)
     var style by remember { mutableStateOf<Style?>(null) }
     var readyMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    // Le fond de carte (style et tuiles d'OpenFreeMap) n'a pas pu venir : on le dit sur la carte.
+    var styleFailed by remember { mutableStateOf(false) }
     // Le premier cadrage est fait à la création ; on ne bouge ensuite que si [focus] change.
     var lastFocus by remember { mutableStateOf(focus) }
     var lastRefit by remember { mutableStateOf(refit) }
@@ -112,7 +131,11 @@ private fun MapHost(
 
     val mapView = remember {
         MapLibre.getInstance(context)
-        MapView(context).apply { onCreate(null) }
+        MapView(context).apply {
+            onCreate(null)
+            addOnDidFailLoadingMapListener { styleFailed = true }
+            addOnDidFinishLoadingStyleListener { styleFailed = false }
+        }
     }
 
     DisposableEffect(lifecycle, mapView) {
@@ -189,8 +212,32 @@ private fun MapHost(
         fitCamera(map, focus ?: fitTo, paddingPx, animated = true)
     }
 
-    AndroidView(factory = { mapView }, modifier = modifier.semantics { contentDescription = description })
+    Box(modifier) {
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().semantics { contentDescription = description })
+        if (styleFailed) {
+            Text(
+                stringResource(R.string.map_unavailable),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(16.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surface)
+                    .border(1.dp, colors.outline, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
 }
+
+/**
+ * Le déplacement de la carte n'est animé que si le téléphone garde ses animations :
+ * réglé pour les supprimer (accessibilité, options pour les développeurs), la carte saute directement.
+ */
+internal fun cameraAnimated(requested: Boolean): Boolean = requested && ValueAnimator.areAnimatorsEnabled()
 
 private fun Int.dpToPx(): Float = this * android.content.res.Resources.getSystem().displayMetrics.density
 
@@ -203,7 +250,7 @@ private fun fitCamera(map: MapLibreMap, points: List<GeoPoint>, paddingPx: Float
             LatLngBounds.Builder().includes(distinct.map { LatLng(it.lat, it.lon) }).build(), paddingPx.toInt(),
         )
     }
-    if (animated) map.animateCamera(update, 600) else map.moveCamera(update)
+    if (cameraAnimated(animated)) map.animateCamera(update, 600) else map.moveCamera(update)
 }
 
 private fun lineFeatures(lines: List<MapLine>): FeatureCollection = FeatureCollection.fromFeatures(
