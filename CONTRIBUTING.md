@@ -35,6 +35,7 @@ Une conversation de pilotage propose des tickets. Le propriétaire (auborddulit)
 - Le dépôt est public : aucune donnée personnelle ni vrai document (billet, justificatif…) dans le dépôt, les tickets ou les demandes de fusion. Les essais utilisent des données fictives.
 - Tout changement d'interface suit une maquette validée par le propriétaire.
 - La fabrication (GitHub Actions) doit être verte avant toute fusion.
+- L'APK d'une demande de fusion est un APK de test, signé par une clé de test (nom finissant par « -test ») : il ne s'installe pas par-dessus la version publiée. Pour l'essayer, désinstaller d'abord l'app (les favoris et réglages sont alors perdus), ou attendre la fusion et installer la version publiée. Seules la branche principale et les versions publiées sont signées avec la clé stable.
 - Versions : le troisième chiffre (0.1.7…) est ajouté seul par la fabrication à chaque fusion ; 0.2, 0.3… sont décidés par le propriétaire.
 
 ## Lien avec The French Tchou

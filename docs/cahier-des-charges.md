@@ -319,6 +319,7 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Fichier APK | Pour téléphones ARM (la quasi-totalité), code non compressé | Fichier plus petit ; les messages d'erreur restent lisibles |
 | Police | Police du téléphone (Roboto) | Aucune police à embarquer ni licence à suivre |
 | APK sans clé stable | Tant que les secrets de signature n'existent pas, l'APK est signé par une clé de test qui change à chaque fabrication, et son nom finit par « -test » | L'app reste installable pour essai ; il faudra désinstaller avant chaque nouvelle version de test |
+| APK d'une demande de fusion | Toujours signé par la clé de test (nom finissant par « -test ») ; seules la branche principale et les versions publiées reçoivent la clé stable | Le code d'une branche pas encore relue n'approche jamais la clé stable. Conséquence : pour essayer un tel APK, il faut désinstaller l'app, ou attendre la fusion |
 | Commune d'un arrêt | Écrite en gris après le nom de l'arrêt, sauf si le nom la contient déjà (« LE VIGAN - Gaujac ») ; rien ne s'affiche si le serveur ne répond pas | Le calcul d'itinéraire ne donne pas la commune : il faut la demander à part, arrêt par arrêt |
 | Arrêts intermédiaires | Le nombre affiché compte les arrêts traversés, sans la montée ni la descente ; la liste est repliée par défaut | Garde le détail court |
 | Réseau d'une ligne | Écrit en toutes lettres tel que le serveur le donne (« TaM », « Herault Transport »), sans logo ni couleur de réseau | Respecte la règle sur les marques des réseaux |
