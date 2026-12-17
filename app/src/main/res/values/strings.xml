@@ -76,7 +76,10 @@
     <string name="favorites_trips">Routes</string>
     <string name="favorites_stops">Stops</string>
     <string name="favorites_new_itinerary">New route</string>
-    <string name="favorites_empty">No favourites yet. Search for a route or a stop, then add it here.</string>
+    <string name="favorites_empty_title">No favourites yet</string>
+    <string name="favorites_empty_text">Your saved routes and stops appear here, with their next departures.</string>
+    <string name="favorites_empty_how">To save one: tap the star at the top of a stop or a route.</string>
+    <string name="favorites_find_stop">Find a stop</string>
     <string name="favorites_offline">No connection: these are the last known times.</string>
     <string name="favorites_server_error">Server unreachable: these are the last known times.</string>
     <string name="favorites_trip_times">Departs %1$s · arrives %2$s</string>
@@ -84,7 +87,6 @@
     <string name="favorites_no_trip">No departure found</string>
     <string name="favorite_add">Add to favourites</string>
     <string name="favorite_remove">Remove from favourites</string>
-    <string name="favorite_in">In my favourites</string>
     <string name="favorite_trip_added">Route added to favourites.</string>
     <string name="favorite_trip_removed">Route removed from favourites.</string>
     <string name="favorite_stop_added">Stop added to favourites.</string>
@@ -155,6 +157,8 @@
     <string name="results_arrive_before">%1$s, arriving before %2$s</string>
     <string name="results_earlier">Earlier routes</string>
     <string name="results_later">Later routes</string>
+    <string name="results_from_stop">from %1$s</string>
+    <string name="a11y_recommended">Recommended route</string>
     <string name="results_empty">No route found. Try another time or other transport modes.</string>
     <string name="results_no_car">No car was used in the making of this search.</string>
 
@@ -303,7 +307,10 @@
     <string name="place_removed">Place removed</string>
     <string name="search_via">Via</string>
     <string name="search_via_hint">A stop or a station, optional</string>
-    <string name="search_via_add">Go via</string>
+    <string name="search_from_position">Start from my position</string>
+    <string name="search_clear_from">Clear the starting point</string>
+    <string name="search_clear_to">Clear the destination</string>
+    <string name="search_via_add">Go via a stop</string>
     <string name="search_via_remove">Remove the via stop</string>
     <string name="detail_share">Share</string>
     <string name="detail_refresh">Update</string>

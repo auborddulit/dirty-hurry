@@ -76,7 +76,10 @@
     <string name="favorites_trips">Trajets</string>
     <string name="favorites_stops">Arrêts</string>
     <string name="favorites_new_itinerary">Nouvel itinéraire</string>
-    <string name="favorites_empty">Aucun favori pour l’instant. Cherchez un itinéraire ou un arrêt, puis ajoutez-le ici.</string>
+    <string name="favorites_empty_title">Aucun favori pour l’instant</string>
+    <string name="favorites_empty_text">Vos trajets et arrêts enregistrés s’affichent ici, avec leurs prochains départs.</string>
+    <string name="favorites_empty_how">Pour enregistrer : touchez l’étoile en haut d’un arrêt ou d’un trajet.</string>
+    <string name="favorites_find_stop">Trouver un arrêt</string>
     <string name="favorites_offline">Pas de connexion : voici les derniers horaires connus.</string>
     <string name="favorites_server_error">Serveur injoignable : voici les derniers horaires connus.</string>
     <string name="favorites_trip_times">Départ %1$s · arrivée %2$s</string>
@@ -84,7 +87,6 @@
     <string name="favorites_no_trip">Aucun départ trouvé</string>
     <string name="favorite_add">Ajouter aux favoris</string>
     <string name="favorite_remove">Retirer des favoris</string>
-    <string name="favorite_in">Dans mes favoris</string>
     <string name="favorite_trip_added">Trajet ajouté aux favoris.</string>
     <string name="favorite_trip_removed">Trajet retiré des favoris.</string>
     <string name="favorite_stop_added">Arrêt ajouté aux favoris.</string>
@@ -156,6 +158,8 @@
     <string name="results_arrive_before">%1$s, arrivée avant %2$s</string>
     <string name="results_earlier">Trajets plus tôt</string>
     <string name="results_later">Trajets plus tard</string>
+    <string name="results_from_stop">depuis %1$s</string>
+    <string name="a11y_recommended">Trajet conseillé</string>
     <string name="results_empty">Aucun trajet trouvé. Essayez une autre heure ou d’autres modes de transport.</string>
     <string name="results_no_car">Aucune voiture n’a été utilisée pour cette recherche.</string>
 
@@ -295,7 +299,10 @@
     <string name="place_removed">Lieu supprimé</string>
     <string name="search_via">Passer par</string>
     <string name="search_via_hint">Un arrêt ou une gare, facultatif</string>
-    <string name="search_via_add">Passer par</string>
+    <string name="search_from_position">Partir de ma position</string>
+    <string name="search_clear_from">Effacer le départ</string>
+    <string name="search_clear_to">Effacer l’arrivée</string>
+    <string name="search_via_add">Passer par un arrêt</string>
     <string name="search_via_remove">Retirer l’étape</string>
     <string name="detail_share">Partager</string>
     <string name="detail_refresh">Mettre à jour</string>

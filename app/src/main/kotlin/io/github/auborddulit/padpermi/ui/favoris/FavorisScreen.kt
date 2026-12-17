@@ -99,6 +99,8 @@ fun FavorisScreen(
     onOpenStop: (Place) -> Unit,
     onOpenPlace: (SavedPlace) -> Unit,
     onNewItinerary: () -> Unit,
+    /** « Trouver un arrêt » de l'accueil vide : ouvre l'onglet Départs. */
+    onFindStop: () -> Unit,
     onSettings: () -> Unit,
     onMessage: (String) -> Unit,
     /** Suppression faite : message à montrer, et de quoi l'annuler. */
@@ -180,7 +182,7 @@ fun FavorisScreen(
                     }
                 }
                 if (trips.isEmpty() && stops.isEmpty() && places.isEmpty()) {
-                    item { EmptyState(stringResource(R.string.favorites_empty)) }
+                    item { FavoritesEmpty(onFindStop) }
                 }
                 if (trips.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.favorites_trips)) }
@@ -549,4 +551,24 @@ private fun LineChoiceDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.onSurface) }
         },
     )
+}
+
+/** Accueil sans aucun favori : ce que l'écran montrera, comment enregistrer, et un chemin vers les arrêts. */
+@Composable
+private fun FavoritesEmpty(onFindStop: () -> Unit) {
+    val c = Pad.colors
+    EmptyState(
+        title = stringResource(R.string.favorites_empty_title),
+        text = stringResource(R.string.favorites_empty_text),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(PadIcons.Star, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
+            Text(
+                stringResource(R.string.favorites_empty_how),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.onSurfaceVariant,
+            )
+        }
+        TonalButton(stringResource(R.string.favorites_find_stop), onClick = onFindStop, icon = PadIcons.Clock)
+    }
 }

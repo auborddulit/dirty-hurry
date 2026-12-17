@@ -213,6 +213,12 @@ class TripSearchViewModel(
         }
     }
 
+    /** La croix « Effacer » : le champ est vidé, comme si tout son texte avait été effacé au clavier. */
+    fun clear(field: Field) {
+        onText(field, "")
+        onFocus(field)
+    }
+
     fun onFocus(field: Field?) {
         if (_suggestions.value.field != field) {
             suggestionJob?.cancel()
@@ -452,6 +458,8 @@ class TripSearchViewModel(
                     itineraries = merged,
                     previousCursor = if (earlier) page.previousCursor else loaded.previousCursor,
                     nextCursor = if (earlier) loaded.nextCursor else page.nextCursor,
+                    // Après « Réessayer » réussi, le message de l'échec précédent ne doit plus cacher le bouton.
+                    pageError = null,
                 )
             } catch (e: MotisException) {
                 if (_request.value === request) _results.value = loaded.copy(pageError = PageError(e.errorCause, earlier))

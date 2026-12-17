@@ -4,6 +4,12 @@
 
 ### Français
 
+- En-têtes : la flèche de retour, le titre et les boutons tiennent sur une ligne, le résumé passe dessous (trajets proposés, arrêt, détail, options, réglages, « Quoi de neuf », cartes). Un titre long passe à la ligne au lieu d'être coupé.
+- Favoris : un trajet s'ajoute ou se retire par l'étoile de l'en-tête du détail, à gauche de « Partager » ; le bouton « Ajouter aux favoris » sous la frise disparaît. L'étoile d'un arrêt est pleine quand il est en favori, en contour sinon.
+- Départs d'un arrêt et arrêts favoris de l'accueil : les numéros de ligne commencent tous au même endroit, et la colonne des heures grandit avec la police.
+- Trajets proposés : sous les heures, « dans 12 min · depuis Ganges Mairie ». Le trajet conseillé porte toujours l'étiquette de votre préférence, pleine avec une coche ; les autres étiquettes sont en contour. « Trajets plus tôt / plus tard » deviennent de vrais boutons, et leur message d'erreur s'affiche à leur place avec « Réessayer ».
+- Recherche : bouton « Partir de ma position » dans le champ Départ vide, croix pour effacer un champ rempli, et « Passer par un arrêt » en lien sous les champs. En paysage, le calendrier défile et « OK » reste atteignable.
+- Accueil vide : il dit ce qu'il montrera, comment enregistrer (l'étoile d'un arrêt ou d'un trajet), et propose « Trouver un arrêt ».
 - Affichage : avec la police du téléphone agrandie (jusqu'à 200 %), les heures, les numéros de ligne, le résumé de la carte du trajet, l'état des trajets proposés et les boutons à choix ne sont plus coupés ni rognés. En paysage, les messages d'erreur et le choix de l'heure défilent pour garder leurs boutons. À taille normale, rien ne change.
 - Messages d'erreur : « Pas de connexion » n'apparaît plus quand c'est le serveur qui ne répond pas ; chaque message a son bouton « Réessayer » (suggestions de recherche, « Trajets plus tôt / plus tard », « Lignes à afficher »). Une date trop lointaine pour le serveur affiche « Aucun horaire connu pour cette date. ».
 - Carte : un encadré prévient quand le fond de carte ne se charge pas. Si le téléphone est réglé pour supprimer les animations, la carte se déplace sans glisser.
@@ -40,6 +46,12 @@
 
 ### English
 
+- Headers: the back arrow, the title and the buttons fit on one line, with the summary below (suggested routes, stop, route details, options, settings, “What’s new”, maps). A long title wraps instead of being cut.
+- Favourites: a route is added or removed with the star in the route details header, left of “Share”; the “Add to favourites” button below the timeline is gone. A stop's star is filled when it is a favourite, outlined otherwise.
+- Stop departures and favourite stops on the home screen: line numbers all start at the same place, and the time column grows with the font size.
+- Suggested routes: below the times, “in 12 min · from Ganges Mairie”. The recommended route always carries your preference label, filled with a tick; other labels are outlined. “Earlier / later routes” become real buttons, and their error message shows in their place with “Try again”.
+- Search: a “Start from my position” button in the empty From field, a cross to clear a filled field, and “Go via a stop” as a link below the fields. In landscape, the calendar scrolls and “OK” stays reachable.
+- Empty home screen: it says what it will show, how to save (the star of a stop or a route), and offers “Find a stop”.
 - Display: with the phone's text size enlarged (up to 200%), times, line numbers, the trip map summary, the status of suggested trips and choice buttons are no longer cut off. In landscape, error messages and the time picker scroll so that their buttons stay reachable. At normal size, nothing changes.
 - Error messages: “No connection” no longer appears when it is the server that does not respond; each message has its “Try again” button (search suggestions, “Earlier / Later trips”, “Lines to show”). A date too far ahead for the server shows “No timetable known for this date.”
 - Map: a box tells you when the background map cannot be loaded. If the phone is set to remove animations, the map moves without sliding.

@@ -10,7 +10,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -65,6 +66,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextStyle
@@ -121,10 +125,12 @@ fun TabTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** En-tête des écrans ouverts depuis un onglet : flèche de retour, titre et sous-titre. */
 /**
- * En-tête d'écran. [actions] : boutons à icône en haut à droite.
+ * En-tête des écrans ouverts depuis un onglet : la flèche de retour, le titre et les [actions] (boutons à icône)
+ * sur une même ligne, le sous-titre sous le titre. Un titre long passe à la ligne, jamais coupé.
  * [onEdit] rend le titre touchable, avec un crayon, pour modifier ce qu'il résume ; [editLabel] le dit au lecteur d'écran.
+ * [subtitleBelow] : le sous-titre passe sous toute la ligne, aligné sur le titre (détail d'un trajet, où les boutons
+ * prennent la place).
  */
 @Composable
 fun ScreenHeader(
@@ -134,43 +140,67 @@ fun ScreenHeader(
     modifier: Modifier = Modifier,
     onEdit: (() -> Unit)? = null,
     editLabel: String? = null,
+    subtitleBelow: Boolean = false,
     actions: @Composable () -> Unit = {},
 ) {
-    Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val c = Pad.colors
+    val subtitleText: @Composable () -> Unit = {
+        if (!subtitle.isNullOrBlank()) {
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+        }
+    }
+    Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
+        // Haut aligné : quand le titre passe à la ligne, la flèche et les boutons restent face à sa première ligne.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                 Icon(PadIcons.Back, contentDescription = stringResource(R.string.action_back))
             }
-            Spacer(Modifier.weight(1f))
-            actions()
-        }
-        Spacer(Modifier.height(if (onEdit != null) 4.dp else 12.dp))
-        val texts: @Composable (Modifier) -> Unit = { textModifier ->
-            Column(textModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Pad.colors.onSurfaceVariant)
+            if (onEdit != null) {
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClickLabel = editLabel, role = Role.Button, onClick = onEdit)
+                        .heightIn(min = 48.dp)
+                        .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                        if (!subtitleBelow) subtitleText()
+                    }
+                    Icon(PadIcons.Pencil, contentDescription = null, modifier = Modifier.size(22.dp), tint = c.onSurfaceVariant)
+                }
+            } else {
+                Column(
+                    Modifier.weight(1f).heightIn(min = 48.dp).padding(horizontal = 4.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    if (!subtitleBelow) subtitleText()
                 }
             }
+            actions()
         }
-        if (onEdit != null) {
-            Row(
-                Modifier
-                    .padding(horizontal = 4.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClickLabel = editLabel, role = Role.Button, onClick = onEdit)
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
-                    .heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                texts(Modifier.weight(1f))
-                Icon(PadIcons.Pencil, contentDescription = null, modifier = Modifier.size(22.dp), tint = Pad.colors.onSurfaceVariant)
-            }
-        } else {
-            texts(Modifier.padding(horizontal = 12.dp))
+        if (subtitleBelow && !subtitle.isNullOrBlank()) {
+            Box(Modifier.padding(start = 52.dp, end = 12.dp, bottom = 4.dp)) { subtitleText() }
         }
+    }
+}
+
+/**
+ * Étoile de favori d'un en-tête : pleine quand l'élément est en favori, en contour sinon.
+ * Le lecteur d'écran dit l'action : « Ajouter aux favoris » ou « Retirer des favoris ».
+ */
+@Composable
+fun FavoriteStarButton(isFavorite: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier.size(48.dp)) {
+        Icon(
+            if (isFavorite) PadIcons.StarFilled else PadIcons.Star,
+            contentDescription = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
+            tint = Pad.colors.onSurface,
+        )
     }
 }
 
@@ -343,42 +373,123 @@ private fun DepartureTime(departure: Departure, now: Long, modifier: Modifier = 
     }
 }
 
+/**
+ * Largeur de la colonne des heures d'une liste de départs : la place de « dans 59 min », de l'heure seule,
+ * et de l'heure suivie de l'heure prévue barrée. Mesurée sur ces modèles plutôt que sur chaque départ, pour
+ * que toutes les pastilles de ligne d'une liste commencent au même endroit ; elle grandit avec la police.
+ */
+@Composable
+fun departureTimeWidth(): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val big = MaterialTheme.typography.titleMedium
+    val small = MaterialTheme.typography.bodySmall
+    val minutes = stringResource(R.string.departure_in_minutes, 59)
+    return remember(measurer, density, big, small, minutes) {
+        fun width(text: String, style: TextStyle) =
+            with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
+        maxOf(width(minutes, big), width("00:00", big), width("00:00", small) * 2 + 6.dp)
+    }
+}
+
+/** Forme d'une ligne de départ, selon la place qu'elle a (la police agrandie en prend beaucoup). */
+private enum class DepartureShape {
+    /** Heure, numéro, destination et état sur une ligne. */
+    INLINE,
+
+    /** Heure, numéro et état sur une ligne ; la destination dessous. */
+    DESTINATION_BELOW,
+
+    /** Heure et numéro sur une ligne ; la destination, puis l'état, dessous. */
+    ALL_BELOW,
+}
+
+/**
+ * Forme d'une ligne de départ pour la largeur [maxWidth]. La largeur de l'état est celle du plus long
+ * (« Supprimé », « +59 min »…), pour que toutes les lignes d'une liste prennent la même forme.
+ */
+@Composable
+private fun departureShape(maxWidth: Dp, timeWidth: Dp): DepartureShape {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val statusStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    val badgeStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    val statuses = listOf(
+        statusText(RealtimeStatus(StatusKind.ON_TIME)),
+        statusText(RealtimeStatus(StatusKind.LATE, 59)),
+        statusText(RealtimeStatus(StatusKind.THEORETICAL)),
+        statusText(RealtimeStatus(StatusKind.CANCELLED)),
+    )
+    val (status, badge) = remember(measurer, density, statuses) {
+        fun width(text: String, style: TextStyle) =
+            with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
+        statuses.maxOf { width(it, statusStyle) } to maxOf(40.dp, width("000", badgeStyle) + 16.dp)
+    }
+    // Écarts de 12 entre les colonnes ; au moins 72 pour lire la destination à côté.
+    return when {
+        maxWidth >= timeWidth + badge + status + 36.dp + 72.dp -> DepartureShape.INLINE
+        maxWidth >= timeWidth + badge + status + 24.dp -> DepartureShape.DESTINATION_BELOW
+        else -> DepartureShape.ALL_BELOW
+    }
+}
+
+/** Destination d'un départ, barrée s'il est supprimé. */
+@Composable
+private fun DepartureDestination(departure: Departure, style: TextStyle, maxLines: Int, modifier: Modifier = Modifier) {
+    Text(
+        departure.destination,
+        style = style,
+        textDecoration = if (departure.status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
+}
+
 /** Ligne de la liste des prochains départs d'un arrêt. */
 @Composable
-fun DepartureRow(departure: Departure, modifier: Modifier = Modifier, now: Long = System.currentTimeMillis() / 1000) {
+fun DepartureRow(
+    departure: Departure,
+    modifier: Modifier = Modifier,
+    now: Long = System.currentTimeMillis() / 1000,
+    timeWidth: Dp = departureTimeWidth(),
+) {
     val c = Pad.colors
     val spoken = departureSpoken(departure)
     val status = departure.status
+    val network = departure.line.network
+    val kindAndNetwork = if (network.isBlank()) kindName(departure.line.kind)
+    else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network)
+    val track = departure.track
+    val details = if (track == null) kindAndNetwork
+    else stringResource(R.string.joined_with_dot, kindAndNetwork, trackText(departure.line.kind, track))
     Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            DepartureTime(departure, now, Modifier.widthIn(min = 48.dp))
-            LineBadge(departure.line)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    departure.destination,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val network = departure.line.network
-                val kindAndNetwork = if (network.isBlank()) kindName(departure.line.kind)
-                else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network)
-                val track = departure.track
-                Text(
-                    if (track == null) kindAndNetwork
-                    else stringResource(R.string.joined_with_dot, kindAndNetwork, trackText(departure.line.kind, track)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val shape = departureShape(maxWidth, timeWidth)
+            Column(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    DepartureTime(departure, now, Modifier.width(timeWidth))
+                    LineBadge(departure.line)
+                    if (shape == DepartureShape.INLINE) {
+                        Column(Modifier.weight(1f)) {
+                            DepartureDestination(departure, MaterialTheme.typography.bodyLarge, maxLines = 2)
+                            Text(details, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    if (shape != DepartureShape.ALL_BELOW) StatusLabel(status)
+                }
+                if (shape != DepartureShape.INLINE) {
+                    DepartureDestination(departure, MaterialTheme.typography.bodyLarge, maxLines = 3)
+                    Text(details, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+                if (shape == DepartureShape.ALL_BELOW) StatusLabel(status)
             }
-            StatusLabel(status)
         }
         HorizontalDivider(color = c.outlineVariant)
     }
@@ -386,25 +497,34 @@ fun DepartureRow(departure: Departure, modifier: Modifier = Modifier, now: Long 
 
 /** Version courte, pour les arrêts favoris de l'accueil. */
 @Composable
-fun DepartureCompactRow(departure: Departure, modifier: Modifier = Modifier, now: Long = System.currentTimeMillis() / 1000) {
-    val c = Pad.colors
+fun DepartureCompactRow(
+    departure: Departure,
+    modifier: Modifier = Modifier,
+    now: Long = System.currentTimeMillis() / 1000,
+    timeWidth: Dp = departureTimeWidth(),
+) {
     val spoken = departureSpoken(departure)
     val status = departure.status
-    Row(
-        modifier.fillMaxWidth().heightIn(min = 32.dp).clearAndSetSemantics { contentDescription = spoken },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DepartureTime(departure, now, Modifier.widthIn(min = 44.dp))
-        LineBadge(departure.line)
-        Text(
-            departure.destination,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        StatusLabel(status)
+    BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
+        val shape = departureShape(maxWidth, timeWidth)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                DepartureTime(departure, now, Modifier.width(timeWidth))
+                LineBadge(departure.line)
+                if (shape == DepartureShape.INLINE) {
+                    DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.weight(1f))
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (shape != DepartureShape.ALL_BELOW) StatusLabel(status)
+            }
+            if (shape != DepartureShape.INLINE) DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 2)
+            if (shape == DepartureShape.ALL_BELOW) StatusLabel(status)
+        }
     }
 }
 
@@ -448,10 +568,13 @@ fun TripCard(
     modifier: Modifier = Modifier,
     /** Étiquettes gagnées par ce trajet : « Le plus rapide », « Moins de marche »… */
     labels: List<String> = emptyList(),
+    /** Étiquette de la préférence, écrite en plein (fond encre, coche) sur le trajet conseillé. */
+    recommendedLabel: String? = null,
 ) {
     val c = Pad.colors
     val status = Delays.itineraryStatus(itinerary.legs)
     val arrivalLate = itinerary.end - itinerary.scheduledEnd >= 60
+    val recommended = stringResource(R.string.a11y_recommended)
     Column(
         modifier
             .fillMaxWidth()
@@ -459,27 +582,30 @@ fun TripCard(
             .background(if (highlighted) c.accentContainer else c.card)
             .clickable(onClick = onClick, role = Role.Button)
             .padding(16.dp)
-            .semantics(mergeDescendants = true) { },
+            .semantics(mergeDescendants = true) { if (highlighted) stateDescription = recommended },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                if (arrivalLate) {
-                    val planned = stringResource(R.string.a11y_planned, Formats.hourMinute(itinerary.scheduledEnd))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        Formats.hourMinute(itinerary.scheduledEnd),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.onSurfaceVariant,
-                        textDecoration = TextDecoration.LineThrough,
-                        modifier = Modifier.padding(bottom = 2.dp).semantics { contentDescription = planned },
+                        stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
+                        style = MaterialTheme.typography.titleLarge,
                     )
+                    if (arrivalLate) {
+                        val planned = stringResource(R.string.a11y_planned, Formats.hourMinute(itinerary.scheduledEnd))
+                        Text(
+                            Formats.hourMinute(itinerary.scheduledEnd),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.onSurfaceVariant,
+                            textDecoration = TextDecoration.LineThrough,
+                            modifier = Modifier.padding(bottom = 2.dp).semantics { contentDescription = planned },
+                        )
+                    }
                 }
+                Text(durationText(itinerary.durationSeconds), style = MaterialTheme.typography.labelLarge)
             }
-            Text(durationText(itinerary.durationSeconds), style = MaterialTheme.typography.labelLarge)
+            TripStartLine(itinerary, now)
         }
         LegBadges(summaryLegs(itinerary))
         SideOrBelow(gap = 8.dp) {
@@ -492,12 +618,35 @@ fun TripCard(
             )
             ItineraryStatusLabel(status)
         }
-        if (labels.isNotEmpty()) {
+        if (labels.isNotEmpty() || recommendedLabel != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (recommendedLabel != null) FilledChip(recommendedLabel)
                 labels.forEach { OutlineChip(it) }
             }
         }
     }
+}
+
+/**
+ * « dans 12 min · depuis Ganges Mairie » : dans combien de temps on part (même règle que les départs :
+ * l'heure seule au-delà d'une heure), et l'arrêt de la première étape en transport, s'il y en a une.
+ */
+@Composable
+private fun TripStartLine(itinerary: Itinerary, now: Long) {
+    val c = Pad.colors
+    val minutes = Formats.minutesUntil(itinerary.start, now)
+    val start = if (minutes != null) stringResource(R.string.departure_in_minutes, minutes) else Formats.hourMinute(itinerary.start)
+    val stop = itinerary.legs.firstOrNull { it.isTransit }?.fromName
+    val full = if (stop == null) start else stringResource(R.string.joined_with_dot, start, stringResource(R.string.results_from_stop, stop))
+    val boldStart = full.indexOf(start).coerceAtLeast(0)
+    Text(
+        buildAnnotatedString {
+            append(full)
+            addStyle(SpanStyle(color = c.onSurfaceVariant), 0, full.length)
+            addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.onSurface), boldStart, boldStart + start.length)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /**
@@ -530,7 +679,10 @@ fun SideOrBelow(gap: Dp, modifier: Modifier = Modifier, content: @Composable () 
     }
 }
 
-/** Petite étiquette à bord fin : « Le plus rapide », « Voie 2 ». Le texte porte l'information, pas la couleur. */
+/**
+ * Petite étiquette à bord fin : « Le plus rapide », « Voie 2 ». Le texte porte l'information, pas la couleur.
+ * Coins de rayon fixe plutôt qu'en demi-cercle : à grande police, sur deux lignes, le texte garde sa marge.
+ */
 @Composable
 fun OutlineChip(text: String, modifier: Modifier = Modifier) {
     val c = Pad.colors
@@ -540,9 +692,29 @@ fun OutlineChip(text: String, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.Bold,
         color = c.onSurface,
         modifier = modifier
-            .border(1.5.dp, c.onSurface, RoundedCornerShape(50))
+            .border(1.5.dp, c.onSurface, RoundedCornerShape(CHIP_RADIUS))
             .padding(horizontal = 10.dp, vertical = 3.dp),
     )
+}
+
+/** Rayon des étiquettes : celui d'une étiquette d'une ligne à taille normale, qui reste ainsi en pastille. */
+private val CHIP_RADIUS = 11.dp
+
+/** Étiquette pleine du trajet conseillé : fond encre, texte clair et coche. */
+@Composable
+fun FilledChip(text: String, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    Row(
+        modifier
+            .clip(RoundedCornerShape(CHIP_RADIUS))
+            .background(c.onSurface)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(PadIcons.Check, contentDescription = null, tint = c.surface, modifier = Modifier.size(14.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.surface)
+    }
 }
 
 // ----- Encadré d'alerte
@@ -593,19 +765,44 @@ fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EmptyState(text: String, modifier: Modifier = Modifier) {
+fun EmptyState(
+    text: String,
+    modifier: Modifier = Modifier,
+    /** Titre au-dessus de la phrase ; la phrase passe alors en plus petit. */
+    title: String? = null,
+    /** Ce qui suit la phrase : un conseil, un bouton. */
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
     Column(
         modifier.fillMaxWidth().padding(vertical = 32.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Mascot(72.dp, tint = Pad.colors.onSurfaceVariant)
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = Pad.colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        if (title != null) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Pad.colors.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Pad.colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        } else {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = Pad.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        content()
     }
 }
 
@@ -696,10 +893,12 @@ fun SecondaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     height: Dp = 48.dp,
+    enabled: Boolean = true,
 ) {
     val c = Pad.colors
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.heightIn(min = height),
         border = BorderStroke(1.dp, c.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onSurface),

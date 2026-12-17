@@ -202,7 +202,7 @@ class ParcoursTest {
             compose.onNodeWithText("GANGES - MAIRIE", useUnmergedTree = true).performClick()
 
             // « Passer par » : un champ en plus, qu'on peut retirer.
-            compose.onNodeWithText("Passer par", useUnmergedTree = true).performScrollTo().performClick()
+            compose.onNodeWithText("Passer par un arrêt", useUnmergedTree = true).performScrollTo().performClick()
             compose.onNodeWithContentDescription("Retirer l’étape").assertExists()
             capture("03c-itineraire-passer-par")
             compose.onNodeWithContentDescription("Retirer l’étape").performClick()
@@ -249,8 +249,11 @@ class ParcoursTest {
             compose.onNodeWithText("21 arrêts intermédiaires", useUnmergedTree = true).performClick()
             waitForText("Odysseum")
             capture("05b-detail-arrets")
-            compose.onNodeWithText("Ajouter aux favoris", useUnmergedTree = true).performScrollTo().performClick()
-            waitForText("Dans mes favoris")
+            // L'étoile du trajet est dans l'en-tête, à gauche de « Partager » : plus de bouton en bas de la frise.
+            compose.onNodeWithText("Ajouter aux favoris", useUnmergedTree = true).assertDoesNotExist()
+            compose.onNodeWithContentDescription("Ajouter aux favoris").performClick()
+            waitForText("Trajet ajouté aux favoris.")
+            compose.onNodeWithContentDescription("Retirer des favoris").assertExists()
             capture("06-detail-favori")
 
             // Départs : sans autorisation de position, la recherche par nom reste possible.
@@ -338,6 +341,16 @@ class ParcoursTest {
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Mes favoris")
             capture("12-favoris-sombre-sauge")
+        }
+    }
+
+    @Test
+    fun `depuis l'accueil vide, Trouver un arret ouvre l'onglet Departs`() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText("Trouver un arrêt")
+            compose.onNodeWithText("Trouver un arrêt", useUnmergedTree = true).performClick()
+            waitForText("Arrêt ou gare")
+            assertEquals(0, server.requestCount)
         }
     }
 

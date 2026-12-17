@@ -13,6 +13,7 @@ import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Leg
 import io.github.auborddulit.padpermi.model.Line
 import io.github.auborddulit.padpermi.model.StopPass
+import io.github.auborddulit.padpermi.model.TripLabel
 import io.github.auborddulit.padpermi.model.TripLabels
 import io.github.auborddulit.padpermi.model.TripPreference
 import io.github.auborddulit.padpermi.model.TripProgress
@@ -64,6 +65,33 @@ class CalculsTrajetTest {
         // Il y a quand même un trajet mis en avant : le premier.
         assertEquals("a", TripLabels.preferred(same, TripPreference.FASTEST))
         assertNull(TripLabels.preferred(emptyList(), TripPreference.FASTEST))
+    }
+
+    @Test
+    fun `le trajet conseille porte toujours l'etiquette de la preference, en premier, meme a egalite`() {
+        val list = listOf(
+            trajet("a", 0, minutes = 120, transfers = 2, walkMinutes = 5),
+            trajet("b", 600, minutes = 90, transfers = 2, walkMinutes = 20),
+            trajet("c", 1200, minutes = 90, transfers = 0, walkMinutes = 5),
+        )
+        // « c » est conseillé pour le moins de correspondances, et garde son étiquette pleine.
+        val cards = TripLabels.forCards(list, TripPreference.FEWEST_TRANSFERS)
+        assertEquals(listOf(TripLabel(TripPreference.FEWEST_TRANSFERS, recommended = true)), cards["c"])
+        assertEquals(listOf(TripLabel(TripPreference.FASTEST, recommended = false)), cards["b"])
+        assertEquals(listOf(TripLabel(TripPreference.LEAST_WALKING, recommended = false)), cards["a"])
+        // Le plus rapide est conseillé : son étiquette passe en premier, pleine ; les autres trajets n'en ont pas de pleine.
+        val fastest = TripLabels.forCards(list, TripPreference.FASTEST)
+        assertEquals(TripLabel(TripPreference.FASTEST, recommended = true), fastest["b"]!!.first())
+        assertEquals(1, fastest.values.flatten().count { it.recommended })
+
+        // À égalité, ou seul dans la liste, le trajet conseillé (le premier) a quand même son étiquette.
+        val same = listOf(trajet("a", 0, 60, 1, 5), trajet("b", 600, 60, 1, 5))
+        assertEquals(mapOf("a" to listOf(TripLabel(TripPreference.FASTEST, recommended = true))), TripLabels.forCards(same, TripPreference.FASTEST))
+        assertEquals(
+            mapOf("a" to listOf(TripLabel(TripPreference.LEAST_WALKING, recommended = true))),
+            TripLabels.forCards(same.take(1), TripPreference.LEAST_WALKING),
+        )
+        assertTrue(TripLabels.forCards(emptyList(), TripPreference.FASTEST).isEmpty())
     }
 
     // ----- Position sur le trajet

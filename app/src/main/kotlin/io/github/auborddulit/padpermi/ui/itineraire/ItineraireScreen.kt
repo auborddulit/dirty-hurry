@@ -8,7 +8,6 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.platform.LocalContext
 import io.github.auborddulit.padpermi.location.Locator
@@ -82,6 +81,7 @@ import io.github.auborddulit.padpermi.ui.components.SecondaryButton
 import io.github.auborddulit.padpermi.ui.components.SectionTitle
 import io.github.auborddulit.padpermi.ui.components.Segmented
 import io.github.auborddulit.padpermi.ui.components.TabTitle
+import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
 import io.github.auborddulit.padpermi.ui.components.appLocale
 import io.github.auborddulit.padpermi.ui.theme.Pad
 import java.time.Instant
@@ -210,50 +210,83 @@ fun ItineraireScreen(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    OutlinedTextField(
-                        value = form.fromText,
-                        onValueChange = { viewModel.onText(Field.FROM, it) },
-                        label = { Text(stringResource(R.string.search_from)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                        modifier = Modifier.fillMaxWidth().focusRequester(fromFocus).onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.FROM) },
-                    )
-                    if (form.viaOpen) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         OutlinedTextField(
-                            value = form.viaText,
-                            onValueChange = { viewModel.onText(Field.VIA, it) },
-                            label = { Text(stringResource(R.string.search_via)) },
-                            supportingText = { Text(stringResource(R.string.search_via_hint)) },
+                            value = form.fromText,
+                            onValueChange = { viewModel.onText(Field.FROM, it) },
+                            label = { Text(stringResource(R.string.search_from)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            // Champ vide : partir de ma position en un geste. Rempli : la croix le vide.
                             trailingIcon = {
-                                IconButton(onClick = { viewModel.setViaOpen(false) }, modifier = Modifier.size(48.dp)) {
-                                    Icon(PadIcons.Close, contentDescription = stringResource(R.string.search_via_remove))
+                                if (form.fromText.isEmpty()) {
+                                    IconButton(onClick = { usePosition(Field.FROM) }, modifier = Modifier.size(48.dp)) {
+                                        Icon(PadIcons.Target, contentDescription = stringResource(R.string.search_from_position))
+                                    }
+                                } else {
+                                    ClearButton(stringResource(R.string.search_clear_from)) {
+                                        viewModel.clear(Field.FROM)
+                                        fromFocus.requestFocus()
+                                    }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.VIA) },
+                            // « Ma position » choisie : l'app dit qu'elle l'enverra au serveur.
+                            supportingText = if (form.from?.here == true) {
+                                { Text(stringResource(R.string.place_my_position_note)) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.fillMaxWidth().focusRequester(fromFocus).onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.FROM) },
+                        )
+                        if (form.viaOpen) {
+                            OutlinedTextField(
+                                value = form.viaText,
+                                onValueChange = { viewModel.onText(Field.VIA, it) },
+                                label = { Text(stringResource(R.string.search_via)) },
+                                supportingText = { Text(stringResource(R.string.search_via_hint)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                                trailingIcon = {
+                                    IconButton(onClick = { viewModel.setViaOpen(false) }, modifier = Modifier.size(48.dp)) {
+                                        Icon(PadIcons.Close, contentDescription = stringResource(R.string.search_via_remove))
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.VIA) },
+                            )
+                        }
+                        OutlinedTextField(
+                            value = form.toText,
+                            onValueChange = { viewModel.onText(Field.TO, it) },
+                            label = { Text(stringResource(R.string.search_to)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { launchSearch() }),
+                            trailingIcon = if (form.toText.isNotEmpty()) {
+                                {
+                                    ClearButton(stringResource(R.string.search_clear_to)) {
+                                        viewModel.clear(Field.TO)
+                                        toFocus.requestFocus()
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.fillMaxWidth().focusRequester(toFocus).onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.TO) },
                         )
                     }
-                    OutlinedTextField(
-                        value = form.toText,
-                        onValueChange = { viewModel.onText(Field.TO, it) },
-                        label = { Text(stringResource(R.string.search_to)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { launchSearch() }),
-                        modifier = Modifier.fillMaxWidth().focusRequester(toFocus).onFocusChanged { if (it.isFocused) viewModel.onFocus(Field.TO) },
-                    )
+                    OutlinedIconButton(
+                        onClick = { viewModel.swap() },
+                        modifier = Modifier.size(48.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(1.dp, c.outline),
+                    ) {
+                        Icon(PadIcons.Swap, contentDescription = stringResource(R.string.search_swap))
+                    }
                 }
-                OutlinedIconButton(
-                    onClick = { viewModel.swap() },
-                    modifier = Modifier.size(48.dp),
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, c.outline),
-                ) {
-                    Icon(PadIcons.Swap, contentDescription = stringResource(R.string.search_swap))
-                }
+                // « Passer par », rarement utile, n'est qu'un lien sous les champs ; touché, il ouvre son champ.
+                if (!form.viaOpen && !showSuggestions && !showShortcuts) ViaLink { viewModel.setViaOpen(true) }
             }
 
             if (showSuggestions) {
@@ -321,29 +354,7 @@ fun ItineraireScreen(
                             })
                         }
                         ShortcutRow(PadIcons.Plus, stringResource(R.string.place_save_new), null, onClick = { onMessage(savePlaceHelp) })
-                    }
-                }
-                if (!form.viaOpen) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .border(1.dp, c.outline, RoundedCornerShape(12.dp))
-                            .clickable(role = Role.Button) { viewModel.setViaOpen(true) }
-                            .heightIn(min = 48.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(PadIcons.Plus, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
-                        Column {
-                            Text(stringResource(R.string.search_via_add), style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                stringResource(R.string.search_via_hint),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.onSurfaceVariant,
-                            )
-                        }
+                        if (!form.viaOpen) ViaLink { viewModel.setViaOpen(true) }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -446,6 +457,20 @@ fun ItineraireScreen(
     }
 }
 
+/** Croix d'un champ rempli : elle le vide et y remet le curseur. */
+@Composable
+private fun ClearButton(label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        Icon(PadIcons.Close, contentDescription = label)
+    }
+}
+
+/** Lien souligné « Passer par un arrêt ». */
+@Composable
+private fun ViaLink(onClick: () -> Unit) {
+    UnderlinedLink(stringResource(R.string.search_via_add), PadIcons.Plus, onClick = onClick)
+}
+
 /** Pour retrouver les lieux enregistrés dont le nom contient ce qui est tapé. */
 private fun matches(name: String, typed: String): Boolean = name.contains(typed.trim(), ignoreCase = true)
 
@@ -518,7 +543,10 @@ private fun WhenPanel(dateTime: LocalDateTime?, onChange: (LocalDateTime?) -> Un
                     Text(stringResource(R.string.action_cancel), color = Pad.colors.onSurface)
                 }
             },
-        ) { DatePicker(state = state) }
+        ) {
+            // En paysage, le calendrier dépasse la hauteur de l'écran : il défile pour garder « OK » atteignable.
+            Box(Modifier.verticalScroll(rememberScrollState())) { DatePicker(state = state) }
+        }
     }
 
     if (pickTime) {
