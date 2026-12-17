@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.map.MapMarker
 import io.github.auborddulit.padpermi.map.MarkerKind
@@ -37,7 +38,6 @@ import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.approachText
 import io.github.auborddulit.padpermi.ui.departs.NearbyState
 import io.github.auborddulit.padpermi.ui.departs.NearbyViewModel
-import io.github.auborddulit.padpermi.ui.theme.Pad
 
 @Composable
 fun CarteArretsScreen(viewModel: NearbyViewModel, onBack: () -> Unit, onOpenStop: (Place) -> Unit) {
@@ -70,7 +70,7 @@ fun CarteArretsScreen(viewModel: NearbyViewModel, onBack: () -> Unit, onOpenStop
             onMarkerClick = viewModel::select,
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
-        HorizontalDivider(color = Pad.colors.outlineVariant)
+        HorizontalDivider(color = Kit.couleurs.separateur)
         if (selected != null) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -83,7 +83,7 @@ fun CarteArretsScreen(viewModel: NearbyViewModel, onBack: () -> Unit, onOpenStop
                         Text(
                             approachText(selected.distanceMeters),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Pad.colors.onSurfaceVariant,
+                            color = Kit.couleurs.texteSecondaire,
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

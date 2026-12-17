@@ -14,16 +14,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -58,9 +59,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.data.FavoriteTrip
+import io.github.auborddulit.padpermi.data.SavedPlace
 import io.github.auborddulit.padpermi.data.TripSnapshot
+import io.github.auborddulit.padpermi.location.Locator
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.LineChoice
@@ -68,22 +72,18 @@ import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.motis.MotisException
 import io.github.auborddulit.padpermi.motis.errorCause
-import io.github.auborddulit.padpermi.ui.components.TonalButton
-import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ItineraryStatusLabel
 import io.github.auborddulit.padpermi.ui.components.LineBadge
 import io.github.auborddulit.padpermi.ui.components.Mascot
 import io.github.auborddulit.padpermi.ui.components.PadIcons
+import io.github.auborddulit.padpermi.ui.components.PlaceNameDialog
 import io.github.auborddulit.padpermi.ui.components.SectionTitle
+import io.github.auborddulit.padpermi.ui.components.TonalButton
 import io.github.auborddulit.padpermi.ui.components.Wordmark
 import io.github.auborddulit.padpermi.ui.components.dayText
-import io.github.auborddulit.padpermi.ui.theme.Pad
-import androidx.compose.ui.platform.LocalContext
-import io.github.auborddulit.padpermi.data.SavedPlace
-import io.github.auborddulit.padpermi.location.Locator
-import io.github.auborddulit.padpermi.ui.components.PlaceNameDialog
+import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.placeAddress
 import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import kotlinx.coroutines.delay
@@ -122,7 +122,7 @@ fun FavorisScreen(
     val stopRemoved = stringResource(R.string.favorite_stop_removed)
     val linesSaved = stringResource(R.string.favorites_lines_saved)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val c = Pad.colors
+    val c = Kit.couleurs
 
     LaunchedEffect(lifecycle, trips.size, stops.size) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -166,7 +166,7 @@ fun FavorisScreen(
                             Text(
                                 stringResource(R.string.updated_at, Formats.hourMinute(updated)),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = c.onSurfaceVariant,
+                                color = c.texteSecondaire,
                             )
                         }
                         if ((trips.isNotEmpty() || stops.isNotEmpty()) && (state.offline || state.serverError)) {
@@ -175,7 +175,7 @@ fun FavorisScreen(
                                     if (state.offline) R.string.favorites_offline else R.string.favorites_server_error,
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = c.onSurface,
+                                color = c.texte,
                                 modifier = Modifier.padding(top = 4.dp),
                             )
                         }
@@ -224,7 +224,7 @@ fun FavorisScreen(
                                     else R.string.favorites_places_note,
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = c.onSurfaceVariant,
+                                color = c.texteSecondaire,
                             )
                         }
                     }
@@ -235,7 +235,7 @@ fun FavorisScreen(
                             onDelete = { onRemoved(placeRemoved, viewModel.removePlace(saved)) },
                             onRename = { renaming = saved },
                         ) {
-                            Text(placeAddress(saved.place), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                            Text(placeAddress(saved.place), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
                         }
                     }
                 }
@@ -246,7 +246,7 @@ fun FavorisScreen(
             icon = { Icon(PadIcons.Route, contentDescription = null) },
             text = { Text(stringResource(R.string.favorites_new_itinerary), style = MaterialTheme.typography.labelLarge) },
             containerColor = c.accent,
-            contentColor = c.onAccent,
+            contentColor = c.surAccent,
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 3.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
@@ -292,13 +292,13 @@ private fun FavoriteCard(
     onRename: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     var menuOpen by remember { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(c.card)
+            .background(c.carte)
             .clickable(onClick = onClick, role = Role.Button),
     ) {
         Row(
@@ -315,10 +315,10 @@ private fun FavoriteCard(
                     Icon(
                         PadIcons.More,
                         contentDescription = stringResource(R.string.favorites_options, title),
-                        tint = c.onSurfaceVariant,
+                        tint = c.texteSecondaire,
                     )
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.surface) {
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.fond) {
                     if (onChooseLines != null) {
                         DropdownMenuItem(
                             text = { MenuText(stringResource(R.string.favorites_choose_lines)) },
@@ -356,7 +356,7 @@ private fun FavoriteCard(
 
 @Composable
 private fun MenuText(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyLarge, color = Pad.colors.onSurface)
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = Kit.couleurs.texte)
 }
 
 @Composable
@@ -368,7 +368,7 @@ private fun FavoriteTripCard(
     onClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val route = stringResource(R.string.route_from_to, trip.from.name, trip.to.name)
     val via = trip.via
     FavoriteCard(
@@ -389,7 +389,7 @@ private fun FavoriteTripCard(
                     Formats.hourMinute(snapshot.start),
                 )
             }
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
             if (snapshot != null) ItineraryStatusLabel(snapshot.status, Modifier.weight(1f))
         }
     }
@@ -405,7 +405,7 @@ private fun FavoriteStopCard(
     onChooseLines: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     FavoriteCard(
         title = stop.name,
         onClick = onClick,
@@ -415,10 +415,10 @@ private fun FavoriteStopCard(
     ) {
         when {
             departures == null -> Text(
-                stringResource(R.string.loading_short), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                stringResource(R.string.loading_short), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
             )
             departures.isEmpty() -> Text(
-                stringResource(if (filtered) R.string.favorites_lines_no_departures else R.string.stop_no_departures), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                stringResource(if (filtered) R.string.favorites_lines_no_departures else R.string.stop_no_departures), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
             )
             else -> departures.forEach { DepartureCompactRow(it, now = now) }
         }
@@ -426,7 +426,7 @@ private fun FavoriteStopCard(
             Text(
                 stringResource(R.string.favorites_lines_filtered),
                 style = MaterialTheme.typography.bodySmall,
-                color = c.onSurfaceVariant,
+                color = c.texteSecondaire,
             )
         }
     }
@@ -441,7 +441,7 @@ private fun LineChoiceDialog(
     onSave: (List<LineChoice>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     var choices by remember { mutableStateOf<List<LineChoice>?>(null) }
     var failure by remember { mutableStateOf<ErrorCause?>(null) }
     var unchecked by remember { mutableStateOf(hidden.map { it.key }.toSet()) }
@@ -461,9 +461,9 @@ private fun LineChoiceDialog(
     val canSave = list != null && list.isNotEmpty() && list.any { it.key !in unchecked }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.surface,
-        titleContentColor = c.onSurface,
-        textContentColor = c.onSurface,
+        containerColor = c.fond,
+        titleContentColor = c.texte,
+        textContentColor = c.texte,
         title = {
             Text(
                 stringResource(R.string.favorites_lines_title),
@@ -490,14 +490,14 @@ private fun LineChoiceDialog(
                     list == null -> Text(
                         stringResource(R.string.loading_short),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = c.onSurfaceVariant,
+                        color = c.texteSecondaire,
                     )
                     list.isEmpty() -> Text(stringResource(R.string.favorites_lines_empty), style = MaterialTheme.typography.bodyMedium)
                     else -> {
                         Text(
                             stringResource(R.string.favorites_lines_intro),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = c.onSurfaceVariant,
+                            color = c.texteSecondaire,
                         )
                         Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                             list.forEach { choice ->
@@ -521,8 +521,8 @@ private fun LineChoiceDialog(
                                         onCheckedChange = null,
                                         colors = CheckboxDefaults.colors(
                                             checkedColor = c.accent,
-                                            checkmarkColor = c.onAccent,
-                                            uncheckedColor = c.onSurfaceVariant,
+                                            checkmarkColor = c.surAccent,
+                                            uncheckedColor = c.texteSecondaire,
                                         ),
                                     )
                                     LineBadge(choice.line)
@@ -545,10 +545,10 @@ private fun LineChoiceDialog(
             TextButton(
                 enabled = canSave,
                 onClick = { onSave(list.orEmpty().filter { it.key in unchecked }) },
-            ) { Text(stringResource(R.string.action_save), color = if (canSave) c.onSurface else c.onSurfaceVariant) }
+            ) { Text(stringResource(R.string.action_save), color = if (canSave) c.texte else c.texteSecondaire) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.onSurface) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.texte) }
         },
     )
 }
@@ -556,17 +556,17 @@ private fun LineChoiceDialog(
 /** Accueil sans aucun favori : ce que l'écran montrera, comment enregistrer, et un chemin vers les arrêts. */
 @Composable
 private fun FavoritesEmpty(onFindStop: () -> Unit) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     EmptyState(
         title = stringResource(R.string.favorites_empty_title),
         text = stringResource(R.string.favorites_empty_text),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(PadIcons.Star, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
+            Icon(PadIcons.Star, contentDescription = null, tint = c.texte, modifier = Modifier.size(20.dp))
             Text(
                 stringResource(R.string.favorites_empty_how),
                 style = MaterialTheme.typography.bodyMedium,
-                color = c.onSurfaceVariant,
+                color = c.texteSecondaire,
             )
         }
         TonalButton(stringResource(R.string.favorites_find_stop), onClick = onFindStop, icon = PadIcons.Clock)

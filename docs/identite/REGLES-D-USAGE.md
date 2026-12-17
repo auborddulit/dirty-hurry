@@ -8,30 +8,34 @@ La mascotte est une épingle de carte qui marche. Elle se dessine toujours d'un 
 
 ## Couleurs
 
+Depuis le ticket n° 55, les couleurs de l'app viennent du kit graphisme commun aux apps d'auborddulit (`kit-graphisme-app`, `GUIDE-DE-STYLE.md`). En cas d'écart, le kit l'emporte pour le look commun ; ce document garde la main sur le logo, la mascotte et l'icône.
+
 | Rôle | Couleur | Code |
 |---|---|---|
-| Encre (trait, texte) | Noir doux | `#1C1B1F` |
+| Encre du logo (trait, texte) | Noir doux | `#1C1B1F` |
 | Blanc (fond clair, trait sur fond sombre) | Blanc pur | `#FFFFFF` |
-| Accent par défaut | Ocre | `#E8B02E` |
+| Fond de l'icône publiée | Ocre | `#E8B02E` |
 
-L'accent est choisi par l'utilisateur dans l'app. Accents proposés, tous lisibles avec un texte à l'encre posé dessus (contraste d'au moins 4,5:1) :
+Dans l'app, l'accent est choisi par l'utilisateur : « Système » (la couleur du téléphone, Sarcelle sur Android 8 à 11), puis les six accents du kit. Accent par défaut : **Ocre**.
 
-| Nom | Code |
-|---|---|
-| Ocre | `#E8B02E` |
-| Sauge | `#7DBA6C` |
-| Terracotta | `#E67F58` |
-| Ardoise | `#78A6D6` |
-| Argile | `#E09A52` |
-| Prune | `#B885CC` |
+| Nom | Thème clair | Thème sombre |
+|---|---|---|
+| Sarcelle | `#0F6E66` | `#4FD1C1` |
+| Bleu | `#1D5FC2` | `#8AB4F8` |
+| Prune | `#6750A4` | `#D0BCFF` |
+| Cuivre | `#A3520F` | `#F0A060` |
+| Ocre | `#8A6400` | `#E8B02E` |
+| Vert | `#2E7D32` | `#8FD694` |
 
-Règles pour l'accent :
+Règles pour l'accent (« façon Tchou », celles du kit) :
 
-- Thème clair : l'accent est un fond, le texte et la mascotte posés dessus sont à l'encre.
-- Thème sombre : l'accent devient la couleur du trait et des éléments actifs, sur fond encre.
-- Ne jamais écrire du texte en couleur d'accent sur fond blanc : ces teintes y sont trop claires pour être lues.
-- Tout nouvel accent doit garder un contraste d'au moins 4,5:1 avec l'encre.
-- L'icône publiée dans les magasins d'applications reste en ocre, quel que soit l'accent choisi dans l'app.
+- Thème clair : l'accent est foncé. Il peut servir de texte et de trait sur fond blanc ; le texte et la mascotte posés sur l'accent sont blancs.
+- Thème sombre : l'accent est clair, sur fond noir pur ; le texte et la mascotte posés dessus sont presque noirs.
+- Tout accent garde un contraste d'au moins 4,5:1 avec le fond, avec les cartes et avec le texte posé dessus.
+- Le rouge d'erreur (retard, suppression, alerte) ne change jamais avec l'accent ; « à l'heure » n'a pas de couleur à lui.
+- Sur le bandeau foncé « Recherche en cours… », la mascotte prend la couleur du texte du bandeau, jamais l'accent.
+- L'icône publiée dans les magasins d'applications reste en ocre `#E8B02E`, quel que soit l'accent choisi dans l'app. La mascotte et le nom de l'en-tête d'accueil restent à l'encre (ou en clair en thème sombre).
+- Anciens accents (Sauge, Terracotta, Ardoise, Argile) : retirés ; l'app qui les avait enregistrés passe sur « Système ».
 
 ## Fichiers
 

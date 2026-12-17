@@ -39,9 +39,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.PadpermiApp
 import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.location.Locator
 import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.SearchLinks
 import io.github.auborddulit.padpermi.ui.arret.ArretScreen
 import io.github.auborddulit.padpermi.ui.arret.StopViewModel
 import io.github.auborddulit.padpermi.ui.cartearrets.CarteArretsScreen
@@ -55,11 +58,8 @@ import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
 import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
 import io.github.auborddulit.padpermi.ui.itineraire.OptionsScreen
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
-import io.github.auborddulit.padpermi.location.Locator
 import io.github.auborddulit.padpermi.ui.reglages.NouveautesScreen
 import io.github.auborddulit.padpermi.ui.reglages.ReglagesScreen
-import io.github.auborddulit.padpermi.model.SearchLinks
-import io.github.auborddulit.padpermi.ui.theme.Pad
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -96,7 +96,7 @@ fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Un
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val tab = Tab.entries.firstOrNull { route in it.routes }
-    val c = Pad.colors
+    val c = Kit.couleurs
 
     // Ces trois états sont partagés entre plusieurs écrans : ils vivent aussi longtemps que l'activité.
     val home: HomeViewModel = viewModel { HomeViewModel(app.store, app.motis) }
@@ -130,12 +130,12 @@ fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Un
     }
 
     Scaffold(
-        containerColor = c.surface,
-        contentColor = c.onSurface,
+        containerColor = c.fond,
+        contentColor = c.texte,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (tab != null) {
-                NavigationBar(containerColor = c.card, tonalElevation = 0.dp) {
+                NavigationBar(containerColor = c.carte, tonalElevation = 0.dp) {
                     Tab.entries.forEach { item ->
                         val selected = item == tab
                         NavigationBarItem(
@@ -150,11 +150,11 @@ fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Un
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = c.accentContainer,
-                                selectedIconColor = c.onSurface,
-                                selectedTextColor = c.onSurface,
-                                unselectedIconColor = c.onSurface,
-                                unselectedTextColor = c.onSurfaceVariant,
+                                indicatorColor = c.accentDoux,
+                                selectedIconColor = c.texte,
+                                selectedTextColor = c.texte,
+                                unselectedIconColor = c.texte,
+                                unselectedTextColor = c.texteSecondaire,
                             ),
                         )
                     }

@@ -4,57 +4,57 @@
 
 package io.github.auborddulit.padpermi
 
-import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.semantics.getOrNull
+import android.Manifest
+import android.content.Intent
+import android.location.Location
+import android.location.LocationManager
+import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.auborddulit.padpermi.data.AccentChoice
-import io.github.auborddulit.padpermi.data.ThemeChoice
+import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.ModeTheme
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.TripPreference
 import io.github.auborddulit.padpermi.motis.MotisClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.temporal.ChronoUnit
-import android.Manifest
-import android.content.Intent
-import android.net.Uri
-import android.location.Location
-import android.location.LocationManager
-import android.os.SystemClock
-import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextReplacement
-import io.github.auborddulit.padpermi.model.Place
-import io.github.auborddulit.padpermi.model.TripPreference
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.robolectric.Shadows.shadowOf
-import java.util.concurrent.TimeUnit
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
+import java.util.concurrent.TimeUnit
 
 /**
  * Parcours de l'app entière, sans téléphone : l'application est lancée pour de bon,
@@ -332,15 +332,15 @@ class ParcoursTest {
             capture("10b-quoi-de-neuf")
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Rien à régler côté moteur.")
-            compose.onNodeWithContentDescription("Sauge").performClick()
+            compose.onNodeWithContentDescription("Vert").performClick()
             compose.onNodeWithText("Sombre", useUnmergedTree = true).performClick()
             compose.waitUntil(5_000) {
-                app.store.settings.value.let { it.accent == AccentChoice.SAUGE && it.theme == ThemeChoice.DARK }
+                app.store.settings.value.let { it.accent == Accent.VERT && it.theme == ModeTheme.SOMBRE }
             }
-            capture("11-reglages-sombre-sauge")
+            capture("11-reglages-sombre-vert")
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Mes favoris")
-            capture("12-favoris-sombre-sauge")
+            capture("12-favoris-sombre-vert")
         }
     }
 

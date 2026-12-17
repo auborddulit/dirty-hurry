@@ -4,19 +4,18 @@
 
 package io.github.auborddulit.padpermi
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import io.github.auborddulit.padpermi.ui.detail.CalendarDialog
-import com.github.takahirom.roborazzi.captureScreenRoboImage
-import android.provider.CalendarContract
 import android.content.Intent
+import android.provider.CalendarContract
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -27,7 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.auborddulit.padpermi.data.ThemeChoice
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.model.CalendarFile
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
@@ -41,13 +41,13 @@ import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.model.TripLabels
 import io.github.auborddulit.padpermi.model.TripPreference
 import io.github.auborddulit.padpermi.model.TripProgress
-import androidx.compose.ui.res.stringResource
-import io.github.auborddulit.padpermi.ui.components.TripCard
-import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
 import io.github.auborddulit.padpermi.model.VehicleKind
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
 import io.github.auborddulit.padpermi.ui.components.DepartureRow
+import io.github.auborddulit.padpermi.ui.components.TripCard
+import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
+import io.github.auborddulit.padpermi.ui.detail.CalendarDialog
 import io.github.auborddulit.padpermi.ui.detail.TripExport
 import io.github.auborddulit.padpermi.ui.detail.TripTimeline
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
@@ -107,7 +107,7 @@ class DetailEtDepartsTest {
         assertEquals(leg.intermediateStops[0].name, here.afterStop)
 
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
                     TripTimeline(legs, emptyMap(), here)
                 }
@@ -141,7 +141,7 @@ class DetailEtDepartsTest {
             depart(106, StatusKind.THEORETICAL),
         )
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
                     list.forEach { DepartureRow(it, now = now) }
                     list.take(2).forEach { DepartureCompactRow(it, now = now) }
@@ -198,7 +198,7 @@ class DetailEtDepartsTest {
         val preferred = TripLabels.preferred(list, TripPreference.FEWEST_TRANSFERS)
         assertEquals(list.minOf { it.transfers }, list.first { it.id == preferred }.transfers)
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                     list.forEach { itinerary ->
                         TripCard(
@@ -245,7 +245,7 @@ class DetailEtDepartsTest {
         var sent by mutableStateOf(emptySet<Int>())
         var closed = false
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 CalendarDialog(events, sent, onAdd = { sent = sent + it }, onDismiss = { closed = true })
             }
         }

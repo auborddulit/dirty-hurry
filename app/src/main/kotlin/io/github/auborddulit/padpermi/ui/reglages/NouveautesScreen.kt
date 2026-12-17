@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.BuildConfig
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.Changelog
@@ -31,7 +32,6 @@ import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.SectionTitle
 import io.github.auborddulit.padpermi.ui.components.appLocale
-import io.github.auborddulit.padpermi.ui.theme.Pad
 
 /** Nom du journal des changements embarqué dans l'app (copie de CHANGELOG.md faite à la fabrication). */
 const val CHANGELOG_ASSET = "CHANGELOG.md"
@@ -51,7 +51,7 @@ fun NouveautesScreen(onBack: () -> Unit) {
 
 @Composable
 fun NouveautesContent(releases: List<ChangelogRelease>, currentVersion: String, onBack: () -> Unit) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.whats_new_title), null, onBack)
         if (releases.isEmpty()) {
@@ -73,7 +73,7 @@ fun NouveautesContent(releases: List<ChangelogRelease>, currentVersion: String, 
                     )
                 }
                 release.intro?.let { intro ->
-                    item { Text(intro, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
+                    item { Text(intro, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire) }
                 }
                 items(release.items) { line ->
                     Text(
@@ -82,7 +82,7 @@ fun NouveautesContent(releases: List<ChangelogRelease>, currentVersion: String, 
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(c.card)
+                            .background(c.carte)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                     )
                 }

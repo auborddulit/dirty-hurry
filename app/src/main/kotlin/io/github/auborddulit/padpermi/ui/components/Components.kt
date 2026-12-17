@@ -25,18 +25,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import kotlinx.coroutines.delay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -46,11 +40,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +57,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -66,12 +67,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -81,8 +80,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
-import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
@@ -94,12 +93,13 @@ import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.RealtimeStatus
 import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.model.VehicleKind
-import io.github.auborddulit.padpermi.ui.theme.Pad
+import io.github.auborddulit.padpermi.motis.ErrorCause
+import kotlinx.coroutines.delay
 
 // ----- Mascotte et logo
 
 @Composable
-fun Mascot(size: Dp, modifier: Modifier = Modifier, tint: Color = Pad.colors.onSurface) {
+fun Mascot(size: Dp, modifier: Modifier = Modifier, tint: Color = Kit.couleurs.texte) {
     Icon(PadIcons.Mascot, contentDescription = null, tint = tint, modifier = modifier.size(size))
 }
 
@@ -108,7 +108,7 @@ fun Wordmark(height: Dp, modifier: Modifier = Modifier) {
     Icon(
         PadIcons.Wordmark,
         contentDescription = stringResource(R.string.app_name),
-        tint = Pad.colors.onSurface,
+        tint = Kit.couleurs.texte,
         modifier = modifier.height(height).width(height * (826f / 208f)),
     )
 }
@@ -143,10 +143,10 @@ fun ScreenHeader(
     subtitleBelow: Boolean = false,
     actions: @Composable () -> Unit = {},
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val subtitleText: @Composable () -> Unit = {
         if (!subtitle.isNullOrBlank()) {
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
         }
     }
     Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
@@ -170,7 +170,7 @@ fun ScreenHeader(
                         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                         if (!subtitleBelow) subtitleText()
                     }
-                    Icon(PadIcons.Pencil, contentDescription = null, modifier = Modifier.size(22.dp), tint = c.onSurfaceVariant)
+                    Icon(PadIcons.Pencil, contentDescription = null, modifier = Modifier.size(22.dp), tint = c.texteSecondaire)
                 }
             } else {
                 Column(
@@ -199,7 +199,7 @@ fun FavoriteStarButton(isFavorite: Boolean, onClick: () -> Unit, modifier: Modif
         Icon(
             if (isFavorite) PadIcons.StarFilled else PadIcons.Star,
             contentDescription = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
-            tint = Pad.colors.onSurface,
+            tint = Kit.couleurs.texte,
         )
     }
 }
@@ -209,7 +209,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
-        color = Pad.colors.onSurfaceVariant,
+        color = Kit.couleurs.texteSecondaire,
         modifier = modifier.semantics { heading() },
     )
 }
@@ -243,40 +243,41 @@ fun LineBadge(line: Line?, kind: VehicleKind = line?.kind ?: VehicleKind.OTHER, 
     val label = line?.label.orEmpty()
     val filled = label.isNotBlank() &&
         kind in setOf(VehicleKind.TRAIN, VehicleKind.COACH, VehicleKind.BUS, VehicleKind.OTHER)
-    val c = Pad.colors
+    val c = Kit.couleurs
     if (filled) {
         Box(
             modifier
                 .defaultMinSize(minWidth = 40.dp, minHeight = 24.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(c.onSurface)
+                .background(c.texte)
                 .padding(horizontal = 8.dp)
                 .clearAndSetSemantics { contentDescription = spoken },
             contentAlignment = Alignment.Center,
         ) {
-            Text(label, color = c.surface, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(label, color = c.fond, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     } else {
         Box(
             modifier
                 .heightIn(min = 24.dp)
-                .border(1.dp, c.outline, RoundedCornerShape(12.dp))
+                .border(1.dp, c.texteAttenue, RoundedCornerShape(12.dp))
                 .padding(horizontal = 8.dp)
                 .clearAndSetSemantics { contentDescription = spoken },
             contentAlignment = Alignment.Center,
         ) {
-            Text(spoken, color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(spoken, color = c.texte, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         }
     }
 }
 
 // ----- États du temps réel
 
+/** Seuls le retard et la suppression ont une couleur, le rouge d'erreur du kit : « à l'heure » s'écrit en couleur du texte. */
 @Composable
 fun statusColor(kind: StatusKind): Color = when (kind) {
-    StatusKind.ON_TIME -> Pad.colors.onTime
-    StatusKind.LATE, StatusKind.CANCELLED -> Pad.colors.late
-    StatusKind.THEORETICAL -> Pad.colors.theoretical
+    StatusKind.ON_TIME -> Kit.couleurs.texte
+    StatusKind.LATE, StatusKind.CANCELLED -> Kit.couleurs.erreur
+    StatusKind.THEORETICAL -> Kit.couleurs.texteSecondaire
 }
 
 /** La couleur ne porte jamais seule l'information : chaque état a son texte. */
@@ -342,7 +343,7 @@ fun rememberNowSeconds(periodMillis: Long = 15_000L): Long {
  */
 @Composable
 private fun DepartureTime(departure: Departure, now: Long, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val status = departure.status
     val troubled = status.kind == StatusKind.LATE || status.kind == StatusKind.CANCELLED
     val minutes = if (status.kind == StatusKind.CANCELLED) null else Formats.minutesUntil(departure.time, now)
@@ -350,7 +351,7 @@ private fun DepartureTime(departure: Departure, now: Long, modifier: Modifier = 
         Text(
             if (minutes != null) stringResource(R.string.departure_in_minutes, minutes) else Formats.hourMinute(departure.time),
             style = MaterialTheme.typography.titleMedium,
-            color = if (troubled) c.late else c.onSurface,
+            color = if (troubled) c.erreur else c.texte,
             textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
             maxLines = 1,
             softWrap = false,
@@ -358,13 +359,13 @@ private fun DepartureTime(departure: Departure, now: Long, modifier: Modifier = 
         if (minutes != null || status.kind == StatusKind.LATE) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (minutes != null) {
-                    Text(Formats.hourMinute(departure.time), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                    Text(Formats.hourMinute(departure.time), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
                 }
                 if (status.kind == StatusKind.LATE) {
                     Text(
                         Formats.hourMinute(departure.scheduledTime),
                         style = MaterialTheme.typography.bodySmall,
-                        color = c.onSurfaceVariant,
+                        color = c.texteSecondaire,
                         textDecoration = TextDecoration.LineThrough,
                     )
                 }
@@ -454,7 +455,7 @@ fun DepartureRow(
     now: Long = System.currentTimeMillis() / 1000,
     timeWidth: Dp = departureTimeWidth(),
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val spoken = departureSpoken(departure)
     val status = departure.status
     val network = departure.line.network
@@ -477,7 +478,7 @@ fun DepartureRow(
                     if (shape == DepartureShape.INLINE) {
                         Column(Modifier.weight(1f)) {
                             DepartureDestination(departure, MaterialTheme.typography.bodyLarge, maxLines = 2)
-                            Text(details, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(details, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     } else {
                         Spacer(Modifier.weight(1f))
@@ -486,12 +487,12 @@ fun DepartureRow(
                 }
                 if (shape != DepartureShape.INLINE) {
                     DepartureDestination(departure, MaterialTheme.typography.bodyLarge, maxLines = 3)
-                    Text(details, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                    Text(details, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
                 }
                 if (shape == DepartureShape.ALL_BELOW) StatusLabel(status)
             }
         }
-        HorizontalDivider(color = c.outlineVariant)
+        HorizontalDivider(color = c.separateur)
     }
 }
 
@@ -550,7 +551,7 @@ fun LegBadges(legs: List<Leg>, modifier: Modifier = Modifier) {
                 Text(
                     "›",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Pad.colors.onSurfaceVariant,
+                    color = Kit.couleurs.texteSecondaire,
                     modifier = Modifier.clearAndSetSemantics { },
                 )
             }
@@ -571,7 +572,7 @@ fun TripCard(
     /** Étiquette de la préférence, écrite en plein (fond encre, coche) sur le trajet conseillé. */
     recommendedLabel: String? = null,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val status = Delays.itineraryStatus(itinerary.legs)
     val arrivalLate = itinerary.end - itinerary.scheduledEnd >= 60
     val recommended = stringResource(R.string.a11y_recommended)
@@ -579,7 +580,7 @@ fun TripCard(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(if (highlighted) c.accentContainer else c.card)
+            .background(if (highlighted) c.accentDoux else c.carte)
             .clickable(onClick = onClick, role = Role.Button)
             .padding(16.dp)
             .semantics(mergeDescendants = true) { if (highlighted) stateDescription = recommended },
@@ -597,7 +598,7 @@ fun TripCard(
                         Text(
                             Formats.hourMinute(itinerary.scheduledEnd),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = c.onSurfaceVariant,
+                            color = c.texteSecondaire,
                             textDecoration = TextDecoration.LineThrough,
                             modifier = Modifier.padding(bottom = 2.dp).semantics { contentDescription = planned },
                         )
@@ -614,7 +615,7 @@ fun TripCard(
                 if (day == 0) transfersText(itinerary.transfers)
                 else stringResource(R.string.joined_with_dot, transfersText(itinerary.transfers), dayText(itinerary.start, now)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = c.onSurfaceVariant,
+                color = c.texteSecondaire,
             )
             ItineraryStatusLabel(status)
         }
@@ -633,7 +634,7 @@ fun TripCard(
  */
 @Composable
 private fun TripStartLine(itinerary: Itinerary, now: Long) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val minutes = Formats.minutesUntil(itinerary.start, now)
     val start = if (minutes != null) stringResource(R.string.departure_in_minutes, minutes) else Formats.hourMinute(itinerary.start)
     val stop = itinerary.legs.firstOrNull { it.isTransit }?.fromName
@@ -642,8 +643,8 @@ private fun TripStartLine(itinerary: Itinerary, now: Long) {
     Text(
         buildAnnotatedString {
             append(full)
-            addStyle(SpanStyle(color = c.onSurfaceVariant), 0, full.length)
-            addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.onSurface), boldStart, boldStart + start.length)
+            addStyle(SpanStyle(color = c.texteSecondaire), 0, full.length)
+            addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.texte), boldStart, boldStart + start.length)
         },
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -685,14 +686,14 @@ fun SideOrBelow(gap: Dp, modifier: Modifier = Modifier, content: @Composable () 
  */
 @Composable
 fun OutlineChip(text: String, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Text(
         text,
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
-        color = c.onSurface,
+        color = c.texte,
         modifier = modifier
-            .border(1.5.dp, c.onSurface, RoundedCornerShape(CHIP_RADIUS))
+            .border(1.5.dp, c.texte, RoundedCornerShape(CHIP_RADIUS))
             .padding(horizontal = 10.dp, vertical = 3.dp),
     )
 }
@@ -703,17 +704,17 @@ private val CHIP_RADIUS = 11.dp
 /** Étiquette pleine du trajet conseillé : fond encre, texte clair et coche. */
 @Composable
 fun FilledChip(text: String, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Row(
         modifier
             .clip(RoundedCornerShape(CHIP_RADIUS))
-            .background(c.onSurface)
+            .background(c.texte)
             .padding(horizontal = 10.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(PadIcons.Check, contentDescription = null, tint = c.surface, modifier = Modifier.size(14.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.surface)
+        Icon(PadIcons.Check, contentDescription = null, tint = c.fond, modifier = Modifier.size(14.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.fond)
     }
 }
 
@@ -722,12 +723,12 @@ fun FilledChip(text: String, modifier: Modifier = Modifier) {
 /** Encadré d'alerte en ton d'accent clair, avec un bouton à contour facultatif sous le texte. */
 @Composable
 fun AlertBox(text: String, modifier: Modifier = Modifier, actionText: String? = null, onAction: (() -> Unit)? = null) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Column(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(c.accentContainer)
+            .background(c.accentDoux)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -735,8 +736,8 @@ fun AlertBox(text: String, modifier: Modifier = Modifier, actionText: String? = 
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(PadIcons.Warning, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
-            Text(text, style = MaterialTheme.typography.labelLarge, color = c.onSurface, modifier = Modifier.weight(1f))
+            Icon(PadIcons.Warning, contentDescription = null, tint = c.texte, modifier = Modifier.size(20.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = c.texte, modifier = Modifier.weight(1f))
         }
         if (actionText != null && onAction != null) SecondaryButton(actionText, onClick = onAction)
     }
@@ -744,23 +745,23 @@ fun AlertBox(text: String, modifier: Modifier = Modifier, actionText: String? = 
 
 // ----- États : chargement, vide, erreur
 
-/** Bandeau « Recherche en cours… », avec la mascotte qui marche, en couleur d'accent. */
+/** Bandeau « Recherche en cours… », avec la mascotte qui marche, de la couleur du texte du bandeau. */
 @Composable
 fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Row(
         modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(c.inverse)
+            .background(c.texte)
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        WalkingMascot(36.dp, tint = c.accent)
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = c.onInverse)
+        WalkingMascot(36.dp, tint = c.fond)
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = c.fond)
     }
 }
 
@@ -778,19 +779,19 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Mascot(72.dp, tint = Pad.colors.onSurfaceVariant)
+        Mascot(72.dp, tint = Kit.couleurs.texteSecondaire)
         if (title != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Pad.colors.onSurface,
+                    color = Kit.couleurs.texte,
                     textAlign = TextAlign.Center,
                 )
                 Text(
                     text,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Pad.colors.onSurfaceVariant,
+                    color = Kit.couleurs.texteSecondaire,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -798,7 +799,7 @@ fun EmptyState(
             Text(
                 text,
                 style = MaterialTheme.typography.bodyLarge,
-                color = Pad.colors.onSurfaceVariant,
+                color = Kit.couleurs.texteSecondaire,
                 textAlign = TextAlign.Center,
             )
         }
@@ -853,12 +854,12 @@ fun PrimaryButton(
     height: Dp = 56.dp,
     enabled: Boolean = true,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = height),
-        colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent),
+        colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.surAccent),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -871,11 +872,11 @@ fun PrimaryButton(
 /** Action secondaire en ton clair. */
 @Composable
 fun TonalButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = c.accentContainer, contentColor = c.onSurface),
+        colors = ButtonDefaults.buttonColors(containerColor = c.accentDoux, contentColor = c.texte),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -895,13 +896,13 @@ fun SecondaryButton(
     height: Dp = 48.dp,
     enabled: Boolean = true,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = height),
-        border = BorderStroke(1.dp, c.outline),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onSurface),
+        border = BorderStroke(1.dp, c.texteAttenue),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = c.texte),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -914,7 +915,7 @@ fun SecondaryButton(
 /** Lien en texte souligné d'accent. La zone tactile fait 48 de haut même si le texte est petit. */
 @Composable
 fun UnderlinedLink(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Box(
         modifier
             .heightIn(min = 48.dp)
@@ -931,8 +932,8 @@ fun UnderlinedLink(text: String, icon: ImageVector, onClick: () -> Unit, modifie
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(14.dp))
-            Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.onSurface)
+            Icon(icon, contentDescription = null, tint = c.texte, modifier = Modifier.size(14.dp))
+            Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = c.texte)
         }
     }
 }
@@ -940,7 +941,7 @@ fun UnderlinedLink(text: String, icon: ImageVector, onClick: () -> Unit, modifie
 /** Filtre avec coche quand il est sélectionné. */
 @Composable
 fun CheckChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -950,12 +951,12 @@ fun CheckChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: M
         } else null,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Color.Transparent,
-            labelColor = c.onSurfaceVariant,
-            selectedContainerColor = c.accentContainer,
-            selectedLabelColor = c.onSurface,
-            selectedLeadingIconColor = c.onSurface,
+            labelColor = c.texteSecondaire,
+            selectedContainerColor = c.accentDoux,
+            selectedLabelColor = c.texte,
+            selectedLeadingIconColor = c.texte,
         ),
-        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = c.outline),
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = c.texteAttenue),
         modifier = modifier.heightIn(min = 48.dp),
     )
 }
@@ -963,7 +964,7 @@ fun CheckChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: M
 /** Boutons segmentés : un seul choix actif, marqué d'une coche. */
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     SingleChoiceSegmentedButtonRow(modifier) {
         options.forEachIndexed { index, (value, label) ->
             SegmentedButton(
@@ -971,12 +972,12 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
                 onClick = { onSelect(value) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = c.accentContainer,
-                    activeContentColor = c.onSurface,
-                    activeBorderColor = c.outline,
-                    inactiveContainerColor = c.surface,
-                    inactiveContentColor = c.onSurface,
-                    inactiveBorderColor = c.outline,
+                    activeContainerColor = c.accentDoux,
+                    activeContentColor = c.texte,
+                    activeBorderColor = c.texteAttenue,
+                    inactiveContainerColor = c.fond,
+                    inactiveContentColor = c.texte,
+                    inactiveBorderColor = c.texteAttenue,
                 ),
                 icon = {
                     if (value == selected) Icon(PadIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -999,7 +1000,7 @@ fun PlaceRow(
     /** Bouton placé en bout de ligne (l'étoile « Enregistrer ce lieu »). */
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Column(modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
@@ -1009,41 +1010,41 @@ fun PlaceRow(
             Icon(
                 if (place.isStop) PadIcons.Clock else PadIcons.Pin,
                 contentDescription = stringResource(if (place.isStop) R.string.place_stop else R.string.place_address),
-                tint = c.onSurfaceVariant,
+                tint = c.texteSecondaire,
             )
             Column(Modifier.weight(1f)) {
                 Text(place.name, style = MaterialTheme.typography.bodyLarge)
                 if (!place.area.isNullOrBlank()) {
-                    Text(place.area, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                    Text(place.area, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
                 }
             }
             trailing?.invoke()
         }
-        HorizontalDivider(color = c.outlineVariant)
+        HorizontalDivider(color = c.separateur)
     }
 }
 
 /** Ligne à toucher avec une icône ronde, un titre et une précision : « Ma position », un lieu enregistré. */
 @Composable
 fun ShortcutRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Column(modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(c.card), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(36.dp).clip(CircleShape).background(c.carte), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = c.texte, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
                 if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
                 }
             }
         }
-        HorizontalDivider(color = c.outlineVariant)
+        HorizontalDivider(color = c.separateur)
     }
 }
 
@@ -1053,20 +1054,20 @@ fun placeAddress(place: Place): String = listOfNotNull(place.name, place.area?.t
 /** Fenêtre qui demande le nom à donner à un lieu (« Maison », « Chez Mamie »). */
 @Composable
 fun PlaceNameDialog(title: String, address: String, initialName: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     // Champ « à état » : c'est la forme de champ qui se laisse essayer dans une fenêtre sans téléphone.
     val state = rememberTextFieldState(initialName)
     val name = state.text.toString()
     val canSave = name.isNotBlank()
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.surface,
-        titleContentColor = c.onSurface,
-        textContentColor = c.onSurface,
+        containerColor = c.fond,
+        titleContentColor = c.texte,
+        textContentColor = c.texte,
         title = { Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(address, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                Text(address, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
                 OutlinedTextField(
                     state = state,
                     label = { Text(stringResource(R.string.place_name_field)) },
@@ -1074,16 +1075,16 @@ fun PlaceNameDialog(title: String, address: String, initialName: String, onSave:
                     inputTransformation = InputTransformation.maxLength(40),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(stringResource(R.string.place_name_hint), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                Text(stringResource(R.string.place_name_hint), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
             }
         },
         confirmButton = {
             TextButton(enabled = canSave, onClick = { onSave(name.trim()) }) {
-                Text(stringResource(R.string.action_save), color = if (canSave) c.onSurface else c.onSurfaceVariant)
+                Text(stringResource(R.string.action_save), color = if (canSave) c.texte else c.texteSecondaire)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.onSurface) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel), color = c.texte) }
         },
     )
 }

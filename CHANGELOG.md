@@ -4,6 +4,9 @@
 
 ### Français
 
+- Nouveau look, commun aux apps d'auborddulit : la couleur d'accent est foncée en thème clair et claire en thème sombre, avec du texte blanc (ou presque noir) posé dessus ; en thème sombre, le fond est noir et les cartes gris très foncé. Accents proposés : « Système » (la couleur de votre téléphone, sarcelle sur Android 8 à 11), Sarcelle, Bleu, Prune, Cuivre, Ocre et Vert ; Ocre reste le choix par défaut. Si vous aviez choisi Sauge, Terracotta, Ardoise ou Argile, l'app passe sur « Système » ; vos favoris et autres réglages sont gardés.
+- Réglages : une carte « Apparence » avec le thème, dans l'ordre Système · Clair · Sombre, puis la couleur d'accent. « Aperçu du bouton » disparaît.
+- « À l'heure » s'écrit désormais dans la couleur du texte : seuls le retard, la suppression et l'alerte sont en rouge, et l'état reste toujours écrit en toutes lettres. Sur le bandeau « Recherche en cours… », la mascotte prend la couleur du texte.
 - En-têtes : la flèche de retour, le titre et les boutons tiennent sur une ligne, le résumé passe dessous (trajets proposés, arrêt, détail, options, réglages, « Quoi de neuf », cartes). Un titre long passe à la ligne au lieu d'être coupé.
 - Favoris : un trajet s'ajoute ou se retire par l'étoile de l'en-tête du détail, à gauche de « Partager » ; le bouton « Ajouter aux favoris » sous la frise disparaît. L'étoile d'un arrêt est pleine quand il est en favori, en contour sinon.
 - Départs d'un arrêt et arrêts favoris de l'accueil : les numéros de ligne commencent tous au même endroit, et la colonne des heures grandit avec la police.
@@ -46,6 +49,9 @@
 
 ### English
 
+- New look, shared by auborddulit's apps: the accent colour is dark in the light theme and light in the dark theme, with white (or near-black) text on it; in the dark theme, the background is black and cards are very dark grey. Accents: “System” (your phone's colour, teal on Android 8 to 11), Teal, Blue, Plum, Copper, Ochre and Green; Ochre stays the default. If you had chosen Sage, Terracotta, Slate or Clay, the app switches to “System”; your favourites and other settings are kept.
+- Settings: an “Appearance” card with the theme, in the order System · Light · Dark, then the accent colour. “Button preview” is gone.
+- “On time” is now written in the text colour: only delays, cancellations and alerts are red, and the status is always spelled out. On the “Searching…” banner, the mascot takes the text colour.
 - Headers: the back arrow, the title and the buttons fit on one line, with the summary below (suggested routes, stop, route details, options, settings, “What’s new”, maps). A long title wraps instead of being cut.
 - Favourites: a route is added or removed with the star in the route details header, left of “Share”; the “Add to favourites” button below the timeline is gone. A stop's star is filled when it is a favourite, outlined otherwise.
 - Stop departures and favourite stops on the home screen: line numbers all start at the same place, and the time column grows with the font size.

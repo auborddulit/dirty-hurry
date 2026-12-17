@@ -30,28 +30,28 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.data.Store
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.StopBoard
-import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.motis.ErrorCause
+import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.motis.MotisException
 import io.github.auborddulit.padpermi.motis.errorCause
 import io.github.auborddulit.padpermi.ui.components.AlertBox
 import io.github.auborddulit.padpermi.ui.components.CheckChip
 import io.github.auborddulit.padpermi.ui.components.DepartureRow
-import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import io.github.auborddulit.padpermi.ui.components.DepartureRowPlaceholders
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
-import io.github.auborddulit.padpermi.ui.components.LoadingList
 import io.github.auborddulit.padpermi.ui.components.FavoriteStarButton
+import io.github.auborddulit.padpermi.ui.components.LoadingList
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.loadingFade
+import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import io.github.auborddulit.padpermi.ui.favoris.REFRESH_MILLIS
-import io.github.auborddulit.padpermi.ui.theme.Pad
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -102,7 +102,7 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val now = rememberNowSeconds()
-    val c = Pad.colors
+    val c = Kit.couleurs
     val isFavorite = favorites.any { it.key == viewModel.stop.key }
     val added = stringResource(R.string.favorite_stop_added)
     val removed = stringResource(R.string.favorite_stop_removed)
