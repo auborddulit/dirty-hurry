@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -51,6 +52,11 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
     val request by viewModel.request.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    if (results == ResultsState.Idle) {
+        // L'app a été relancée par Android : la recherche n'est plus en mémoire, on revient au formulaire.
+        LaunchedEffect(Unit) { onEdit() }
+        return
+    }
     val now = remember(results) { System.currentTimeMillis() / 1000 }
     val c = Pad.colors
 
