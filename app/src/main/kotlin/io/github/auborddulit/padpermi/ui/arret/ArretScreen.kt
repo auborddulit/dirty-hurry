@@ -22,8 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,8 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -59,6 +55,7 @@ import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
 import io.github.auborddulit.padpermi.ui.components.LoadingList
 import io.github.auborddulit.padpermi.ui.components.PadIcons
+import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.loadingFade
 import io.github.auborddulit.padpermi.ui.favoris.REFRESH_MILLIS
 import io.github.auborddulit.padpermi.ui.theme.Pad
@@ -131,11 +128,23 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
     val shown = board?.departures.orEmpty().filter { state.selectedLine == null || it.line.label == state.selectedLine }
 
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(PadIcons.Back, contentDescription = stringResource(R.string.action_back))
-                }
+        val subtitle = when {
+            state.updatedAt > 0 && state.failed -> stringResource(
+                if (state.cause == ErrorCause.OFFLINE) R.string.stop_offline_updated else R.string.stop_error_updated,
+                Formats.hourMinute(state.updatedAt),
+            )
+            state.updatedAt > 0 -> stringResource(R.string.updated_at, Formats.hourMinute(state.updatedAt))
+            else -> null
+        }
+        ScreenHeader(
+            title = board?.stopName ?: viewModel.stop.name,
+            subtitle = if (isFavorite) {
+                listOfNotNull(subtitle, stringResource(R.string.favorite_in)).joinToString("\n")
+            } else {
+                subtitle
+            },
+            onBack = onBack,
+            actions = {
                 IconButton(
                     onClick = { onMessage(if (viewModel.toggleFavorite()) added else removed) },
                     modifier = Modifier.size(48.dp),
@@ -150,29 +159,8 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
                             .padding(8.dp),
                     )
                 }
-            }
-            Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    board?.stopName ?: viewModel.stop.name,
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-                val subtitle = when {
-                    state.updatedAt > 0 && state.failed -> stringResource(
-                        if (state.cause == ErrorCause.OFFLINE) R.string.stop_offline_updated else R.string.stop_error_updated,
-                        Formats.hourMinute(state.updatedAt),
-                    )
-                    state.updatedAt > 0 -> stringResource(R.string.updated_at, Formats.hourMinute(state.updatedAt))
-                    else -> null
-                }
-                if (subtitle != null) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                }
-                if (isFavorite) {
-                    Text(stringResource(R.string.favorite_in), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                }
-            }
-        }
+            },
+        )
 
         val current = when {
             board == null && state.loading -> PHASE_LOADING

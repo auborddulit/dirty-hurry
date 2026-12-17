@@ -170,6 +170,7 @@ Cette palette est celle de la maquette et du kit d'identité. Tout nouvel accent
 ### Composants
 
 - Barre de navigation Material 3 à trois onglets, avec pastille sur l'onglet actif.
+- En-tête des écrans ouverts depuis un onglet (trajets proposés, détail, arrêt, options de trajet, réglages, Quoi de neuf, les deux cartes) : la flèche de retour, le titre et les boutons à icône sur une même ligne, le sous-titre sous le titre. Dans le détail d'un trajet, le sous-titre passe sous toute la ligne, aligné sur le titre. Un titre long passe à la ligne, jamais coupé, y compris à grande police ; il reste annoncé comme titre au lecteur d'écran. Sur la liste des trajets, le titre « Départ → Arrivée » est plus petit (16 sp) et reste touchable, avec son crayon, pour modifier la recherche.
 - Un seul bouton plein par écran ; les actions secondaires sont en ton clair, en contour ou en texte souligné d'accent.
 - Champs de saisie à contour, boutons segmentés, filtres avec coche, listes à séparateurs fins, interrupteur pour les notifications.
 - Numéro de ligne dans une pastille foncée à coins de 6 ; modes sans numéro (navette, tram) dans une pastille à contour.

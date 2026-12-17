@@ -198,6 +198,7 @@ fun DetailScreen(
                 summary
             },
             onBack = onBack,
+            subtitleBelow = true,
             actions = {
                 IconButton(
                     onClick = { TripExport.share(context, TripExport.shareText(context, itinerary, fromName, toName)) },

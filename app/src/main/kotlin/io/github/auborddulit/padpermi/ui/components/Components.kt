@@ -121,10 +121,12 @@ fun TabTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** En-tête des écrans ouverts depuis un onglet : flèche de retour, titre et sous-titre. */
 /**
- * En-tête d'écran. [actions] : boutons à icône en haut à droite.
+ * En-tête des écrans ouverts depuis un onglet : la flèche de retour, le titre et les [actions] (boutons à icône)
+ * sur une même ligne, le sous-titre sous le titre. Un titre long passe à la ligne, jamais coupé.
  * [onEdit] rend le titre touchable, avec un crayon, pour modifier ce qu'il résume ; [editLabel] le dit au lecteur d'écran.
+ * [subtitleBelow] : le sous-titre passe sous toute la ligne, aligné sur le titre (détail d'un trajet, où les boutons
+ * prennent la place).
  */
 @Composable
 fun ScreenHeader(
@@ -134,42 +136,51 @@ fun ScreenHeader(
     modifier: Modifier = Modifier,
     onEdit: (() -> Unit)? = null,
     editLabel: String? = null,
+    subtitleBelow: Boolean = false,
     actions: @Composable () -> Unit = {},
 ) {
-    Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val c = Pad.colors
+    val subtitleText: @Composable () -> Unit = {
+        if (!subtitle.isNullOrBlank()) {
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+        }
+    }
+    Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
+        // Haut aligné : quand le titre passe à la ligne, la flèche et les boutons restent face à sa première ligne.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                 Icon(PadIcons.Back, contentDescription = stringResource(R.string.action_back))
             }
-            Spacer(Modifier.weight(1f))
-            actions()
-        }
-        Spacer(Modifier.height(if (onEdit != null) 4.dp else 12.dp))
-        val texts: @Composable (Modifier) -> Unit = { textModifier ->
-            Column(textModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Pad.colors.onSurfaceVariant)
+            if (onEdit != null) {
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClickLabel = editLabel, role = Role.Button, onClick = onEdit)
+                        .heightIn(min = 48.dp)
+                        .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                        if (!subtitleBelow) subtitleText()
+                    }
+                    Icon(PadIcons.Pencil, contentDescription = null, modifier = Modifier.size(22.dp), tint = c.onSurfaceVariant)
+                }
+            } else {
+                Column(
+                    Modifier.weight(1f).heightIn(min = 48.dp).padding(horizontal = 4.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                    if (!subtitleBelow) subtitleText()
                 }
             }
+            actions()
         }
-        if (onEdit != null) {
-            Row(
-                Modifier
-                    .padding(horizontal = 4.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClickLabel = editLabel, role = Role.Button, onClick = onEdit)
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
-                    .heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                texts(Modifier.weight(1f))
-                Icon(PadIcons.Pencil, contentDescription = null, modifier = Modifier.size(22.dp), tint = Pad.colors.onSurfaceVariant)
-            }
-        } else {
-            texts(Modifier.padding(horizontal = 12.dp))
+        if (subtitleBelow && !subtitle.isNullOrBlank()) {
+            Box(Modifier.padding(start = 52.dp, end = 12.dp, bottom = 4.dp)) { subtitleText() }
         }
     }
 }
