@@ -202,7 +202,7 @@ class ParcoursTest {
             compose.onNodeWithText("GANGES - MAIRIE", useUnmergedTree = true).performClick()
 
             // « Passer par » : un champ en plus, qu'on peut retirer.
-            compose.onNodeWithText("Passer par", useUnmergedTree = true).performScrollTo().performClick()
+            compose.onNodeWithText("Passer par un arrêt", useUnmergedTree = true).performScrollTo().performClick()
             compose.onNodeWithContentDescription("Retirer l’étape").assertExists()
             capture("03c-itineraire-passer-par")
             compose.onNodeWithContentDescription("Retirer l’étape").performClick()

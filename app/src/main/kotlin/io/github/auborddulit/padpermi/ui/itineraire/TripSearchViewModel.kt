@@ -213,6 +213,12 @@ class TripSearchViewModel(
         }
     }
 
+    /** La croix « Effacer » : le champ est vidé, comme si tout son texte avait été effacé au clavier. */
+    fun clear(field: Field) {
+        onText(field, "")
+        onFocus(field)
+    }
+
     fun onFocus(field: Field?) {
         if (_suggestions.value.field != field) {
             suggestionJob?.cancel()

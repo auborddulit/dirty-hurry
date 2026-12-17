@@ -296,7 +296,10 @@
     <string name="place_removed">Lieu supprimé</string>
     <string name="search_via">Passer par</string>
     <string name="search_via_hint">Un arrêt ou une gare, facultatif</string>
-    <string name="search_via_add">Passer par</string>
+    <string name="search_from_position">Partir de ma position</string>
+    <string name="search_clear_from">Effacer le départ</string>
+    <string name="search_clear_to">Effacer l’arrivée</string>
+    <string name="search_via_add">Passer par un arrêt</string>
     <string name="search_via_remove">Retirer l’étape</string>
     <string name="detail_share">Partager</string>
     <string name="detail_refresh">Mettre à jour</string>

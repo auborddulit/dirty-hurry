@@ -30,7 +30,16 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.swipeUp
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
+import android.Manifest
+import androidx.compose.ui.test.hasContentDescription
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
+import org.robolectric.Shadows.shadowOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -406,5 +415,94 @@ class LotGraphiqueTest {
         afficherListe(model)
         compose.onNodeWithText("Moins de correspondances", useUnmergedTree = true).performScrollTo()
         capture("73-trajets-etiquettes-200")
+    }
+
+    // ----- Formulaire d'itinéraire (ticket n° 41)
+
+    private fun afficherFormulaire(model: TripSearchViewModel, messages: MutableList<String> = mutableListOf()) {
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                ItineraireScreen(model, onOptions = {}, onSearch = {}, onMessage = { messages += it })
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `effacer un champ le vide, et choisir ma position la marque comme envoyee`() {
+        val model = model()
+        model.pick(Field.FROM, villefranche)
+        model.clear(Field.FROM)
+        assertEquals("", model.form.value.fromText)
+        assertEquals(null, model.form.value.from)
+        // Le champ vidé propose de nouveau « Ma position » et les lieux enregistrés.
+        assertEquals(Field.FROM, model.suggestions.value.field)
+        model.pickPosition(Field.FROM, "Ma position")
+        assertTrue(model.form.value.from!!.here)
+        model.pick(Field.TO, ganges)
+        model.clear(Field.TO)
+        assertEquals(null, model.form.value.to)
+        // L'autre champ n'a pas bougé.
+        assertTrue(model.form.value.from!!.here)
+    }
+
+    @Test
+    fun `formulaire vide, ma position dans le champ Depart, Passer par en lien`() {
+        val app = ApplicationProvider.getApplicationContext<PadpermiApp>()
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+        val model = model()
+        afficherFormulaire(model)
+        compose.onNodeWithContentDescription("Partir de ma position").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Effacer le départ").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Effacer l’arrivée").assertDoesNotExist()
+        compose.onNode(hasText("Passer par un arrêt") and hasClickAction()).assertIsDisplayed()
+        capture("74-itineraire-vide")
+
+        // Position déjà autorisée : le bouton choisit « Ma position », et la phrase sur l'envoi reste sous le champ.
+        compose.onNodeWithContentDescription("Partir de ma position").performClick()
+        compose.waitForIdle()
+        assertTrue(model.form.value.from!!.here)
+        compose.onNodeWithText("Envoyée au serveur de calcul pour cette recherche", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Partir de ma position").assertDoesNotExist()
+        model.pick(Field.TO, ganges)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Effacer l’arrivée").assertIsDisplayed()
+        capture("75-itineraire-rempli")
+
+        // « Passer par un arrêt » ouvre son champ, avec sa croix de retrait.
+        compose.onNode(hasText("Passer par un arrêt") and hasClickAction()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Retirer l’étape").assertIsDisplayed()
+        compose.onNode(hasText("Passer par un arrêt") and hasClickAction()).assertDoesNotExist()
+        capture("76-itineraire-passer-par")
+
+        // La croix du départ le vide : « Ma position » et les lieux enregistrés sont de nouveau proposés.
+        compose.onNodeWithContentDescription("Effacer le départ").performClick()
+        compose.waitForIdle()
+        assertEquals(null, model.form.value.from)
+        compose.onNodeWithContentDescription("Partir de ma position").assertIsDisplayed()
+        compose.onNodeWithText("Ma position", useUnmergedTree = true).assertIsDisplayed()
+        capture("77-itineraire-depart-efface")
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w844dp-h390dp-land-xxhdpi")
+    fun `en paysage, le calendrier defile et OK reste atteignable`() {
+        afficherFormulaire(model())
+        compose.onNode(hasText("Maintenant") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasContentDescription("Date", substring = true) and hasClickAction()).performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNode(hasText("OK") and hasClickAction()).assertIsDisplayed()
+        captureScreenRoboImage("build/captures/78-calendrier-paysage.png")
+        // Le bas du calendrier (le 28 du mois, toujours sur la dernière ou l'avant-dernière ligne) vient à l'écran en faisant défiler.
+        val day = hasText(" 28 ", substring = true) and hasClickAction()
+        assertTrue("jours du mois attendus", compose.onAllNodes(day, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        // Le défilement vertical de la fenêtre (pas celui, horizontal, des mois).
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and hasAnyAncestor(isDialog()))
+            .performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        compose.onAllNodes(day, useUnmergedTree = true)[0].assertIsDisplayed()
+        compose.onNode(hasText("OK") and hasClickAction()).assertIsDisplayed()
+        captureScreenRoboImage("build/captures/79-calendrier-paysage-defile.png")
     }
 }

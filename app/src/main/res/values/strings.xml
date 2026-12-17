@@ -304,7 +304,10 @@
     <string name="place_removed">Place removed</string>
     <string name="search_via">Via</string>
     <string name="search_via_hint">A stop or a station, optional</string>
-    <string name="search_via_add">Go via</string>
+    <string name="search_from_position">Start from my position</string>
+    <string name="search_clear_from">Clear the starting point</string>
+    <string name="search_clear_to">Clear the destination</string>
+    <string name="search_via_add">Go via a stop</string>
     <string name="search_via_remove">Remove the via stop</string>
     <string name="detail_share">Share</string>
     <string name="detail_refresh">Update</string>
