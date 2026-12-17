@@ -20,6 +20,12 @@
 # - « Publication » : seul à pouvoir écrire dans le dépôt, sans aucun secret
 #   de signature ; il joint l'APK à la version.
 #
+# Le nom de l'APK ne passe pas d'un travail à l'autre : GitHub écarte sans
+# erreur toute sortie de travail qui contient la valeur d'un secret, et un
+# secret peut valoir un mot du nom du fichier. « Publication » retrouve donc
+# lui-même le fichier reçu. Les seules sorties de travail restantes viennent
+# de « Tests et APK », qui ne voit aucun secret de signature.
+#
 # Règles : aucune valeur ${{ … }} venue d'une étiquette ou d'une étape n'est
 # collée dans un « run: » (elle passe par une variable d'environnement), et
 # chaque action est désignée par son empreinte exacte, version en commentaire.
@@ -171,8 +177,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    outputs:
-      nom: ${{ steps.apk.outputs.nom }}
+    # Aucune sortie de travail ici : ce travail voit les secrets de signature.
     env:
       PADPERMI_VERSION_CODE: ${{ github.run_number }}
       PADPERMI_VERSION_NAME: ${{ needs.apk.outputs.version }}
@@ -250,21 +255,35 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.apk.outputs.version }}
-      NOM: ${{ needs.signature.outputs.nom }}
     steps:
       - name: Récupérer l'APK
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: padpermi-apk
+          path: apk-recu
+
+      # Le fichier garde le nom donné par « APK signé » (padpermi-<version>.apk,
+      # ou -test sans secrets) ; on ne l'écrit pas dans le journal.
+      - name: Vérifier l'APK reçu
+        run: |
+          shopt -s nullglob
+          fichiers=(apk-recu/*.apk)
+          if [ "${#fichiers[@]}" -ne 1 ]; then
+            message="Publication arrêtée : un seul fichier APK attendu, nombre reçu : ${#fichiers[@]}."
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::$message"
+            exit 1
+          fi
+          echo "APK reçu : un seul fichier, comme attendu." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Joindre l'APK à la version publiée
         if: github.event_name == 'release'
         env:
           ETIQUETTE: ${{ github.event.release.tag_name }}
-        run: gh release upload "$ETIQUETTE" "$NOM" --clobber
+        run: gh release upload "$ETIQUETTE" apk-recu/*.apk --clobber
 
       - name: Publier la version
         if: github.event_name == 'push'
         run: |
-          gh release create "v$VERSION" "$NOM" \
+          gh release create "v$VERSION" apk-recu/*.apk \
             --target "$GITHUB_SHA" --title "Padpermi $VERSION" --generate-notes
