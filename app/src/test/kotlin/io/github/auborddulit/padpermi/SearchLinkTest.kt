@@ -111,6 +111,18 @@ class SearchLinkTest {
     }
 
     @Test
+    fun `deux fois la meme gare, ecrite differemment, ne garde que le depart`() {
+        assertEquals(
+            SearchLink("Sète", null, LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = false),
+            parse("padpermi://itineraire?de=S%C3%A8te&a=SETE&heure=2026-12-20T08:12&sens=partir"),
+        )
+        assertEquals(
+            SearchLink("St-Pierre", null, LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = true),
+            parse("padpermi://itineraire?de=St-Pierre&a=saint%20pierre&heure=2026-12-20T08:12&sens=arriver"),
+        )
+    }
+
+    @Test
     fun `les noms sont compares sans majuscules, accents, tirets ni abreviation de saint`() {
         assertEquals("montpellier saint roch", SearchLinks.normalize("MONTPELLIER St-Roch"))
         assertEquals(SearchLinks.normalize("Nîmes Centre"), SearchLinks.normalize("nimes  centre"))

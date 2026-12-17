@@ -517,6 +517,21 @@ class ParcoursTest {
     }
 
     @Test
+    fun `un lien a deux fois la meme gare ne remplit que le depart et ne cherche rien`() {
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?de=Narbonne&a=NARBONNE&heure=${jour}T18:30&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Où allez-vous ?")
+            // Le départ est trouvé ; l'arrivée reste vide, avec « Ma position » proposée.
+            waitForText("Ma position")
+            compose.onNodeWithText("Narbonne", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("NARBONNE", useUnmergedTree = true).assertDoesNotExist()
+            capture("43b-lien-meme-gare")
+            assertTrue(plans().isEmpty())
+        }
+    }
+
+    @Test
     fun `avec deux gares dont une incertaine, la recherche attend le choix`() {
         val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
         val uri = "padpermi://itineraire?de=Gare%20de%20N%C3%AEmes&a=Narbonne&heure=${jour}T18:30&sens=partir"

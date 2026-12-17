@@ -44,7 +44,8 @@ object SearchLinks {
 
     /**
      * Lit un lien. Rend rien s'il est incomplet ou illisible, ou si sa date est à plus d'un an d'[today] :
-     * l'app s'ouvre alors sur l'accueil.
+     * l'app s'ouvre alors sur l'accueil. Deux gares de même nom (comparées par [normalize]) ne gardent que
+     * le départ : l'arrivée reste à choisir.
      */
     fun parse(uri: String?, today: LocalDate = LocalDate.now(Formats.ZONE)): SearchLink? {
         if (uri == null || !uri.startsWith(PREFIX, ignoreCase = true)) return null
@@ -76,7 +77,9 @@ object SearchLinks {
         }
         // Deux gares (`de` et `a`) : il faut les deux. Sinon une seule (`gare`), rangée selon le sens.
         if (params.containsKey("de") || params.containsKey("a")) {
-            return SearchLink(name("de") ?: return null, name("a") ?: return null, dateTime, arriveBy)
+            val from = name("de") ?: return null
+            val to = name("a") ?: return null
+            return SearchLink(from, to.takeIf { normalize(it) != normalize(from) }, dateTime, arriveBy)
         }
         val station = name("gare") ?: return null
         return if (arriveBy) SearchLink(null, station, dateTime, true) else SearchLink(station, null, dateTime, false)
