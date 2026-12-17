@@ -84,7 +84,6 @@
     <string name="favorites_no_trip">No departure found</string>
     <string name="favorite_add">Add to favourites</string>
     <string name="favorite_remove">Remove from favourites</string>
-    <string name="favorite_in">In my favourites</string>
     <string name="favorite_trip_added">Route added to favourites.</string>
     <string name="favorite_trip_removed">Route removed from favourites.</string>
     <string name="favorite_stop_added">Stop added to favourites.</string>

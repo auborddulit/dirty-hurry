@@ -84,7 +84,6 @@
     <string name="favorites_no_trip">Aucun départ trouvé</string>
     <string name="favorite_add">Ajouter aux favoris</string>
     <string name="favorite_remove">Retirer des favoris</string>
-    <string name="favorite_in">Dans mes favoris</string>
     <string name="favorite_trip_added">Trajet ajouté aux favoris.</string>
     <string name="favorite_trip_removed">Trajet retiré des favoris.</string>
     <string name="favorite_stop_added">Arrêt ajouté aux favoris.</string>

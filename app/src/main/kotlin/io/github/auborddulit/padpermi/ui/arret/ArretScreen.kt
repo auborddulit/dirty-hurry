@@ -5,7 +5,6 @@
 package io.github.auborddulit.padpermi.ui.arret
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,22 +13,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -54,7 +47,7 @@ import io.github.auborddulit.padpermi.ui.components.DepartureRowPlaceholders
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
 import io.github.auborddulit.padpermi.ui.components.LoadingList
-import io.github.auborddulit.padpermi.ui.components.PadIcons
+import io.github.auborddulit.padpermi.ui.components.FavoriteStarButton
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.loadingFade
 import io.github.auborddulit.padpermi.ui.favoris.REFRESH_MILLIS
@@ -138,27 +131,11 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
         }
         ScreenHeader(
             title = board?.stopName ?: viewModel.stop.name,
-            subtitle = if (isFavorite) {
-                listOfNotNull(subtitle, stringResource(R.string.favorite_in)).joinToString("\n")
-            } else {
-                subtitle
-            },
+            subtitle = subtitle,
             onBack = onBack,
             actions = {
-                IconButton(
-                    onClick = { onMessage(if (viewModel.toggleFavorite()) added else removed) },
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        PadIcons.Star,
-                        contentDescription = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(if (isFavorite) c.accentContainer else Color.Transparent)
-                            .padding(8.dp),
-                    )
-                }
+                // Pleine si l'arrêt est en favori, en contour sinon : le dessin dit l'état, pas seulement la couleur.
+                FavoriteStarButton(isFavorite = isFavorite, onClick = { onMessage(if (viewModel.toggleFavorite()) added else removed) })
             },
         )
 

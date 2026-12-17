@@ -11,6 +11,20 @@ import io.github.auborddulit.padpermi.ui.detail.DetailScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.unit.dp
+import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.Line
+import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.StatusKind
+import io.github.auborddulit.padpermi.model.VehicleKind
+import io.github.auborddulit.padpermi.ui.arret.ArretScreen
+import io.github.auborddulit.padpermi.ui.arret.StopViewModel
+import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
+import io.github.auborddulit.padpermi.ui.components.DepartureRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,8 +87,11 @@ class LotGraphiqueTest {
     fun setUp() {
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.requestUrl!!.encodedPath == "/api/v6/plan") planDeDemain() else MockResponse().setResponseCode(404)
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.requestUrl!!.encodedPath) {
+                "/api/v6/plan" -> planDeDemain()
+                "/api/v6/stoptimes" -> deDemain("stoptimes_retard_suppression_retouche.json")
+                else -> MockResponse().setResponseCode(404)
+            }
         }
         server.start()
         val app = ApplicationProvider.getApplicationContext<PadpermiApp>()
@@ -90,14 +107,17 @@ class LotGraphiqueTest {
 
     private fun resource(name: String) = javaClass.getResource("/motis/$name")!!.readText()
 
-    /** Le trajet Villefranche → Ganges enregistré le 14 décembre, décalé à demain : l'app écarte les départs passés. */
-    private fun planDeDemain(): MockResponse {
+    /** Réponse d'exemple enregistrée le 14 décembre, décalée à demain : l'app écarte les départs passés. */
+    private fun deDemain(name: String): MockResponse {
         val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(1))
-        val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(resource("plan_villefranche_ganges_arriver.json")) { match ->
+        val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(resource(name)) { match ->
             LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
         }
         return MockResponse().setBody(body).setHeader("Content-Type", "application/json")
     }
+
+    /** Le trajet Villefranche → Ganges. */
+    private fun planDeDemain(): MockResponse = deDemain("plan_villefranche_ganges_arriver.json")
 
     private fun model() = TripSearchViewModel(store, MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()))
 
@@ -235,5 +255,77 @@ class LotGraphiqueTest {
             assertEquals("$label sur la ligne de la flèche", back.top, bounds.top, 1f)
         }
         capture("65-detail-360-200")
+    }
+
+    // ----- Étoile pleine d'un arrêt favori, numéros de ligne alignés (ticket n° 42)
+
+    private val gangesArret = Place("GANGES - MAIRIE", "fr-reseau-lio-occitanie_1001233", 43.93, 3.70, isStop = true)
+
+    private fun afficherArret(messages: MutableList<String> = mutableListOf()) {
+        val model = StopViewModel(gangesArret, store, MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()))
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) { ArretScreen(model, onBack = {}, onMessage = { messages += it }) }
+        }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Mis à jour", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun `arret, l'etoile est en contour puis pleine, sans ligne Dans mes favoris`() {
+        val messages = mutableListOf<String>()
+        afficherArret(messages)
+        capture("66-arret-non-favori")
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("Arrêt ajouté aux favoris."), messages)
+        // Le lecteur d'écran dit toujours l'action ; la ligne « Dans mes favoris » sous le titre n'existe plus.
+        compose.onNodeWithContentDescription("Retirer des favoris").assertIsDisplayed()
+        compose.onNodeWithText("Dans mes favoris", useUnmergedTree = true).assertDoesNotExist()
+        capture("67-arret-favori")
+    }
+
+    @Test
+    fun `arret a police 200 %`() {
+        RuntimeEnvironment.setFontScale(2f)
+        afficherArret()
+        capture("68-arret-200")
+    }
+
+    /** Départs mêlant « dans 5 min », « dans 27 min » en retard, une heure seule et un départ supprimé. */
+    private fun afficherDeparts() {
+        val now = Formats.epochSeconds(java.time.LocalDateTime.of(2026, 12, 14, 17, 30))
+        fun depart(minutes: Int, kind: StatusKind, delay: Int = 0, line: String = "608", to: String = "Le Vigan") = Departure(
+            tripId = "t$minutes", time = now + minutes * 60L, scheduledTime = now + (minutes - delay) * 60L,
+            line = Line(VehicleKind.COACH, line, "liO"), destination = to, status = RealtimeStatus(kind, delay),
+        )
+        val list = listOf(
+            depart(5, StatusKind.ON_TIME, to = "Montpellier"),
+            depart(27, StatusKind.LATE, delay = 5),
+            depart(72, StatusKind.THEORETICAL, line = "637", to = "Saint-Hippolyte-du-Fort"),
+            depart(84, StatusKind.CANCELLED),
+        )
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    list.forEach { DepartureRow(it, now = now) }
+                    list.forEach { DepartureCompactRow(it, now = now) }
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `departs, les pastilles de ligne commencent au meme endroit`() {
+        afficherDeparts()
+        capture("69-departs-alignes")
+    }
+
+    @Test
+    fun `departs a police 200 %, la colonne des heures grandit sans couper`() {
+        RuntimeEnvironment.setFontScale(2f)
+        afficherDeparts()
+        capture("70-departs-alignes-200")
     }
 }

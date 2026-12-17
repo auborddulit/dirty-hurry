@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -369,42 +369,123 @@ private fun DepartureTime(departure: Departure, now: Long, modifier: Modifier = 
     }
 }
 
+/**
+ * Largeur de la colonne des heures d'une liste de départs : la place de « dans 59 min », de l'heure seule,
+ * et de l'heure suivie de l'heure prévue barrée. Mesurée sur ces modèles plutôt que sur chaque départ, pour
+ * que toutes les pastilles de ligne d'une liste commencent au même endroit ; elle grandit avec la police.
+ */
+@Composable
+fun departureTimeWidth(): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val big = MaterialTheme.typography.titleMedium
+    val small = MaterialTheme.typography.bodySmall
+    val minutes = stringResource(R.string.departure_in_minutes, 59)
+    return remember(measurer, density, big, small, minutes) {
+        fun width(text: String, style: TextStyle) =
+            with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
+        maxOf(width(minutes, big), width("00:00", big), width("00:00", small) * 2 + 6.dp)
+    }
+}
+
+/** Forme d'une ligne de départ, selon la place qu'elle a (la police agrandie en prend beaucoup). */
+private enum class DepartureShape {
+    /** Heure, numéro, destination et état sur une ligne. */
+    INLINE,
+
+    /** Heure, numéro et état sur une ligne ; la destination dessous. */
+    DESTINATION_BELOW,
+
+    /** Heure et numéro sur une ligne ; la destination, puis l'état, dessous. */
+    ALL_BELOW,
+}
+
+/**
+ * Forme d'une ligne de départ pour la largeur [maxWidth]. La largeur de l'état est celle du plus long
+ * (« Supprimé », « +59 min »…), pour que toutes les lignes d'une liste prennent la même forme.
+ */
+@Composable
+private fun departureShape(maxWidth: Dp, timeWidth: Dp): DepartureShape {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val statusStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    val badgeStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    val statuses = listOf(
+        statusText(RealtimeStatus(StatusKind.ON_TIME)),
+        statusText(RealtimeStatus(StatusKind.LATE, 59)),
+        statusText(RealtimeStatus(StatusKind.THEORETICAL)),
+        statusText(RealtimeStatus(StatusKind.CANCELLED)),
+    )
+    val (status, badge) = remember(measurer, density, statuses) {
+        fun width(text: String, style: TextStyle) =
+            with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
+        statuses.maxOf { width(it, statusStyle) } to maxOf(40.dp, width("000", badgeStyle) + 16.dp)
+    }
+    // Écarts de 12 entre les colonnes ; au moins 72 pour lire la destination à côté.
+    return when {
+        maxWidth >= timeWidth + badge + status + 36.dp + 72.dp -> DepartureShape.INLINE
+        maxWidth >= timeWidth + badge + status + 24.dp -> DepartureShape.DESTINATION_BELOW
+        else -> DepartureShape.ALL_BELOW
+    }
+}
+
+/** Destination d'un départ, barrée s'il est supprimé. */
+@Composable
+private fun DepartureDestination(departure: Departure, style: TextStyle, maxLines: Int, modifier: Modifier = Modifier) {
+    Text(
+        departure.destination,
+        style = style,
+        textDecoration = if (departure.status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
+}
+
 /** Ligne de la liste des prochains départs d'un arrêt. */
 @Composable
-fun DepartureRow(departure: Departure, modifier: Modifier = Modifier, now: Long = System.currentTimeMillis() / 1000) {
+fun DepartureRow(
+    departure: Departure,
+    modifier: Modifier = Modifier,
+    now: Long = System.currentTimeMillis() / 1000,
+    timeWidth: Dp = departureTimeWidth(),
+) {
     val c = Pad.colors
     val spoken = departureSpoken(departure)
     val status = departure.status
+    val network = departure.line.network
+    val kindAndNetwork = if (network.isBlank()) kindName(departure.line.kind)
+    else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network)
+    val track = departure.track
+    val details = if (track == null) kindAndNetwork
+    else stringResource(R.string.joined_with_dot, kindAndNetwork, trackText(departure.line.kind, track))
     Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            DepartureTime(departure, now, Modifier.widthIn(min = 48.dp))
-            LineBadge(departure.line)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    departure.destination,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val network = departure.line.network
-                val kindAndNetwork = if (network.isBlank()) kindName(departure.line.kind)
-                else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network)
-                val track = departure.track
-                Text(
-                    if (track == null) kindAndNetwork
-                    else stringResource(R.string.joined_with_dot, kindAndNetwork, trackText(departure.line.kind, track)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val shape = departureShape(maxWidth, timeWidth)
+            Column(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    DepartureTime(departure, now, Modifier.width(timeWidth))
+                    LineBadge(departure.line)
+                    if (shape == DepartureShape.INLINE) {
+                        Column(Modifier.weight(1f)) {
+                            DepartureDestination(departure, MaterialTheme.typography.bodyLarge, maxLines = 2)
+                            Text(details, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    if (shape != DepartureShape.ALL_BELOW) StatusLabel(status)
+                }
+                if (shape != DepartureShape.INLINE) {
+                    DepartureDestination(departure, MaterialTheme.typography.bodyLarge, maxLines = 3)
+                    Text(details, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                }
+                if (shape == DepartureShape.ALL_BELOW) StatusLabel(status)
             }
-            StatusLabel(status)
         }
         HorizontalDivider(color = c.outlineVariant)
     }
@@ -412,25 +493,34 @@ fun DepartureRow(departure: Departure, modifier: Modifier = Modifier, now: Long 
 
 /** Version courte, pour les arrêts favoris de l'accueil. */
 @Composable
-fun DepartureCompactRow(departure: Departure, modifier: Modifier = Modifier, now: Long = System.currentTimeMillis() / 1000) {
-    val c = Pad.colors
+fun DepartureCompactRow(
+    departure: Departure,
+    modifier: Modifier = Modifier,
+    now: Long = System.currentTimeMillis() / 1000,
+    timeWidth: Dp = departureTimeWidth(),
+) {
     val spoken = departureSpoken(departure)
     val status = departure.status
-    Row(
-        modifier.fillMaxWidth().heightIn(min = 32.dp).clearAndSetSemantics { contentDescription = spoken },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DepartureTime(departure, now, Modifier.widthIn(min = 44.dp))
-        LineBadge(departure.line)
-        Text(
-            departure.destination,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        StatusLabel(status)
+    BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
+        val shape = departureShape(maxWidth, timeWidth)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                DepartureTime(departure, now, Modifier.width(timeWidth))
+                LineBadge(departure.line)
+                if (shape == DepartureShape.INLINE) {
+                    DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.weight(1f))
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (shape != DepartureShape.ALL_BELOW) StatusLabel(status)
+            }
+            if (shape != DepartureShape.INLINE) DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 2)
+            if (shape == DepartureShape.ALL_BELOW) StatusLabel(status)
+        }
     }
 }
 
