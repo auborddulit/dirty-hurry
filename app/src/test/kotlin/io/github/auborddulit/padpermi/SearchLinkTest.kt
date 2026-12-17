@@ -4,6 +4,7 @@
 
 package io.github.auborddulit.padpermi
 
+import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.SearchLink
 import io.github.auborddulit.padpermi.model.SearchLinks
@@ -15,16 +16,22 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Lien envoyé par The French Tchou : lecture, puis choix de la gare parmi les arrêts du serveur. */
 class SearchLinkTest {
 
+    /** Jour fixe pour lire les liens : leurs dates restent ainsi à moins d'un an, quel que soit le jour de l'essai. */
+    private val today = LocalDate.of(2026, 12, 17)
+
+    private fun parse(uri: String?) = SearchLinks.parse(uri, today)
+
     @Test
     fun `sens arriver, la gare et l'heure sont lues`() {
         assertEquals(
             SearchLink(from = null, to = "Montpellier Saint-Roch", LocalDateTime.of(2026, 12, 20, 8, 2), arriveBy = true),
-            SearchLinks.parse("padpermi://itineraire?gare=Montpellier%20Saint-Roch&heure=2026-12-20T08:02&sens=arriver"),
+            parse("padpermi://itineraire?gare=Montpellier%20Saint-Roch&heure=2026-12-20T08:02&sens=arriver"),
         )
     }
 
@@ -32,7 +39,7 @@ class SearchLinkTest {
     fun `sens partir, avec des plus pour les espaces et des accents`() {
         assertEquals(
             SearchLink(from = "Béziers Gare", to = null, LocalDateTime.of(2026, 12, 20, 18, 45), arriveBy = false),
-            SearchLinks.parse("padpermi://itineraire?sens=partir&heure=2026-12-20T18%3A45&gare=B%C3%A9ziers+Gare"),
+            parse("padpermi://itineraire?sens=partir&heure=2026-12-20T18%3A45&gare=B%C3%A9ziers+Gare"),
         )
     }
 
@@ -40,12 +47,12 @@ class SearchLinkTest {
     fun `deux gares, depart et arrivee`() {
         assertEquals(
             SearchLink("Toulouse Matabiau", "Montpellier Saint-Roch", LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = false),
-            SearchLinks.parse("padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20Saint-Roch&heure=2026-12-20T08:12&sens=partir"),
+            parse("padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20Saint-Roch&heure=2026-12-20T08:12&sens=partir"),
         )
         // « arriver » reste accepté avec deux gares.
         assertEquals(
             SearchLink("Sète", "Narbonne", LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = true),
-            SearchLinks.parse("padpermi://itineraire?a=Narbonne&de=S%C3%A8te&heure=2026-12-20T08:12&sens=arriver"),
+            parse("padpermi://itineraire?a=Narbonne&de=S%C3%A8te&heure=2026-12-20T08:12&sens=arriver"),
         )
     }
 
@@ -71,7 +78,48 @@ class SearchLinkTest {
             "padpermi://itineraire?gare=${"a".repeat(200)}&heure=2026-12-20T08:02&sens=partir",
             "padpermi://autre?gare=Narbonne&heure=2026-12-20T08:02&sens=partir",
             "https://itineraire?gare=Narbonne&heure=2026-12-20T08:02&sens=partir",
-        ).forEach { assertNull(it, SearchLinks.parse(it)) }
+        ).forEach { assertNull(it, parse(it)) }
+    }
+
+    @Test
+    fun `une annee absurde rend le lien illisible`() {
+        listOf("%2B999999999-01-01T00:00", "9999-01-01T00:00", "0001-01-01T00:00", "-0001-01-01T00:00").forEach { heure ->
+            val uri = "padpermi://itineraire?gare=Narbonne&heure=$heure&sens=partir"
+            assertNull(uri, SearchLinks.parse(uri))
+            assertNull(uri, parse(uri))
+        }
+    }
+
+    @Test
+    fun `une heure d'hier ou de dans six mois est acceptee`() {
+        val now = LocalDateTime.now(Formats.ZONE).withSecond(0).withNano(0)
+        listOf(now.minusDays(1), now.plusMonths(6)).forEach { heure ->
+            assertEquals(
+                SearchLink("Narbonne", null, heure, arriveBy = false),
+                SearchLinks.parse("padpermi://itineraire?gare=Narbonne&heure=$heure&sens=partir"),
+            )
+        }
+    }
+
+    @Test
+    fun `la date doit rester a un an au plus d'aujourd'hui`() {
+        fun at(day: LocalDate) = parse("padpermi://itineraire?gare=Narbonne&heure=${day}T08:00&sens=partir")
+        assertEquals(LocalDate.of(2025, 12, 17), at(LocalDate.of(2025, 12, 17))?.dateTime?.toLocalDate())
+        assertEquals(LocalDate.of(2027, 12, 17), at(LocalDate.of(2027, 12, 17))?.dateTime?.toLocalDate())
+        assertNull(at(LocalDate.of(2025, 12, 16)))
+        assertNull(at(LocalDate.of(2027, 12, 18)))
+    }
+
+    @Test
+    fun `deux fois la meme gare, ecrite differemment, ne garde que le depart`() {
+        assertEquals(
+            SearchLink("Sète", null, LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = false),
+            parse("padpermi://itineraire?de=S%C3%A8te&a=SETE&heure=2026-12-20T08:12&sens=partir"),
+        )
+        assertEquals(
+            SearchLink("St-Pierre", null, LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = true),
+            parse("padpermi://itineraire?de=St-Pierre&a=saint%20pierre&heure=2026-12-20T08:12&sens=arriver"),
+        )
     }
 
     @Test

@@ -502,7 +502,8 @@ class ParcoursTest {
 
     @Test
     fun `une gare au nom incertain laisse le choix a l'utilisateur`() {
-        val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=2026-12-20T18:30&sens=partir"
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Où allez-vous ?")
             // Aucun arrêt ne porte exactement ce nom : la liste s'affiche, Padpermi ne choisit pas seul.
@@ -525,6 +526,21 @@ class ParcoursTest {
             assertTrue(plan.queryParameter("fromPlace").orEmpty().contains("7429fb60"))
             assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
             assertEquals("${jour}T07:12:00Z", plan.queryParameter("time"))
+        }
+    }
+
+    @Test
+    fun `un lien a deux fois la meme gare ne remplit que le depart et ne cherche rien`() {
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?de=Narbonne&a=NARBONNE&heure=${jour}T18:30&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Où allez-vous ?")
+            // Le départ est trouvé ; l'arrivée reste vide, avec « Ma position » proposée.
+            waitForText("Ma position")
+            compose.onNodeWithText("Narbonne", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("NARBONNE", useUnmergedTree = true).assertDoesNotExist()
+            capture("43b-lien-meme-gare")
+            assertTrue(plans().isEmpty())
         }
     }
 
