@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -461,6 +462,14 @@ private fun whenLabel(dateTime: LocalDateTime?): String {
     }
 }
 
+/**
+ * Jour marqué à l'ouverture du calendrier : le jour affiché s'il fait partie des années que le calendrier
+ * connaît, sinon [today]. Une date plus lointaine ferait planter le calendrier (ticket n° 30).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+internal fun pickerStartDate(shown: LocalDate, today: LocalDate, years: IntRange = DatePickerDefaults.YearRange): LocalDate =
+    if (shown.year in years) shown else today
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WhenPanel(dateTime: LocalDateTime?, onChange: (LocalDateTime?) -> Unit) {
@@ -490,7 +499,8 @@ private fun WhenPanel(dateTime: LocalDateTime?, onChange: (LocalDateTime?) -> Un
 
     if (pickDate) {
         val state = rememberDatePickerState(
-            initialSelectedDateMillis = current.toLocalDate().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
+            initialSelectedDateMillis = pickerStartDate(current.toLocalDate(), Formats.localDate(System.currentTimeMillis() / 1000))
+                .atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
         )
         DatePickerDialog(
             onDismissRequest = { pickDate = false },
