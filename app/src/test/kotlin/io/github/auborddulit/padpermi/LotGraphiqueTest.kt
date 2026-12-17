@@ -4,82 +4,82 @@
 
 package io.github.auborddulit.padpermi
 
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import io.github.auborddulit.padpermi.ui.detail.DetailScreen
-import org.junit.Assert.assertEquals
-import androidx.compose.material3.Surface
-import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertCountEquals
-import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
-import io.github.auborddulit.padpermi.ui.favoris.FavorisScreen
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.unit.dp
-import io.github.auborddulit.padpermi.model.Departure
-import io.github.auborddulit.padpermi.model.Line
-import io.github.auborddulit.padpermi.model.RealtimeStatus
-import io.github.auborddulit.padpermi.model.StatusKind
-import io.github.auborddulit.padpermi.model.VehicleKind
-import io.github.auborddulit.padpermi.ui.arret.ArretScreen
-import io.github.auborddulit.padpermi.ui.arret.StopViewModel
-import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
-import io.github.auborddulit.padpermi.ui.components.DepartureRow
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.swipeUp
-import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import android.Manifest
-import androidx.compose.ui.test.hasContentDescription
-import com.github.takahirom.roborazzi.captureScreenRoboImage
-import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
-import org.robolectric.Shadows.shadowOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.data.ThemeChoice
-import io.github.auborddulit.padpermi.model.Itinerary
-import io.github.auborddulit.padpermi.model.Place
-import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.GeoPoint
+import io.github.auborddulit.padpermi.model.Itinerary
+import io.github.auborddulit.padpermi.model.Line
+import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.StatusKind
+import io.github.auborddulit.padpermi.model.VehicleKind
+import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.ui.arret.ArretScreen
+import io.github.auborddulit.padpermi.ui.arret.StopViewModel
+import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
+import io.github.auborddulit.padpermi.ui.components.DepartureRow
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
+import io.github.auborddulit.padpermi.ui.detail.DetailScreen
+import io.github.auborddulit.padpermi.ui.favoris.FavorisScreen
+import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
 import io.github.auborddulit.padpermi.ui.itineraire.Field
+import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
 import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
-import io.github.auborddulit.padpermi.ui.theme.Pad
 import io.github.auborddulit.padpermi.ui.theme.PadpermiTheme
+import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
@@ -183,7 +183,7 @@ class LotGraphiqueTest {
      */
     private fun enTeteDeCarte(title: String, subtitle: String?) {
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Column(Modifier.fillMaxSize()) {
                     ScreenHeader(title, subtitle, onBack = {})
                     Box(Modifier.fillMaxSize().background(Color.LightGray))
@@ -216,7 +216,7 @@ class LotGraphiqueTest {
 
     private fun afficherDetail(model: TripSearchViewModel, messages: MutableList<String> = mutableListOf()) {
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 DetailScreen(model, onBack = {}, onMap = {}, onMessage = { messages += it })
             }
         }
@@ -291,7 +291,7 @@ class LotGraphiqueTest {
     private fun afficherArret(messages: MutableList<String> = mutableListOf()) {
         val model = StopViewModel(gangesArret, store, MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()))
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) { ArretScreen(model, onBack = {}, onMessage = { messages += it }) }
+            PadpermiTheme(theme = ModeTheme.CLAIR) { ArretScreen(model, onBack = {}, onMessage = { messages += it }) }
         }
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText("Mis à jour", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
@@ -333,7 +333,7 @@ class LotGraphiqueTest {
             depart(84, StatusKind.CANCELLED),
         )
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
                     list.forEach { DepartureRow(it, now = now) }
                     list.forEach { DepartureCompactRow(it, now = now) }
@@ -360,7 +360,7 @@ class LotGraphiqueTest {
 
     private fun afficherListe(model: TripSearchViewModel) {
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) { TrajetsScreen(model, onBack = {}, onOpen = {}, onEdit = {}) }
+            PadpermiTheme(theme = ModeTheme.CLAIR) { TrajetsScreen(model, onBack = {}, onOpen = {}, onEdit = {}) }
         }
         compose.waitForIdle()
     }
@@ -427,7 +427,7 @@ class LotGraphiqueTest {
 
     private fun afficherFormulaire(model: TripSearchViewModel, messages: MutableList<String> = mutableListOf()) {
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 ItineraireScreen(model, onOptions = {}, onSearch = {}, onMessage = { messages += it })
             }
         }
@@ -514,12 +514,12 @@ class LotGraphiqueTest {
 
     // ----- Accueil vide (ticket n° 40)
 
-    private fun afficherAccueilVide(theme: ThemeChoice, onFindStop: () -> Unit = {}) {
+    private fun afficherAccueilVide(theme: ModeTheme, onFindStop: () -> Unit = {}) {
         val home = HomeViewModel(store, MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()))
         compose.setContent {
             PadpermiTheme(theme = theme) {
                 // Fond et couleur du texte viennent d'ordinaire du cadre de l'app (Scaffold), absent ici.
-                Surface(Modifier.fillMaxSize(), color = Pad.colors.surface, contentColor = Pad.colors.onSurface) {
+                Surface(Modifier.fillMaxSize(), color = Kit.couleurs.fond, contentColor = Kit.couleurs.texte) {
                 FavorisScreen(
                     viewModel = home,
                     onOpenTrip = {},
@@ -539,7 +539,7 @@ class LotGraphiqueTest {
     @Test
     fun `l'accueil vide dit quoi faire et mene aux arrets`() {
         var opened = 0
-        afficherAccueilVide(ThemeChoice.LIGHT) { opened++ }
+        afficherAccueilVide(ModeTheme.CLAIR) { opened++ }
         compose.onNodeWithText("Aucun favori pour l’instant", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Vos trajets et arrêts enregistrés s’affichent ici, avec leurs prochains départs.", useUnmergedTree = true)
             .assertIsDisplayed()
@@ -555,7 +555,7 @@ class LotGraphiqueTest {
 
     @Test
     fun `l'accueil vide en theme sombre`() {
-        afficherAccueilVide(ThemeChoice.DARK)
+        afficherAccueilVide(ModeTheme.SOMBRE)
         compose.onNodeWithText("Aucun favori pour l’instant", useUnmergedTree = true).assertIsDisplayed()
         capture("81-accueil-vide-sombre")
     }

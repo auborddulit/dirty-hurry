@@ -14,17 +14,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
-import io.github.auborddulit.padpermi.model.TripPreference
-import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -38,12 +36,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.ModeFilter
+import io.github.auborddulit.padpermi.model.TripPreference
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.SectionTitle
-import io.github.auborddulit.padpermi.ui.theme.Pad
+import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
 
 private data class ModeRow(val mode: ModeFilter, val icon: ImageVector, val title: Int, val subtitle: Int?)
 
@@ -97,7 +97,7 @@ private val preferenceRows = listOf(
 fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
     val form by viewModel.form.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val c = Pad.colors
+    val c = Kit.couleurs
     val chosen = ModeFilter.normalize(form.modes)
 
     Column(Modifier.fillMaxSize()) {
@@ -108,7 +108,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             SectionTitle(stringResource(R.string.options_preference), Modifier.padding(top = 12.dp, bottom = 4.dp))
             Column(Modifier.selectableGroup()) {
                 preferenceRows.forEachIndexed { index, (preference, label) ->
-                    if (index > 0) HorizontalDivider(color = c.outlineVariant)
+                    if (index > 0) HorizontalDivider(color = c.separateur)
                     val selected = settings.preference == preference
                     Row(
                         Modifier
@@ -122,7 +122,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
                         RadioButton(
                             selected = selected,
                             onClick = null,
-                            colors = RadioButtonDefaults.colors(selectedColor = c.onSurface, unselectedColor = c.onSurfaceVariant),
+                            colors = RadioButtonDefaults.colors(selectedColor = c.texte, unselectedColor = c.texteSecondaire),
                         )
                         Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
                     }
@@ -131,7 +131,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             Text(
                 stringResource(R.string.options_preference_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = c.onSurfaceVariant,
+                color = c.texteSecondaire,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
             )
             listOf(
@@ -141,7 +141,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             ).forEach { (title, rows) ->
                 SectionTitle(stringResource(title), Modifier.padding(top = 12.dp, bottom = 4.dp))
                 rows.forEachIndexed { index, row ->
-                    if (index > 0) HorizontalDivider(color = c.outlineVariant)
+                    if (index > 0) HorizontalDivider(color = c.separateur)
                     ModeSwitchRow(row, checked = row.mode in chosen, onToggle = { viewModel.toggleMode(row.mode) })
                 }
                 Spacer(Modifier.height(8.dp))
@@ -149,7 +149,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             Text(
                 stringResource(R.string.search_no_car),
                 style = MaterialTheme.typography.bodySmall,
-                color = c.onSurfaceVariant,
+                color = c.texteSecondaire,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
@@ -158,7 +158,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun ModeSwitchRow(row: ModeRow, checked: Boolean, onToggle: () -> Unit) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Row(
         Modifier
             .fillMaxWidth()
@@ -168,11 +168,11 @@ private fun ModeSwitchRow(row: ModeRow, checked: Boolean, onToggle: () -> Unit) 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(row.icon, contentDescription = null, tint = c.onSurface)
+        Icon(row.icon, contentDescription = null, tint = c.texte)
         Column(Modifier.weight(1f)) {
             Text(stringResource(row.title), style = MaterialTheme.typography.bodyLarge)
             if (row.subtitle != null) {
-                Text(stringResource(row.subtitle), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                Text(stringResource(row.subtitle), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
             }
         }
         Switch(
@@ -180,11 +180,11 @@ private fun ModeSwitchRow(row: ModeRow, checked: Boolean, onToggle: () -> Unit) 
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedTrackColor = c.accent,
-                checkedThumbColor = c.onAccent,
+                checkedThumbColor = c.surAccent,
                 checkedBorderColor = c.accent,
-                uncheckedTrackColor = c.card,
-                uncheckedThumbColor = c.outline,
-                uncheckedBorderColor = c.outline,
+                uncheckedTrackColor = c.carte,
+                uncheckedThumbColor = c.texteAttenue,
+                uncheckedBorderColor = c.texteAttenue,
             ),
         )
     }

@@ -7,11 +7,6 @@ package io.github.auborddulit.padpermi.ui.trajets
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Alignment
-import io.github.auborddulit.padpermi.model.TripLabels
-import io.github.auborddulit.padpermi.ui.components.SecondaryButton
-import io.github.auborddulit.padpermi.ui.components.TonalButton
-import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -34,24 +30,28 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.TripLabels
 import io.github.auborddulit.padpermi.motis.ErrorCause
-import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
 import io.github.auborddulit.padpermi.ui.components.LoadingList
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
+import io.github.auborddulit.padpermi.ui.components.SecondaryButton
+import io.github.auborddulit.padpermi.ui.components.TonalButton
 import io.github.auborddulit.padpermi.ui.components.TripCard
 import io.github.auborddulit.padpermi.ui.components.TripCardPlaceholders
-import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import io.github.auborddulit.padpermi.ui.components.dayText
+import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.loadingFade
+import io.github.auborddulit.padpermi.ui.components.preferenceLabelRes
+import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import io.github.auborddulit.padpermi.ui.itineraire.PageError
 import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
-import io.github.auborddulit.padpermi.ui.theme.Pad
 
 @Composable
 fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: () -> Unit, onEdit: () -> Unit) {
@@ -66,7 +66,7 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
     }
     // Relue régulièrement : les « dans 12 min » des cartes restent justes tant que la liste est affichée.
     val now = rememberNowSeconds()
-    val c = Pad.colors
+    val c = Kit.couleurs
 
     val title = stringResource(
         R.string.route_from_to,
@@ -135,7 +135,7 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                                 Text(
                                     stringResource(R.string.results_long_walk),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Pad.colors.onSurfaceVariant,
+                                    color = Kit.couleurs.texteSecondaire,
                                     modifier = Modifier.padding(bottom = 4.dp),
                                 )
                             }
@@ -181,7 +181,7 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                             Text(
                                 stringResource(R.string.results_no_car),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = c.onSurfaceVariant,
+                                color = c.texteSecondaire,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                             )
