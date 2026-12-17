@@ -128,6 +128,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.maplibre.gl:android-sdk:13.8.0")
+    // Kit graphisme commun (thème, couleurs, composants des réglages), licence MIT.
+    implementation(project(":kit-compose"))
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.work:work-testing:2.12.0")

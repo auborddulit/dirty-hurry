@@ -23,3 +23,9 @@ dependencyResolutionManagement {
 }
 rootProject.name = "padpermi"
 include(":app")
+
+// Kit graphisme commun aux apps d'auborddulit (sous-module Git, voir kit-graphisme-app/BRANCHER-LE-KIT.md).
+include(":kit-base")
+project(":kit-base").projectDir = file("kit-graphisme-app/kit-base")
+include(":kit-compose")
+project(":kit-compose").projectDir = file("kit-graphisme-app/kit-compose")
