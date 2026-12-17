@@ -65,6 +65,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextStyle
@@ -564,10 +567,13 @@ fun TripCard(
     modifier: Modifier = Modifier,
     /** Étiquettes gagnées par ce trajet : « Le plus rapide », « Moins de marche »… */
     labels: List<String> = emptyList(),
+    /** Étiquette de la préférence, écrite en plein (fond encre, coche) sur le trajet conseillé. */
+    recommendedLabel: String? = null,
 ) {
     val c = Pad.colors
     val status = Delays.itineraryStatus(itinerary.legs)
     val arrivalLate = itinerary.end - itinerary.scheduledEnd >= 60
+    val recommended = stringResource(R.string.a11y_recommended)
     Column(
         modifier
             .fillMaxWidth()
@@ -575,27 +581,30 @@ fun TripCard(
             .background(if (highlighted) c.accentContainer else c.card)
             .clickable(onClick = onClick, role = Role.Button)
             .padding(16.dp)
-            .semantics(mergeDescendants = true) { },
+            .semantics(mergeDescendants = true) { if (highlighted) stateDescription = recommended },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                if (arrivalLate) {
-                    val planned = stringResource(R.string.a11y_planned, Formats.hourMinute(itinerary.scheduledEnd))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        Formats.hourMinute(itinerary.scheduledEnd),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.onSurfaceVariant,
-                        textDecoration = TextDecoration.LineThrough,
-                        modifier = Modifier.padding(bottom = 2.dp).semantics { contentDescription = planned },
+                        stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
+                        style = MaterialTheme.typography.titleLarge,
                     )
+                    if (arrivalLate) {
+                        val planned = stringResource(R.string.a11y_planned, Formats.hourMinute(itinerary.scheduledEnd))
+                        Text(
+                            Formats.hourMinute(itinerary.scheduledEnd),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.onSurfaceVariant,
+                            textDecoration = TextDecoration.LineThrough,
+                            modifier = Modifier.padding(bottom = 2.dp).semantics { contentDescription = planned },
+                        )
+                    }
                 }
+                Text(durationText(itinerary.durationSeconds), style = MaterialTheme.typography.labelLarge)
             }
-            Text(durationText(itinerary.durationSeconds), style = MaterialTheme.typography.labelLarge)
+            TripStartLine(itinerary, now)
         }
         LegBadges(summaryLegs(itinerary))
         SideOrBelow(gap = 8.dp) {
@@ -608,12 +617,35 @@ fun TripCard(
             )
             ItineraryStatusLabel(status)
         }
-        if (labels.isNotEmpty()) {
+        if (labels.isNotEmpty() || recommendedLabel != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (recommendedLabel != null) FilledChip(recommendedLabel)
                 labels.forEach { OutlineChip(it) }
             }
         }
     }
+}
+
+/**
+ * « dans 12 min · depuis Ganges Mairie » : dans combien de temps on part (même règle que les départs :
+ * l'heure seule au-delà d'une heure), et l'arrêt de la première étape en transport, s'il y en a une.
+ */
+@Composable
+private fun TripStartLine(itinerary: Itinerary, now: Long) {
+    val c = Pad.colors
+    val minutes = Formats.minutesUntil(itinerary.start, now)
+    val start = if (minutes != null) stringResource(R.string.departure_in_minutes, minutes) else Formats.hourMinute(itinerary.start)
+    val stop = itinerary.legs.firstOrNull { it.isTransit }?.fromName
+    val full = if (stop == null) start else stringResource(R.string.joined_with_dot, start, stringResource(R.string.results_from_stop, stop))
+    val boldStart = full.indexOf(start).coerceAtLeast(0)
+    Text(
+        buildAnnotatedString {
+            append(full)
+            addStyle(SpanStyle(color = c.onSurfaceVariant), 0, full.length)
+            addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.onSurface), boldStart, boldStart + start.length)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /**
@@ -646,7 +678,10 @@ fun SideOrBelow(gap: Dp, modifier: Modifier = Modifier, content: @Composable () 
     }
 }
 
-/** Petite étiquette à bord fin : « Le plus rapide », « Voie 2 ». Le texte porte l'information, pas la couleur. */
+/**
+ * Petite étiquette à bord fin : « Le plus rapide », « Voie 2 ». Le texte porte l'information, pas la couleur.
+ * Coins de rayon fixe plutôt qu'en demi-cercle : à grande police, sur deux lignes, le texte garde sa marge.
+ */
 @Composable
 fun OutlineChip(text: String, modifier: Modifier = Modifier) {
     val c = Pad.colors
@@ -656,9 +691,29 @@ fun OutlineChip(text: String, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.Bold,
         color = c.onSurface,
         modifier = modifier
-            .border(1.5.dp, c.onSurface, RoundedCornerShape(50))
+            .border(1.5.dp, c.onSurface, RoundedCornerShape(CHIP_RADIUS))
             .padding(horizontal = 10.dp, vertical = 3.dp),
     )
+}
+
+/** Rayon des étiquettes : celui d'une étiquette d'une ligne à taille normale, qui reste ainsi en pastille. */
+private val CHIP_RADIUS = 11.dp
+
+/** Étiquette pleine du trajet conseillé : fond encre, texte clair et coche. */
+@Composable
+fun FilledChip(text: String, modifier: Modifier = Modifier) {
+    val c = Pad.colors
+    Row(
+        modifier
+            .clip(RoundedCornerShape(CHIP_RADIUS))
+            .background(c.onSurface)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(PadIcons.Check, contentDescription = null, tint = c.surface, modifier = Modifier.size(14.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.surface)
+    }
 }
 
 // ----- Encadré d'alerte
@@ -812,10 +867,12 @@ fun SecondaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     height: Dp = 48.dp,
+    enabled: Boolean = true,
 ) {
     val c = Pad.colors
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.heightIn(min = height),
         border = BorderStroke(1.dp, c.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onSurface),

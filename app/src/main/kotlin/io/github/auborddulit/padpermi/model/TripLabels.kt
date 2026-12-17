@@ -35,7 +35,24 @@ object TripLabels {
         return result
     }
 
+    /**
+     * Étiquettes à écrire sur chaque carte. Le trajet conseillé (voir [preferred]) porte toujours, en premier,
+     * l'étiquette de la préférence choisie, même à égalité ou seul dans la liste ; les autres étiquettes suivent
+     * la règle de [labels].
+     */
+    fun forCards(itineraries: List<Itinerary>, preference: TripPreference): Map<String, List<TripLabel>> {
+        val result = LinkedHashMap<String, List<TripLabel>>()
+        labels(itineraries).forEach { (id, won) -> result[id] = won.map { TripLabel(it, recommended = false) } }
+        val preferred = preferred(itineraries, preference) ?: return result
+        result[preferred] = listOf(TripLabel(preference, recommended = true)) +
+            result[preferred].orEmpty().filter { it.preference != preference }
+        return result
+    }
+
     /** Le trajet à mettre en avant : le meilleur selon la préférence, le premier en cas d'égalité. */
     fun preferred(itineraries: List<Itinerary>, preference: TripPreference): String? =
         itineraries.minByOrNull { score(preference, it) }?.id
 }
+
+/** Une étiquette d'une carte de trajet ; [recommended] : celle de la préférence, sur le trajet conseillé. */
+data class TripLabel(val preference: TripPreference, val recommended: Boolean)

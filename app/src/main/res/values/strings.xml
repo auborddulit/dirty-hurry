@@ -154,6 +154,8 @@
     <string name="results_arrive_before">%1$s, arriving before %2$s</string>
     <string name="results_earlier">Earlier routes</string>
     <string name="results_later">Later routes</string>
+    <string name="results_from_stop">from %1$s</string>
+    <string name="a11y_recommended">Recommended route</string>
     <string name="results_empty">No route found. Try another time or other transport modes.</string>
     <string name="results_no_car">No car was used in the making of this search.</string>
 

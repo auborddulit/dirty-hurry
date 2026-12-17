@@ -25,6 +25,12 @@ import io.github.auborddulit.padpermi.ui.arret.ArretScreen
 import io.github.auborddulit.padpermi.ui.arret.StopViewModel
 import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
 import io.github.auborddulit.padpermi.ui.components.DepartureRow
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
+import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,6 +85,7 @@ class LotGraphiqueTest {
 
     private lateinit var server: MockWebServer
     private lateinit var store: Store
+    private var pageFails = false
 
     private val villefranche = Place("Villefranche - Vernet-les-Bains", null, 42.59, 2.37, isStop = false)
     private val ganges = Place("GANGES - MAIRIE", null, 43.93, 3.70, isStop = false)
@@ -88,7 +95,12 @@ class LotGraphiqueTest {
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse = when (request.requestUrl!!.encodedPath) {
-                "/api/v6/plan" -> planDeDemain()
+                // Une page « plus tôt / plus tard » échoue quand [pageFails] est vrai.
+                "/api/v6/plan" -> if (pageFails && request.requestUrl!!.queryParameter("pageCursor") != null) {
+                    MockResponse().setResponseCode(500).setBody("""{"error":"internal"}""")
+                } else {
+                    planDeDemain()
+                }
                 "/api/v6/stoptimes" -> deDemain("stoptimes_retard_suppression_retouche.json")
                 else -> MockResponse().setResponseCode(404)
             }
@@ -327,5 +339,72 @@ class LotGraphiqueTest {
         RuntimeEnvironment.setFontScale(2f)
         afficherDeparts()
         capture("70-departs-alignes-200")
+    }
+
+    // ----- Liste des trajets (ticket n° 38)
+
+    private fun afficherListe(model: TripSearchViewModel) {
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) { TrajetsScreen(model, onBack = {}, onOpen = {}, onEdit = {}) }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `liste, depart dans combien de temps et d'ou, trajet conseille lu par le lecteur d'ecran`() {
+        val model = model()
+        choisirTrajet(model)
+        afficherListe(model)
+        // L'arrêt de la première étape en transport : ici la gare de départ.
+        assertTrue(compose.onAllNodesWithText("depuis Villefranche - Vernet-les-Bains", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        // Un seul trajet conseillé : sa carte le dit au lecteur d'écran, et porte l'étiquette « Le plus rapide ».
+        val recommended = compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Trajet conseillé")).fetchSemanticsNodes()
+        assertEquals(1, recommended.size)
+        val spoken = recommended.single().config[SemanticsProperties.Text].joinToString(" ")
+        assertTrue(spoken, spoken.contains("depuis Villefranche") && spoken.contains("Le plus rapide"))
+        // « Trajets plus tôt » et « Trajets plus tard » sont des boutons.
+        compose.onNode(hasText("Trajets plus tôt") and hasClickAction()).assertIsDisplayed()
+        compose.onNode(hasText("Trajets plus tard") and hasClickAction()).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Trajets plus tôt", useUnmergedTree = true).performScrollTo()
+        capture("71-trajets-conseille")
+    }
+
+    @Test
+    fun `une page qui echoue affiche son message a la place du bouton touche`() {
+        pageFails = true
+        val model = model()
+        choisirTrajet(model)
+        afficherListe(model)
+        compose.onNode(hasText("Trajets plus tard") and hasClickAction()).performScrollTo().performClick()
+        attendre { (model.results.value as ResultsState.Loaded).pageError != null }
+        compose.waitForIdle()
+        compose.onNodeWithText("Trajets plus tard", useUnmergedTree = true).assertDoesNotExist()
+        val message = compose.onNodeWithText("ne répond pas", substring = true, useUnmergedTree = true).performScrollTo()
+        val retry = compose.onNode(hasText("Réessayer") and hasClickAction()).assertIsDisplayed()
+        // Le message est juste au-dessus de « Réessayer », et les deux avant « Trajet retour ».
+        val back = compose.onNode(hasText("Trajet retour") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(message.fetchSemanticsNode().boundsInRoot.bottom <= retry.fetchSemanticsNode().boundsInRoot.top)
+        assertTrue(retry.fetchSemanticsNode().boundsInRoot.bottom <= back.top)
+        // « Trajets plus tôt », lui, reste un bouton.
+        compose.onNode(hasText("Trajets plus tôt") and hasClickAction()).assertExists()
+        capture("72-trajets-page-en-erreur")
+
+        // Le serveur répond de nouveau : « Réessayer » ramène la page et le bouton.
+        pageFails = false
+        retry.performClick()
+        attendre { (model.results.value as ResultsState.Loaded).let { it.pageError == null && !it.loadingLater } }
+        compose.waitForIdle()
+        compose.onNodeWithText("ne répond pas", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNode(hasText("Trajets plus tard") and hasClickAction()).assertExists()
+    }
+
+    @Test
+    fun `a police 200 %, les etiquettes gardent leur marge sur deux lignes`() {
+        RuntimeEnvironment.setFontScale(2f)
+        val model = model()
+        choisirTrajet(model)
+        afficherListe(model)
+        compose.onNodeWithText("Moins de correspondances", useUnmergedTree = true).performScrollTo()
+        capture("73-trajets-etiquettes-200")
     }
 }

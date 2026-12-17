@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -46,9 +45,10 @@ import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.TripCard
 import io.github.auborddulit.padpermi.ui.components.TripCardPlaceholders
-import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
+import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import io.github.auborddulit.padpermi.ui.components.dayText
 import io.github.auborddulit.padpermi.ui.components.loadingFade
+import io.github.auborddulit.padpermi.ui.itineraire.PageError
 import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
 import io.github.auborddulit.padpermi.ui.theme.Pad
@@ -64,7 +64,8 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
         LaunchedEffect(Unit) { onEdit() }
         return
     }
-    val now = remember(results) { System.currentTimeMillis() / 1000 }
+    // Relue régulièrement : les « dans 12 min » des cartes restent justes tant que la liste est affichée.
+    val now = rememberNowSeconds()
     val c = Pad.colors
 
     val title = stringResource(
@@ -126,8 +127,9 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                         item { EmptyState(stringResource(R.string.results_empty)) }
                         if (request != null) item { returnButton() }
                     } else {
-                        val labels = TripLabels.labels(state.itineraries)
+                        val labels = TripLabels.forCards(state.itineraries, settings.preference)
                         val preferred = TripLabels.preferred(state.itineraries, settings.preference)
+                        val pageError = state.pageError
                         if (state.longWalk) {
                             item {
                                 Text(
@@ -139,12 +141,12 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                             }
                         }
                         if (state.previousCursor != null) {
-                            item {
-                                UnderlinedLink(
-                                    stringResource(if (state.loadingEarlier) R.string.loading_search else R.string.results_earlier),
-                                    PadIcons.ArrowUp,
-                                    onClick = { viewModel.loadMore(earlier = true) },
-                                    enabled = !state.loadingEarlier,
+                            item(key = "earlier") {
+                                PageButton(
+                                    earlier = true,
+                                    loading = state.loadingEarlier,
+                                    error = pageError?.takeIf { it.earlier },
+                                    onLoad = { viewModel.loadMore(earlier = true) },
                                 )
                             }
                         }
@@ -153,7 +155,10 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                                 itinerary = itinerary,
                                 // Le trajet mis en avant est celui qui répond le mieux à la préférence choisie.
                                 highlighted = itinerary.id == preferred,
-                                labels = labels[itinerary.id].orEmpty().map { stringResource(preferenceLabelRes(it)) },
+                                labels = labels[itinerary.id].orEmpty().filter { !it.recommended }
+                                    .map { stringResource(preferenceLabelRes(it.preference)) },
+                                recommendedLabel = labels[itinerary.id].orEmpty().firstOrNull { it.recommended }
+                                    ?.let { stringResource(preferenceLabelRes(it.preference)) },
                                 now = now,
                                 onClick = {
                                     viewModel.select(itinerary)
@@ -162,34 +167,16 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                             )
                         }
                         if (state.nextCursor != null) {
-                            item {
-                                UnderlinedLink(
-                                    stringResource(if (state.loadingLater) R.string.loading_search else R.string.results_later),
-                                    PadIcons.ArrowDown,
-                                    onClick = { viewModel.loadMore(earlier = false) },
-                                    enabled = !state.loadingLater,
+                            item(key = "later") {
+                                PageButton(
+                                    earlier = false,
+                                    loading = state.loadingLater,
+                                    error = pageError?.takeIf { !it.earlier },
+                                    onLoad = { viewModel.loadMore(earlier = false) },
                                 )
                             }
                         }
                         item { returnButton() }
-                        val pageError = state.pageError
-                        if (pageError != null) {
-                            item {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(
-                                        errorText(pageError.cause),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                    )
-                                    if (pageError.cause != ErrorCause.NO_TIMETABLE) {
-                                        TonalButton(
-                                            stringResource(R.string.action_retry),
-                                            onClick = { viewModel.loadMore(earlier = pageError.earlier) },
-                                        )
-                                    }
-                                }
-                            }
-                        }
                         item {
                             Text(
                                 stringResource(R.string.results_no_car),
@@ -202,6 +189,39 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * « Trajets plus tôt » ou « Trajets plus tard » : un bouton à contour, centré. Si cette page n'a pas pu venir,
+ * le message et « Réessayer » prennent sa place, près du geste.
+ */
+@Composable
+private fun PageButton(earlier: Boolean, loading: Boolean, error: PageError?, onLoad: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (error != null && !loading) {
+            Text(
+                errorText(error.cause),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            // Pour une date hors des horaires, réessayer ne changerait rien.
+            if (error.cause != ErrorCause.NO_TIMETABLE) {
+                SecondaryButton(stringResource(R.string.action_retry), onClick = onLoad, icon = PadIcons.Refresh)
+            }
+        } else {
+            SecondaryButton(
+                stringResource(if (loading) R.string.loading_search else if (earlier) R.string.results_earlier else R.string.results_later),
+                onClick = onLoad,
+                icon = if (earlier) PadIcons.ArrowUp else PadIcons.ArrowDown,
+                enabled = !loading,
+            )
         }
     }
 }

@@ -452,6 +452,8 @@ class TripSearchViewModel(
                     itineraries = merged,
                     previousCursor = if (earlier) page.previousCursor else loaded.previousCursor,
                     nextCursor = if (earlier) loaded.nextCursor else page.nextCursor,
+                    // Après « Réessayer » réussi, le message de l'échec précédent ne doit plus cacher le bouton.
+                    pageError = null,
                 )
             } catch (e: MotisException) {
                 if (_request.value === request) _results.value = loaded.copy(pageError = PageError(e.errorCause, earlier))

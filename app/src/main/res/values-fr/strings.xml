@@ -155,6 +155,8 @@
     <string name="results_arrive_before">%1$s, arrivée avant %2$s</string>
     <string name="results_earlier">Trajets plus tôt</string>
     <string name="results_later">Trajets plus tard</string>
+    <string name="results_from_stop">depuis %1$s</string>
+    <string name="a11y_recommended">Trajet conseillé</string>
     <string name="results_empty">Aucun trajet trouvé. Essayez une autre heure ou d’autres modes de transport.</string>
     <string name="results_no_car">Aucune voiture n’a été utilisée pour cette recherche.</string>
 
