@@ -23,6 +23,7 @@
     <string name="loading_short">Updating…</string>
     <string name="error_offline">No connection. Check your network, then try again.</string>
     <string name="error_server">The timetable server is not responding. Try again in a moment.</string>
+    <string name="error_no_timetable">No timetable known for this date.</string>
     <string name="updated_at">Updated at %1$s</string>
     <string name="joined_with_dot">%1$s · %2$s</string>
     <string name="route_from_to">%1$s → %2$s</string>
@@ -95,7 +96,7 @@
     <string name="favorites_lines_intro">Only ticked lines appear on the home screen and in alerts for this stop.</string>
     <string name="favorites_lines_towards">to %1$s</string>
     <string name="favorites_lines_none_checked">Tick at least one line.</string>
-    <string name="favorites_lines_error">Could not load the lines. Check your connection and try again.</string>
+    <string name="favorites_lines_error">Could not load the lines.</string>
     <string name="favorites_lines_empty">No upcoming departures at this stop: nothing to choose for now.</string>
     <string name="favorites_lines_filtered">Some lines are hidden</string>
     <string name="favorites_lines_no_departures">No departures on the chosen lines for now</string>
@@ -339,6 +340,7 @@
     <string name="results_edit">Edit this search</string>
     <string name="detail_calendar_add">Add to calendar</string>
     <string name="map_fit_route">Show the whole trip</string>
+    <string name="map_unavailable">The background map could not be loaded.</string>
     <string name="action_done">Done</string>
     <string name="calendar_dialog_hint">One event per vehicle. “Add” opens your calendar on an event that is already filled in: save it there, then come back here for the next one.</string>
     <string name="calendar_dialog_item">%1$d. %2$s</string>

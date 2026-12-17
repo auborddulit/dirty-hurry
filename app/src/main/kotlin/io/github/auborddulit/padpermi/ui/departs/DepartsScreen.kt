@@ -81,7 +81,7 @@ fun DepartsScreen(viewModel: NearbyViewModel, onOpenStop: (Place) -> Unit, onMap
             if (search.query.trim().length >= 2) {
                 Column {
                     when {
-                        search.failed -> ErrorState(offline = true, onRetry = { viewModel.onQuery(search.query) })
+                        search.failed -> ErrorState(cause = search.cause, onRetry = { viewModel.onQuery(search.query) })
                         search.places.isEmpty() && search.loading -> LoadingBanner(stringResource(R.string.loading_search))
                         search.places.isEmpty() -> EmptyState(stringResource(R.string.departures_no_stop))
                         else -> search.places.forEach { place -> PlaceRow(place, onClick = { onOpenStop(place) }) }
@@ -128,7 +128,7 @@ fun DepartsScreen(viewModel: NearbyViewModel, onOpenStop: (Place) -> Unit, onMap
                         NearbyState.Locating -> LoadingBanner(
                             stringResource(R.string.nearby_locating), Modifier.padding(top = 12.dp),
                         )
-                        is NearbyState.Failed -> ErrorState(offline = state.offline, onRetry = { viewModel.load(context) })
+                        is NearbyState.Failed -> ErrorState(cause = state.cause, onRetry = { viewModel.load(context) })
                         is NearbyState.Loaded ->
                             if (state.stops.isEmpty()) {
                                 EmptyState(stringResource(R.string.nearby_empty))

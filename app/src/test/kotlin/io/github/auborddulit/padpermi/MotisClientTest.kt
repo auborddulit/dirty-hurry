@@ -17,7 +17,13 @@ import io.github.auborddulit.padpermi.motis.MotisMapper
 import io.github.auborddulit.padpermi.motis.MatchDto
 import io.github.auborddulit.padpermi.motis.AreaDto
 import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.motis.MotisException
+import io.github.auborddulit.padpermi.motis.errorCause
+import okhttp3.Dns
+import okhttp3.OkHttpClient
+import java.net.InetAddress
+import java.net.UnknownHostException
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -396,13 +402,67 @@ class MotisClientTest {
     }
 
     @Test
-    fun `l'absence de reseau est signalee comme hors connexion`() = runBlocking {
+    fun `un serveur qui refuse la connexion est signale comme injoignable, pas comme hors connexion`() = runBlocking {
         server.shutdown()
         try {
             client.departures("x", "x")
             fail("Une erreur était attendue")
+        } catch (e: MotisException.Unreachable) {
+            assertEquals(ErrorCause.SERVER, e.errorCause)
+        }
+    }
+
+    @Test
+    fun `sans reseau, le nom du serveur ne se resout pas, c'est hors connexion`() = runBlocking {
+        // Ce que fait Android en mode avion : aucune adresse ne se résout.
+        val sansReseau = OkHttpClient.Builder().dns(object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> = throw UnknownHostException("Unable to resolve host")
+        }).build()
+        val offline = MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString(), http = sansReseau)
+        try {
+            offline.departures("x", "x")
+            fail("Une erreur était attendue")
         } catch (e: MotisException.Offline) {
-            // attendu
+            assertEquals(ErrorCause.OFFLINE, e.errorCause)
+        }
+    }
+
+    @Test
+    fun `une erreur 500 est une erreur de serveur`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(500).setBody("""{"error":"internal"}"""))
+        try {
+            client.plan(PlanRequest(sudDeFrance, leVigan, 0, false, ModeFilter.ALL_TRANSIT))
+            fail("Une erreur était attendue")
+        } catch (e: MotisException.Server) {
+            assertEquals(500, e.code)
+            assertEquals(ErrorCause.SERVER, e.errorCause)
+        }
+    }
+
+    @Test
+    fun `une date hors des horaires du serveur est reconnue (erreur 400 enregistree)`() = runBlocking {
+        // Réponse du vrai serveur, le 17 décembre 2026, pour une recherche un an plus tard.
+        server.enqueue(
+            MockResponse().setResponseCode(400)
+                .setBody(javaClass.getResource("/motis/plan_hors_horaires_400.json")!!.readText())
+                .setHeader("Content-Type", "application/json"),
+        )
+        try {
+            client.plan(PlanRequest(sudDeFrance, leVigan, epoch("2027-12-17T08:00:00Z"), false, ModeFilter.ALL_TRANSIT))
+            fail("Une erreur était attendue")
+        } catch (e: MotisException.OutsideTimetable) {
+            assertEquals(ErrorCause.NO_TIMETABLE, e.errorCause)
+        }
+    }
+
+    @Test
+    fun `une autre erreur 400 reste une erreur de serveur`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":"bad request"}"""))
+        try {
+            client.departures("x", "x")
+            fail("Une erreur était attendue")
+        } catch (e: MotisException.Server) {
+            assertEquals(400, e.code)
         }
     }
 

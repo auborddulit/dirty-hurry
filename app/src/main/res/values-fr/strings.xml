@@ -22,6 +22,7 @@
     <string name="loading_short">Mise à jour…</string>
     <string name="error_offline">Pas de connexion. Vérifiez votre réseau, puis réessayez.</string>
     <string name="error_server">Le serveur d’horaires ne répond pas. Réessayez dans un instant.</string>
+    <string name="error_no_timetable">Aucun horaire connu pour cette date.</string>
     <string name="updated_at">Mis à jour à %1$s</string>
     <string name="joined_with_dot">%1$s · %2$s</string>
     <string name="route_from_to">%1$s → %2$s</string>
@@ -95,7 +96,7 @@
     <string name="favorites_lines_intro">Seules les lignes cochées apparaissent à l’accueil et dans les alertes pour cet arrêt.</string>
     <string name="favorites_lines_towards">vers %1$s</string>
     <string name="favorites_lines_none_checked">Cochez au moins une ligne.</string>
-    <string name="favorites_lines_error">Impossible de charger les lignes. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="favorites_lines_error">Impossible de charger les lignes.</string>
     <string name="favorites_lines_empty">Aucun passage à venir à cet arrêt : rien à choisir pour l’instant.</string>
     <string name="favorites_lines_filtered">Certaines lignes sont masquées</string>
     <string name="favorites_lines_no_departures">Aucun passage des lignes choisies pour l’instant</string>
@@ -331,6 +332,7 @@
     <string name="results_edit">Modifier cette recherche</string>
     <string name="detail_calendar_add">Ajouter au calendrier</string>
     <string name="map_fit_route">Voir tout le trajet</string>
+    <string name="map_unavailable">Le fond de carte n’a pas pu se charger.</string>
     <string name="action_done">Terminé</string>
     <string name="calendar_dialog_hint">Un rendez-vous par véhicule. « Ajouter » ouvre votre agenda sur un rendez-vous déjà rempli : il reste à l’enregistrer, puis à revenir ici pour le suivant.</string>
     <string name="calendar_dialog_item">%1$d. %2$s</string>

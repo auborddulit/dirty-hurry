@@ -72,6 +72,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.ui.components.AlertBox
+import io.github.auborddulit.padpermi.ui.components.ErrorState
 import io.github.auborddulit.padpermi.ui.components.LoadingBanner
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.PlaceRow
@@ -266,9 +267,9 @@ fun ItineraireScreen(
                         }
                     }
                     when {
-                        suggestions.failed -> Text(
-                            stringResource(R.string.error_offline),
-                            style = MaterialTheme.typography.bodyMedium,
+                        suggestions.failed -> ErrorState(
+                            cause = suggestions.cause,
+                            onRetry = { viewModel.onText(activeField, activeText) },
                         )
                         suggestions.places.isEmpty() && suggestions.loading -> LoadingBanner(stringResource(R.string.loading_search))
                         suggestions.places.isEmpty() -> Text(
@@ -525,7 +526,12 @@ private fun WhenPanel(dateTime: LocalDateTime?, onChange: (LocalDateTime?) -> Un
                     Text(stringResource(R.string.action_cancel), color = Pad.colors.onSurface)
                 }
             },
-            text = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { TimePicker(state = state) } },
+            // En paysage, le cadran dépasse la hauteur de l'écran : il défile pour garder les boutons atteignables.
+            text = {
+                Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+                    TimePicker(state = state)
+                }
+            },
         )
     }
 }

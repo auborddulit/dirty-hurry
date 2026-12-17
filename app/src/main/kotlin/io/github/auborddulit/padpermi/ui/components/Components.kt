@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
@@ -557,21 +558,38 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Message d'erreur sobre, sans humour, avec le bouton « Réessayer ». */
+/** Phrase qui dit la cause d'une erreur : pas de connexion, serveur injoignable, ou date hors des horaires. */
 @Composable
-fun ErrorState(offline: Boolean, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun errorText(cause: ErrorCause): String = stringResource(
+    when (cause) {
+        ErrorCause.OFFLINE -> R.string.error_offline
+        ErrorCause.SERVER -> R.string.error_server
+        ErrorCause.NO_TIMETABLE -> R.string.error_no_timetable
+    },
+)
+
+/**
+ * Message d'erreur sobre, sans humour, avec le bouton « Réessayer ».
+ * Pour une date hors des horaires, réessayer ne changerait rien : [onEdit], s'il est donné, rouvre la recherche.
+ */
+@Composable
+fun ErrorState(cause: ErrorCause, onRetry: () -> Unit, modifier: Modifier = Modifier, onEdit: (() -> Unit)? = null) {
     Column(
         modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            stringResource(if (offline) R.string.error_offline else R.string.error_server),
+            errorText(cause),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        SecondaryButton(stringResource(R.string.action_retry), onClick = onRetry)
+        if (cause == ErrorCause.NO_TIMETABLE && onEdit != null) {
+            SecondaryButton(stringResource(R.string.results_edit), onClick = onEdit)
+        } else {
+            SecondaryButton(stringResource(R.string.action_retry), onClick = onRetry)
+        }
     }
 }
 

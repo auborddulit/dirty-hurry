@@ -65,15 +65,11 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
         return { store.insertFavoriteStop(stop, index, hidden) }
     }
 
-    /** Lignes et directions qu'on peut cocher pour cet arrêt. Nul si le serveur n'a pas répondu. */
-    suspend fun lineChoices(stop: Place): List<LineChoice>? {
+    /** Lignes et directions qu'on peut cocher pour cet arrêt. Lève une [MotisException] si le serveur n'a pas répondu. */
+    suspend fun lineChoices(stop: Place): List<LineChoice> {
         val id = stop.id ?: return emptyList()
         val hidden = store.hiddenLines.value[stop.key].orEmpty()
-        return try {
-            LineChoices.available(motis.departures(id, stop.name, count = CHOICES_COUNT).departures, hidden)
-        } catch (e: MotisException) {
-            null
-        }
+        return LineChoices.available(motis.departures(id, stop.name, count = CHOICES_COUNT).departures, hidden)
     }
 
     fun setHiddenLines(stop: Place, hidden: List<LineChoice>) = store.setHiddenLines(stop.key, hidden)
@@ -102,6 +98,9 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
                         .filter { it.time >= now - 60 }.take(2)
                 } catch (e: MotisException.Offline) {
                     throw e
+                } catch (e: MotisException.Unreachable) {
+                    // Le serveur ne répond pas : inutile d'attendre le délai pour chaque favori.
+                    throw e
                 } catch (e: MotisException) {
                     // Cet arrêt seul est en erreur : il garde ses derniers horaires connus.
                     failed++
@@ -122,6 +121,9 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
                     tripStates[trip.key] = nextDeparture(trip, now)
                 } catch (e: MotisException.Offline) {
                     throw e
+                } catch (e: MotisException.Unreachable) {
+                    // Le serveur ne répond pas : inutile d'attendre le délai pour chaque favori.
+                    throw e
                 } catch (e: MotisException) {
                     failed++
                     if (asKnown) tripStates[trip.key] = known
@@ -137,6 +139,8 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
             }
         } catch (e: MotisException.Offline) {
             _state.update { it.copy(offline = true, serverError = false) }
+        } catch (e: MotisException.Unreachable) {
+            _state.update { it.copy(offline = false, serverError = true) }
         } finally {
             // Aussi quand la tâche est annulée : l'indicateur ne reste pas allumé.
             _state.update { it.copy(refreshing = false) }
