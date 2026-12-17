@@ -4,6 +4,13 @@
 
 package io.github.auborddulit.padpermi
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import io.github.auborddulit.padpermi.ui.detail.DetailScreen
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +29,7 @@ import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.GeoPoint
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.itineraire.Field
 import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
@@ -155,5 +163,77 @@ class LotGraphiqueTest {
         enTeteDeCarte(ApplicationProvider.getApplicationContext<PadpermiApp>().getString(R.string.nearby_title), null)
         compose.onNodeWithContentDescription("Retour").assertExists()
         capture("61-carte-arrets-en-tete")
+    }
+
+    // ----- Étoile du trajet dans l'en-tête du détail (ticket n° 43)
+
+    private fun afficherDetail(model: TripSearchViewModel, messages: MutableList<String> = mutableListOf()) {
+        compose.setContent {
+            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+                DetailScreen(model, onBack = {}, onMap = {}, onMessage = { messages += it })
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `detail, l'etoile du trajet est dans l'en-tete, en contour puis pleine`() {
+        val model = model()
+        choisirTrajet(model)
+        val messages = mutableListOf<String>()
+        afficherDetail(model, messages)
+        // Plus de bouton « Ajouter aux favoris » en bas ; « Mettre à jour » reste.
+        compose.onNodeWithText("Ajouter aux favoris", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Mettre à jour", useUnmergedTree = true).assertExists()
+        compose.onNodeWithContentDescription("Partager").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Ajouter au calendrier").assertIsDisplayed()
+        capture("62-detail-non-favori")
+
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("Trajet ajouté aux favoris."), messages)
+        assertEquals(1, store.favoriteTrips.value.size)
+        compose.onNodeWithContentDescription("Retirer des favoris").assertIsDisplayed()
+        capture("63-detail-favori")
+
+        compose.onNodeWithContentDescription("Retirer des favoris").performClick()
+        compose.waitForIdle()
+        assertEquals("Trajet retiré des favoris.", messages.last())
+        assertTrue(store.favoriteTrips.value.isEmpty())
+    }
+
+    @Test
+    fun `detail d'un trajet depuis ma position, pas d'etoile`() {
+        val model = TripSearchViewModel(
+            store,
+            MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()),
+            locate = { GeoPoint(42.59, 2.37) },
+        )
+        model.pickPosition(Field.FROM, "Ma position")
+        model.pick(Field.TO, ganges)
+        model.search()
+        attendre { model.results.value is ResultsState.Loaded }
+        model.select((model.results.value as ResultsState.Loaded).itineraries.first())
+        assertFalse(model.canBeFavorite())
+        afficherDetail(model)
+        compose.onNodeWithContentDescription("Partager").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Retirer des favoris").assertDoesNotExist()
+        capture("64-detail-sans-etoile")
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w360dp-h800dp-xxhdpi")
+    fun `detail sur 360 dp a police 200 %, la fleche, l'heure et les trois boutons tiennent sur la ligne`() {
+        RuntimeEnvironment.setFontScale(2f)
+        val model = model()
+        choisirTrajet(model)
+        afficherDetail(model)
+        val back = compose.onNodeWithContentDescription("Retour").fetchSemanticsNode().boundsInRoot
+        listOf("Ajouter aux favoris", "Partager", "Ajouter au calendrier").forEach { label ->
+            val bounds = compose.onNodeWithContentDescription(label).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertEquals("$label sur la ligne de la flèche", back.top, bounds.top, 1f)
+        }
+        capture("65-detail-360-200")
     }
 }

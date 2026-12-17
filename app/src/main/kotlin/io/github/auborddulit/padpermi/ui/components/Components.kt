@@ -185,6 +185,21 @@ fun ScreenHeader(
     }
 }
 
+/**
+ * Étoile de favori d'un en-tête : pleine quand l'élément est en favori, en contour sinon.
+ * Le lecteur d'écran dit l'action : « Ajouter aux favoris » ou « Retirer des favoris ».
+ */
+@Composable
+fun FavoriteStarButton(isFavorite: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier.size(48.dp)) {
+        Icon(
+            if (isFavorite) PadIcons.StarFilled else PadIcons.Star,
+            contentDescription = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
+            tint = Pad.colors.onSurface,
+        )
+    }
+}
+
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(

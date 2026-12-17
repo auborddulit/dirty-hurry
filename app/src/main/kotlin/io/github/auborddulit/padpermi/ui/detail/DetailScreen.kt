@@ -96,11 +96,11 @@ import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.model.VehicleKind
 import io.github.auborddulit.padpermi.ui.components.AlertBox
 import io.github.auborddulit.padpermi.ui.components.LineBadge
+import io.github.auborddulit.padpermi.ui.components.FavoriteStarButton
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.SecondaryButton
 import io.github.auborddulit.padpermi.ui.components.StatusLabel
-import io.github.auborddulit.padpermi.ui.components.TonalButton
 import io.github.auborddulit.padpermi.ui.components.timeColumnWidth
 import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.lineName
@@ -200,6 +200,19 @@ fun DetailScreen(
             onBack = onBack,
             subtitleBelow = true,
             actions = {
+                // Même étoile que pour un arrêt : pleine si le trajet est en favori, en contour sinon.
+                if (viewModel.canBeFavorite()) {
+                    FavoriteStarButton(
+                        isFavorite = isFavorite,
+                        onClick = {
+                            when (viewModel.toggleFavorite(itinerary)) {
+                                true -> onMessage(added)
+                                false -> onMessage(removed)
+                                null -> Unit
+                            }
+                        },
+                    )
+                }
                 IconButton(
                     onClick = { TripExport.share(context, TripExport.shareText(context, itinerary, fromName, toName)) },
                     modifier = Modifier.size(48.dp),
@@ -260,27 +273,13 @@ fun DetailScreen(
                     )
                 }
 
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    // Le tirer vers le bas a toujours son bouton, pour qui ne peut pas faire ce geste.
-                    SecondaryButton(stringResource(R.string.detail_refresh), onClick = ::refresh, icon = PadIcons.Refresh)
-                    if (viewModel.canBeFavorite()) {
-                        TonalButton(
-                            stringResource(if (isFavorite) R.string.favorite_in else R.string.favorite_add),
-                            onClick = {
-                                when (viewModel.toggleFavorite(itinerary)) {
-                                    true -> onMessage(added)
-                                    false -> onMessage(removed)
-                                    null -> Unit
-                                }
-                            },
-                            icon = PadIcons.Star,
-                        )
-                    }
-                }
+                // Le tirer vers le bas a toujours son bouton, pour qui ne peut pas faire ce geste.
+                SecondaryButton(
+                    stringResource(R.string.detail_refresh),
+                    onClick = ::refresh,
+                    icon = PadIcons.Refresh,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
             }
         }
     }
