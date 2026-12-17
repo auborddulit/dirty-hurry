@@ -489,7 +489,8 @@ class ParcoursTest {
 
     @Test
     fun `une gare au nom incertain laisse le choix a l'utilisateur`() {
-        val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=2026-12-20T18:30&sens=partir"
+        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Où allez-vous ?")
             // Aucun arrêt ne porte exactement ce nom : la liste s'affiche, Padpermi ne choisit pas seul.
