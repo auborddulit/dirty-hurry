@@ -101,6 +101,7 @@ import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.SecondaryButton
 import io.github.auborddulit.padpermi.ui.components.StatusLabel
 import io.github.auborddulit.padpermi.ui.components.TonalButton
+import io.github.auborddulit.padpermi.ui.components.timeColumnWidth
 import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.lineName
 import io.github.auborddulit.padpermi.ui.components.statusColor
@@ -475,11 +476,15 @@ private fun TimelineStep(
         }
         // Fin du trait jusqu'à l'étape suivante.
         Row(Modifier.height(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Spacer(Modifier.width(48.dp))
+            Spacer(Modifier.width(detailTimeWidth()))
             Box(Modifier.width(26.dp).fillMaxHeight().padding(bottom = 2.dp).drawBehind { transitRail(c.onSurface) })
         }
     }
 }
+
+/** Colonne des heures du détail, la même pour chaque ligne de la frise : mesurée sur la plus grande des heures. */
+@Composable
+private fun detailTimeWidth() = timeColumnWidth(MaterialTheme.typography.titleMedium)
 
 /** Trait plein d'une étape en transport, sur toute la hauteur de la case. */
 private fun DrawScope.transitRail(color: Color) {
@@ -500,7 +505,7 @@ private fun StopPassRow(stop: StopPass) {
             Formats.hourMinute(stop.time),
             style = MaterialTheme.typography.bodyMedium,
             color = c.onSurfaceVariant,
-            modifier = Modifier.width(48.dp),
+            modifier = Modifier.width(detailTimeWidth()),
         )
         Box(
             Modifier.width(26.dp).fillMaxHeight().drawBehind {
@@ -527,7 +532,7 @@ private fun HereRow(text: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Spacer(Modifier.width(48.dp))
+        Spacer(Modifier.width(detailTimeWidth()))
         Box(
             Modifier.width(26.dp).fillMaxHeight().drawBehind {
                 transitRail(c.onSurface)
@@ -599,7 +604,7 @@ private fun TimelineRow(
 ) {
     val c = Pad.colors
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(time, style = MaterialTheme.typography.titleMedium, color = timeColor, modifier = Modifier.width(48.dp))
+        Text(time, style = MaterialTheme.typography.titleMedium, color = timeColor, modifier = Modifier.width(detailTimeWidth()))
         Column(Modifier.width(26.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier

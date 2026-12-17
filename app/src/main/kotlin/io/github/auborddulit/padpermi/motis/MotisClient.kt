@@ -25,15 +25,35 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.net.NoRouteToHostException
+import java.net.SocketException
+import java.net.UnknownHostException
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
-/** Erreurs présentées à l'utilisateur : pas de réseau, ou serveur en difficulté. */
+/** Erreurs présentées à l'utilisateur : pas de réseau, serveur en difficulté, ou date hors des horaires connus. */
 sealed class MotisException(message: String, cause: Throwable? = null) : Exception(message, cause) {
+    /** Le téléphone n'a pas de réseau : le nom du serveur ne se résout pas, ou aucune route ne sort. */
     class Offline(cause: Throwable) : MotisException("offline", cause)
+
+    /** Le téléphone a du réseau, mais le serveur ne répond pas (refus, délai dépassé, coupure). */
+    class Unreachable(cause: Throwable) : MotisException("unreachable", cause)
     class Server(val code: Int) : MotisException("server $code")
+
+    /** La date demandée sort des horaires chargés par le serveur (erreur 400, vue à un an de date). */
+    class OutsideTimetable : MotisException("outside timetable")
     class Format(cause: Throwable) : MotisException("format", cause)
 }
+
+/** Ce que l'écran dit d'une erreur. */
+enum class ErrorCause { OFFLINE, SERVER, NO_TIMETABLE }
+
+val MotisException.errorCause: ErrorCause
+    get() = when (this) {
+        is MotisException.Offline -> ErrorCause.OFFLINE
+        is MotisException.OutsideTimetable -> ErrorCause.NO_TIMETABLE
+        else -> ErrorCause.SERVER
+    }
 
 /**
  * Accès au serveur de calcul MOTIS. Chemins et paramètres suivent la version 6 des appels
@@ -228,12 +248,26 @@ class MotisClient(
         val request = Request.Builder().url(url).header("User-Agent", userAgent).header("Accept", "application/json").build()
         try {
             http.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw MotisException.Server(response.code)
+                if (!response.isSuccessful) {
+                    val body = runCatching { response.body?.string() }.getOrNull().orEmpty()
+                    if (response.code == 400 && OUTSIDE_TIMETABLE in body) throw MotisException.OutsideTimetable()
+                    throw MotisException.Server(response.code)
+                }
                 response.body?.string() ?: throw MotisException.Server(response.code)
             }
         } catch (e: IOException) {
-            throw MotisException.Offline(e)
+            throw if (noNetwork(e)) MotisException.Offline(e) else MotisException.Unreachable(e)
         }
+    }
+
+    /**
+     * Sans réseau, Android ne résout aucun nom (UnknownHostException) ou ne trouve aucune route.
+     * Tout autre échec (refus, délai dépassé, coupure) vient du serveur ou du chemin jusqu'à lui.
+     * On lit l'erreur plutôt que l'état du réseau du téléphone, ce qui demanderait une autorisation de plus.
+     */
+    private fun noNetwork(e: IOException): Boolean = generateSequence<Throwable>(e) { it.cause }.any {
+        it is UnknownHostException || it is NoRouteToHostException ||
+            (it is SocketException && it.message.orEmpty().let { m -> "ENETUNREACH" in m || "Network is unreachable" in m })
     }
 
     private inline fun <reified T> decode(body: String): T = try {
@@ -242,5 +276,10 @@ class MotisClient(
         throw MotisException.Format(e)
     } catch (e: IllegalArgumentException) {
         throw MotisException.Format(e)
+    }
+
+    private companion object {
+        /** Morceau du message d'erreur du serveur (champ `error`) pour une date hors de ses horaires. */
+        const val OUTSIDE_TIMETABLE = "outside of loaded timetable window"
     }
 }

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +29,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.motis.ErrorCause
+import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ErrorState
 import io.github.auborddulit.padpermi.ui.components.LoadingList
@@ -98,9 +105,12 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                 ResultsState.Idle, ResultsState.Loading -> LoadingList(stringResource(R.string.loading_search)) {
                     TripCardPlaceholders()
                 }
-                is ResultsState.Failed -> ErrorState(offline = state.offline, onRetry = viewModel::search)
+                // Les deux messages défilent : en paysage ou à grande police, le bouton reste atteignable.
+                is ResultsState.Failed -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    ErrorState(cause = state.cause, onRetry = viewModel::search, onEdit = onEdit)
+                }
                 ResultsState.NoPosition -> Column(
-                    Modifier.fillMaxSize().padding(16.dp),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -162,8 +172,23 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                             }
                         }
                         item { returnButton() }
-                        if (state.pageFailed) {
-                            item { Text(stringResource(R.string.error_offline), style = MaterialTheme.typography.bodyMedium) }
+                        val pageError = state.pageError
+                        if (pageError != null) {
+                            item {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        errorText(pageError.cause),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                    )
+                                    if (pageError.cause != ErrorCause.NO_TIMETABLE) {
+                                        TonalButton(
+                                            stringResource(R.string.action_retry),
+                                            onClick = { viewModel.loadMore(earlier = pageError.earlier) },
+                                        )
+                                    }
+                                }
+                            }
                         }
                         item {
                             Text(

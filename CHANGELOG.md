@@ -4,6 +4,9 @@
 
 ### Français
 
+- Affichage : avec la police du téléphone agrandie (jusqu'à 200 %), les heures, les numéros de ligne, le résumé de la carte du trajet, l'état des trajets proposés et les boutons à choix ne sont plus coupés ni rognés. En paysage, les messages d'erreur et le choix de l'heure défilent pour garder leurs boutons. À taille normale, rien ne change.
+- Messages d'erreur : « Pas de connexion » n'apparaît plus quand c'est le serveur qui ne répond pas ; chaque message a son bouton « Réessayer » (suggestions de recherche, « Trajets plus tôt / plus tard », « Lignes à afficher »). Une date trop lointaine pour le serveur affiche « Aucun horaire connu pour cette date. ».
+- Carte : un encadré prévient quand le fond de carte ne se charge pas. Si le téléphone est réglé pour supprimer les animations, la carte se déplace sans glisser.
 - Trajets proposés : « Mettre à jour » dans le détail ne peut plus faire planter la liste au retour (un trajet à pied et un trajet à vélo étaient pris l'un pour l'autre). Une page « Trajets plus tôt / plus tard » qui arrive après une nouvelle recherche (« Trajet retour ») est ignorée au lieu de remplacer les nouveaux trajets. Si Android a fermé l'app en arrière-plan, la liste rouvre la recherche au lieu d'afficher « Recherche en cours… » sans fin.
 - Lien de The French Tchou : si l'heure reçue est déjà passée, Padpermi le dit (« il est 08:47 ») et ne cherche rien tout seul ; le bouton « Partir maintenant » lance la recherche à l'heure actuelle. Si la gare demandée est inconnue du serveur, un encadré l'explique et laisse corriger le nom, l'heure restant remplie.
 - Accueil : un favori que le serveur n'arrive pas à renseigner ne bloque plus la mise à jour des autres ; il garde ses derniers horaires. Un trajet favori sans départ trouvé n'est plus recalculé toutes les 30 secondes, mais seulement avec les autres trajets (environ toutes les 2 minutes).
@@ -36,6 +39,9 @@
 
 ### English
 
+- Display: with the phone's text size enlarged (up to 200%), times, line numbers, the trip map summary, the status of suggested trips and choice buttons are no longer cut off. In landscape, error messages and the time picker scroll so that their buttons stay reachable. At normal size, nothing changes.
+- Error messages: “No connection” no longer appears when it is the server that does not respond; each message has its “Try again” button (search suggestions, “Earlier / Later trips”, “Lines to show”). A date too far ahead for the server shows “No timetable known for this date.”
+- Map: a box tells you when the background map cannot be loaded. If the phone is set to remove animations, the map moves without sliding.
 - Suggested trips: “Update” in the trip details can no longer make the list crash when going back (a walking trip and a cycling trip were mistaken for each other). An “Earlier / Later trips” page that arrives after a new search (“Return trip”) is ignored instead of replacing the new trips. If Android closed the app in the background, the list reopens the search instead of showing “Searching…” forever.
 - Link from The French Tchou: if the time received has already passed, Padpermi says so (“it is 08:47”) and searches nothing by itself; the “Depart now” button searches from the current time. If the requested station is unknown to the server, a box explains it and lets you correct the name, with the time kept.
 - Home: a favourite the server cannot answer for no longer blocks the others from updating; it keeps its last known times. A favourite trip with no departure found is no longer recalculated every 30 seconds, only along with the other trips (about every 2 minutes).

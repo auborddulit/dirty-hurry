@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,7 +47,9 @@ import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.StopBoard
 import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.motis.MotisException
+import io.github.auborddulit.padpermi.motis.errorCause
 import io.github.auborddulit.padpermi.ui.components.AlertBox
 import io.github.auborddulit.padpermi.ui.components.CheckChip
 import io.github.auborddulit.padpermi.ui.components.DepartureRow
@@ -75,7 +78,7 @@ data class StopState(
     val updatedAt: Long = 0,
     val loading: Boolean = true,
     val failed: Boolean = false,
-    val offline: Boolean = false,
+    val cause: ErrorCause = ErrorCause.SERVER,
     /** Null : toutes les lignes. */
     val selectedLine: String? = null,
 )
@@ -90,10 +93,10 @@ class StopViewModel(val stop: Place, private val store: Store, private val motis
         try {
             val board = motis.departures(id, stop.name)
             _state.update {
-                it.copy(board = board, updatedAt = System.currentTimeMillis() / 1000, loading = false, failed = false, offline = false)
+                it.copy(board = board, updatedAt = System.currentTimeMillis() / 1000, loading = false, failed = false)
             }
         } catch (e: MotisException) {
-            _state.update { it.copy(loading = false, failed = true, offline = e is MotisException.Offline) }
+            _state.update { it.copy(loading = false, failed = true, cause = e.errorCause) }
         }
     }
 
@@ -156,7 +159,7 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
                 )
                 val subtitle = when {
                     state.updatedAt > 0 && state.failed -> stringResource(
-                        if (state.offline) R.string.stop_offline_updated else R.string.stop_error_updated,
+                        if (state.cause == ErrorCause.OFFLINE) R.string.stop_offline_updated else R.string.stop_error_updated,
                         Formats.hourMinute(state.updatedAt),
                     )
                     state.updatedAt > 0 -> stringResource(R.string.updated_at, Formats.hourMinute(state.updatedAt))
@@ -186,7 +189,10 @@ fun ArretScreen(viewModel: StopViewModel, onBack: () -> Unit, onMessage: (String
                 phase == PHASE_LOADING -> LoadingList(stringResource(R.string.loading_departures)) {
                     DepartureRowPlaceholders()
                 }
-                phase == PHASE_ERROR || board == null -> ErrorState(offline = state.offline, onRetry = { scope.launch { viewModel.refresh() } })
+                // En paysage ou à grande police, l'en-tête prend de la place : le message défile pour garder « Réessayer ».
+                phase == PHASE_ERROR || board == null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    ErrorState(cause = state.cause, onRetry = { scope.launch { viewModel.refresh() } })
+                }
                 else -> LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),

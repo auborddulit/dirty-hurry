@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -89,6 +90,7 @@ import io.github.auborddulit.padpermi.ui.components.itineraryStatusText
 import io.github.auborddulit.padpermi.ui.components.kindName
 import io.github.auborddulit.padpermi.ui.components.lineName
 import io.github.auborddulit.padpermi.ui.components.statusColor
+import io.github.auborddulit.padpermi.ui.components.timeColumnWidth
 import io.github.auborddulit.padpermi.ui.components.transfersText
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
@@ -241,7 +243,8 @@ fun TripStepsPanel(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                // Hauteur minimale, pas fixe : à grande police, le résumé grandit au lieu d'être rogné.
+                .heightIn(min = 48.dp)
                 .clickable(onClick = onToggle, role = Role.Button)
                 .pointerInput(Unit) {
                     var total = 0f
@@ -254,8 +257,8 @@ fun TripStepsPanel(
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(Modifier.padding(top = 8.dp).width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.outline))
-            Row(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp),
+            FlowRow(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
@@ -330,11 +333,11 @@ private fun StepRow(
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        val timeStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
         Text(
             time,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.width(48.dp).padding(top = 8.dp),
+            style = timeStyle,
+            modifier = Modifier.width(timeColumnWidth(timeStyle)).padding(top = 8.dp),
         )
         Canvas(Modifier.width(14.dp).fillMaxHeight()) {
             val x = size.width / 2

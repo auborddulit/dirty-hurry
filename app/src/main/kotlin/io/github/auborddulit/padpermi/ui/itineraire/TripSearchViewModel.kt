@@ -24,7 +24,9 @@ import io.github.auborddulit.padpermi.model.SearchLink
 import io.github.auborddulit.padpermi.model.SearchLinks
 import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.motis.MotisException
+import io.github.auborddulit.padpermi.motis.errorCause
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,6 +80,7 @@ data class Suggestions(
     val loading: Boolean = false,
     val places: List<Place> = emptyList(),
     val failed: Boolean = false,
+    val cause: ErrorCause = ErrorCause.SERVER,
 )
 
 sealed interface ResultsState {
@@ -86,7 +89,7 @@ sealed interface ResultsState {
 
     /** « Ma position » est demandée, mais le téléphone n'a pas pu la donner. */
     data object NoPosition : ResultsState
-    data class Failed(val offline: Boolean) : ResultsState
+    data class Failed(val cause: ErrorCause) : ResultsState
     data class Loaded(
         val itineraries: List<Itinerary>,
         val previousCursor: String?,
@@ -95,9 +98,13 @@ sealed interface ResultsState {
         val longWalk: Boolean = false,
         val loadingEarlier: Boolean = false,
         val loadingLater: Boolean = false,
-        val pageFailed: Boolean = false,
+        /** La dernière page « plus tôt » ou « plus tard » n'a pas pu venir. */
+        val pageError: PageError? = null,
     ) : ResultsState
 }
+
+/** Page « plus tôt » ([earlier]) ou « plus tard » restée sans réponse, et pourquoi. */
+data class PageError(val cause: ErrorCause, val earlier: Boolean)
 
 /** Recherche d'itinéraire, partagée par les écrans Recherche, Trajets proposés, Détail et Carte du trajet. */
 /** Départs suivants d'une étape : en cours de demande, reçus, ou sans réponse du serveur. */
@@ -201,7 +208,7 @@ class TripSearchViewModel(
                 // « Passer par » n'accepte qu'un arrêt : le serveur ne sait pas passer par une adresse.
                 Suggestions(field, places = motis.searchPlaces(text.trim(), stopsOnly = field == Field.VIA))
             } catch (e: MotisException) {
-                Suggestions(field, failed = true)
+                Suggestions(field, failed = true, cause = e.errorCause)
             }
         }
     }
@@ -329,7 +336,7 @@ class TripSearchViewModel(
                     }
                 } catch (e: MotisException) {
                     linkChoices = emptyMap()
-                    _suggestions.value = Suggestions(field, failed = true)
+                    _suggestions.value = Suggestions(field, failed = true, cause = e.errorCause)
                     return@launch
                 }
             }
@@ -381,7 +388,7 @@ class TripSearchViewModel(
                     result.itineraries, result.previousCursor, result.nextCursor, longWalk = result.longWalk,
                 )
             } catch (e: MotisException) {
-                _results.value = ResultsState.Failed(offline = e is MotisException.Offline)
+                _results.value = ResultsState.Failed(e.errorCause)
             } catch (e: NoPositionException) {
                 _request.value = null
                 _results.value = ResultsState.NoPosition
@@ -433,7 +440,7 @@ class TripSearchViewModel(
         val request = _request.value ?: return
         val cursor = (if (earlier) loaded.previousCursor else loaded.nextCursor) ?: return
         if (loaded.loadingEarlier || loaded.loadingLater) return
-        _results.value = loaded.copy(loadingEarlier = earlier, loadingLater = !earlier, pageFailed = false)
+        _results.value = loaded.copy(loadingEarlier = earlier, loadingLater = !earlier, pageError = null)
         pageJob = viewModelScope.launch {
             try {
                 val page = motis.plan(request, pageCursor = cursor, longWalk = loaded.longWalk)
@@ -447,7 +454,7 @@ class TripSearchViewModel(
                     nextCursor = if (earlier) loaded.nextCursor else page.nextCursor,
                 )
             } catch (e: MotisException) {
-                if (_request.value === request) _results.value = loaded.copy(pageFailed = true)
+                if (_request.value === request) _results.value = loaded.copy(pageError = PageError(e.errorCause, earlier))
             }
         }
     }

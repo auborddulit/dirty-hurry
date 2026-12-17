@@ -39,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,8 +48,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -62,6 +65,11 @@ import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.LineChoice
 import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.motis.ErrorCause
+import io.github.auborddulit.padpermi.motis.MotisException
+import io.github.auborddulit.padpermi.motis.errorCause
+import io.github.auborddulit.padpermi.ui.components.TonalButton
+import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ItineraryStatusLabel
@@ -427,22 +435,27 @@ private fun FavoriteStopCard(
 private fun LineChoiceDialog(
     stop: Place,
     hidden: List<LineChoice>,
-    load: suspend () -> List<LineChoice>?,
+    load: suspend () -> List<LineChoice>,
     onSave: (List<LineChoice>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val c = Pad.colors
     var choices by remember { mutableStateOf<List<LineChoice>?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<ErrorCause?>(null) }
     var unchecked by remember { mutableStateOf(hidden.map { it.key }.toSet()) }
+    // « Réessayer » augmente ce compteur, ce qui relance la demande.
+    var attempt by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(stop.key) {
-        val loaded = load()
-        choices = loaded
-        failed = loaded == null
+    LaunchedEffect(stop.key, attempt) {
+        try {
+            choices = load()
+        } catch (e: MotisException) {
+            failure = e.errorCause
+        }
     }
 
     val list = choices
+    val error = failure
     val canSave = list != null && list.isNotEmpty() && list.any { it.key !in unchecked }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -460,7 +473,18 @@ private fun LineChoiceDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stop.name, style = MaterialTheme.typography.titleMedium)
                 when {
-                    failed -> Text(stringResource(R.string.favorites_lines_error), style = MaterialTheme.typography.bodyMedium)
+                    error != null -> {
+                        Text(
+                            stringResource(R.string.favorites_lines_error) + " " + errorText(error),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                        TonalButton(stringResource(R.string.action_retry), onClick = {
+                            failure = null
+                            choices = null
+                            attempt++
+                        })
+                    }
                     list == null -> Text(
                         stringResource(R.string.loading_short),
                         style = MaterialTheme.typography.bodyMedium,

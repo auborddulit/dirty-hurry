@@ -65,14 +65,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
@@ -178,6 +184,23 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+// ----- Colonne des heures
+
+/**
+ * Largeur de la colonne des heures d'une frise : 48 dp, ou davantage quand la police agrandie du téléphone
+ * ne loge plus « 00:00 » sur une ligne. Mesurée sur un modèle plutôt que sur chaque heure, pour que toutes
+ * les lignes d'une frise gardent la même largeur et que le trait reste aligné.
+ */
+@Composable
+fun timeColumnWidth(style: TextStyle, minWidth: Dp = 48.dp): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val measured = remember(style, density, measurer) {
+        with(density) { measurer.measure("00:00", style, maxLines = 1, softWrap = false).size.width.toDp() }
+    }
+    return maxOf(minWidth, measured)
+}
+
 // ----- Pastille de ligne
 
 /**
@@ -194,8 +217,7 @@ fun LineBadge(line: Line?, kind: VehicleKind = line?.kind ?: VehicleKind.OTHER, 
     if (filled) {
         Box(
             modifier
-                .defaultMinSize(minWidth = 40.dp)
-                .height(24.dp)
+                .defaultMinSize(minWidth = 40.dp, minHeight = 24.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(c.onSurface)
                 .padding(horizontal = 8.dp)
@@ -207,7 +229,7 @@ fun LineBadge(line: Line?, kind: VehicleKind = line?.kind ?: VehicleKind.OTHER, 
     } else {
         Box(
             modifier
-                .height(24.dp)
+                .heightIn(min = 24.dp)
                 .border(1.dp, c.outline, RoundedCornerShape(12.dp))
                 .padding(horizontal = 8.dp)
                 .clearAndSetSemantics { contentDescription = spoken },
@@ -460,7 +482,7 @@ fun TripCard(
             Text(durationText(itinerary.durationSeconds), style = MaterialTheme.typography.labelLarge)
         }
         LegBadges(summaryLegs(itinerary))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SideOrBelow(gap = 8.dp) {
             val day = Formats.dayOffset(itinerary.start, now)
             Text(
                 if (day == 0) transfersText(itinerary.transfers)
@@ -468,11 +490,41 @@ fun TripCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.onSurfaceVariant,
             )
-            ItineraryStatusLabel(status, Modifier.weight(1f))
+            ItineraryStatusLabel(status)
         }
         if (labels.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 labels.forEach { OutlineChip(it) }
+            }
+        }
+    }
+}
+
+/**
+ * Deux éléments sur une ligne, le second dans la place qui reste à droite (comme un `Row` où il a `weight(1f)`).
+ * Quand cette place ne loge même plus son mot le plus long (police agrandie), le second passe dessous,
+ * sur toute la largeur, au lieu d'être écrasé lettre par lettre.
+ */
+@Composable
+fun SideOrBelow(gap: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        require(measurables.size == 2) { "SideOrBelow attend deux éléments" }
+        val (first, second) = measurables
+        val width = constraints.maxWidth
+        val firstPlaceable = first.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val left = width - firstPlaceable.width - gap.roundToPx()
+        if (left > 0 && left >= second.minIntrinsicWidth(constraints.maxHeight)) {
+            val secondPlaceable = second.measure(Constraints(minWidth = left, maxWidth = left))
+            val height = maxOf(firstPlaceable.height, secondPlaceable.height)
+            layout(width, height) {
+                firstPlaceable.place(0, (height - firstPlaceable.height) / 2)
+                secondPlaceable.place(width - left, (height - secondPlaceable.height) / 2)
+            }
+        } else {
+            val secondPlaceable = second.measure(Constraints(minWidth = width, maxWidth = width))
+            layout(width, firstPlaceable.height + secondPlaceable.height) {
+                firstPlaceable.place(0, 0)
+                secondPlaceable.place(0, firstPlaceable.height)
             }
         }
     }
@@ -557,21 +609,38 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Message d'erreur sobre, sans humour, avec le bouton « Réessayer ». */
+/** Phrase qui dit la cause d'une erreur : pas de connexion, serveur injoignable, ou date hors des horaires. */
 @Composable
-fun ErrorState(offline: Boolean, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun errorText(cause: ErrorCause): String = stringResource(
+    when (cause) {
+        ErrorCause.OFFLINE -> R.string.error_offline
+        ErrorCause.SERVER -> R.string.error_server
+        ErrorCause.NO_TIMETABLE -> R.string.error_no_timetable
+    },
+)
+
+/**
+ * Message d'erreur sobre, sans humour, avec le bouton « Réessayer ».
+ * Pour une date hors des horaires, réessayer ne changerait rien : [onEdit], s'il est donné, rouvre la recherche.
+ */
+@Composable
+fun ErrorState(cause: ErrorCause, onRetry: () -> Unit, modifier: Modifier = Modifier, onEdit: (() -> Unit)? = null) {
     Column(
         modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            stringResource(if (offline) R.string.error_offline else R.string.error_server),
+            errorText(cause),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        SecondaryButton(stringResource(R.string.action_retry), onClick = onRetry)
+        if (cause == ErrorCause.NO_TIMETABLE && onEdit != null) {
+            SecondaryButton(stringResource(R.string.results_edit), onClick = onEdit)
+        } else {
+            SecondaryButton(stringResource(R.string.action_retry), onClick = onRetry)
+        }
     }
 }
 
@@ -715,7 +784,8 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
                 },
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                // Pas de limite de lignes : à grande police, le libellé passe à la ligne plutôt que d'être coupé.
+                Text(label, style = MaterialTheme.typography.labelLarge)
             }
         }
     }

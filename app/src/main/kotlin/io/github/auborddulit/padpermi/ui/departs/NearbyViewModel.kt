@@ -14,7 +14,9 @@ import io.github.auborddulit.padpermi.model.GeoPoint
 import io.github.auborddulit.padpermi.model.NearbyStop
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.motis.MotisException
+import io.github.auborddulit.padpermi.motis.errorCause
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -33,7 +35,7 @@ sealed interface NearbyState {
     data object LocationOff : NearbyState
     data object Locating : NearbyState
     data object NoPosition : NearbyState
-    data class Failed(val offline: Boolean) : NearbyState
+    data class Failed(val cause: ErrorCause) : NearbyState
     data class Loaded(val position: GeoPoint, val stops: List<NearbyStop>, val selectedKey: String?) : NearbyState
 }
 
@@ -42,6 +44,7 @@ data class StopSearch(
     val loading: Boolean = false,
     val places: List<Place> = emptyList(),
     val failed: Boolean = false,
+    val cause: ErrorCause = ErrorCause.SERVER,
 )
 
 /** Arrêts autour de moi et recherche d'un arrêt par son nom. Partagé avec la carte des arrêts proches. */
@@ -67,7 +70,7 @@ class NearbyViewModel(private val store: Store, private val motis: MotisClient) 
             _search.value = try {
                 StopSearch(query, places = motis.searchPlaces(query.trim(), stopsOnly = true))
             } catch (e: MotisException) {
-                StopSearch(query, failed = true)
+                StopSearch(query, failed = true, cause = e.errorCause)
             }
         }
     }
@@ -111,7 +114,7 @@ class NearbyViewModel(private val store: Store, private val motis: MotisClient) 
                 _nearby.value = NearbyState.Loaded(position, stops, stops.firstOrNull()?.place?.key)
                 loadLines(stops)
             } catch (e: MotisException) {
-                _nearby.value = NearbyState.Failed(offline = e is MotisException.Offline)
+                _nearby.value = NearbyState.Failed(e.errorCause)
             }
         }
     }
