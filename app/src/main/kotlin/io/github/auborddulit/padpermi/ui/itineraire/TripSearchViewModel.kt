@@ -522,9 +522,14 @@ class TripSearchViewModel(
         )
     }
 
-    /** Ce qui permet de reconnaître le même trajet dans une nouvelle réponse : ses véhicules et leurs heures prévues. */
-    private fun signature(itinerary: Itinerary): String = itinerary.legs.filter { it.isTransit }
-        .joinToString("|") { (it.tripId ?: it.line?.label.orEmpty()) + "@" + it.scheduledStart }
+    /**
+     * Ce qui permet de reconnaître le même trajet dans une nouvelle réponse : ses véhicules et leurs heures prévues,
+     * et la façon de faire chaque bout sans véhicule (à pied ou à vélo). Sans ces derniers, un trajet tout à pied et
+     * un trajet tout à vélo, ou le même car rejoint à pied ou à vélo, se confondraient.
+     */
+    private fun signature(itinerary: Itinerary): String = itinerary.legs.joinToString("|") {
+        if (it.isTransit) (it.tripId ?: it.line?.label.orEmpty()) + "@" + it.scheduledStart else it.kind.name
+    }
 
     /** Redemande au serveur le trajet ouvert, pour ses retards et ses voies du moment. */
     suspend fun refreshSelected(): RefreshOutcome {
@@ -544,7 +549,9 @@ class TripSearchViewModel(
             _nextDepartures.value = emptyMap()
             _updatedAt.value = System.currentTimeMillis() / 1000
             if (loaded != null) {
-                _results.value = loaded.copy(itineraries = loaded.itineraries.map { if (signature(it) == wanted) fresh else it })
+                // Seul le trajet ouvert est remplacé ; un identifiant ne doit jamais figurer deux fois dans la liste.
+                val itineraries = loaded.itineraries.map { if (it.id == itinerary.id) fresh else it }.distinctBy { it.id }
+                _results.value = loaded.copy(itineraries = itineraries)
             }
             return RefreshOutcome.UPDATED
         } catch (e: MotisException) {
