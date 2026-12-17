@@ -76,7 +76,10 @@
     <string name="favorites_trips">Routes</string>
     <string name="favorites_stops">Stops</string>
     <string name="favorites_new_itinerary">New route</string>
-    <string name="favorites_empty">No favourites yet. Search for a route or a stop, then add it here.</string>
+    <string name="favorites_empty_title">No favourites yet</string>
+    <string name="favorites_empty_text">Your saved routes and stops appear here, with their next departures.</string>
+    <string name="favorites_empty_how">To save one: tap the star at the top of a stop or a route.</string>
+    <string name="favorites_find_stop">Find a stop</string>
     <string name="favorites_offline">No connection: these are the last known times.</string>
     <string name="favorites_server_error">Server unreachable: these are the last known times.</string>
     <string name="favorites_trip_times">Departs %1$s · arrives %2$s</string>

@@ -9,6 +9,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.auborddulit.padpermi.ui.detail.DetailScreen
 import org.junit.Assert.assertEquals
+import androidx.compose.material3.Surface
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertCountEquals
+import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
+import io.github.auborddulit.padpermi.ui.favoris.FavorisScreen
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import androidx.compose.foundation.layout.padding
@@ -63,6 +68,7 @@ import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.itineraire.Field
 import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
+import io.github.auborddulit.padpermi.ui.theme.Pad
 import io.github.auborddulit.padpermi.ui.theme.PadpermiTheme
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -504,5 +510,53 @@ class LotGraphiqueTest {
         compose.onAllNodes(day, useUnmergedTree = true)[0].assertIsDisplayed()
         compose.onNode(hasText("OK") and hasClickAction()).assertIsDisplayed()
         captureScreenRoboImage("build/captures/79-calendrier-paysage-defile.png")
+    }
+
+    // ----- Accueil vide (ticket n° 40)
+
+    private fun afficherAccueilVide(theme: ThemeChoice, onFindStop: () -> Unit = {}) {
+        val home = HomeViewModel(store, MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()))
+        compose.setContent {
+            PadpermiTheme(theme = theme) {
+                // Fond et couleur du texte viennent d'ordinaire du cadre de l'app (Scaffold), absent ici.
+                Surface(Modifier.fillMaxSize(), color = Pad.colors.surface, contentColor = Pad.colors.onSurface) {
+                FavorisScreen(
+                    viewModel = home,
+                    onOpenTrip = {},
+                    onOpenStop = {},
+                    onOpenPlace = {},
+                    onNewItinerary = {},
+                    onFindStop = onFindStop,
+                    onSettings = {},
+                    onMessage = {},
+                    onRemoved = { _, _ -> },
+                )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `l'accueil vide dit quoi faire et mene aux arrets`() {
+        var opened = 0
+        afficherAccueilVide(ThemeChoice.LIGHT) { opened++ }
+        compose.onNodeWithText("Aucun favori pour l’instant", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Vos trajets et arrêts enregistrés s’affichent ici, avec leurs prochains départs.", useUnmergedTree = true)
+            .assertIsDisplayed()
+        // Depuis le ticket n° 43, on enregistre un trajet par son étoile : plus de bouton « Ajouter aux favoris » à citer.
+        compose.onNodeWithText("Pour enregistrer : touchez l’étoile en haut d’un arrêt ou d’un trajet.", useUnmergedTree = true)
+            .assertIsDisplayed()
+        compose.onAllNodesWithText("Ajouter aux favoris", substring = true, useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithText("Nouvel itinéraire", useUnmergedTree = true).assertIsDisplayed()
+        capture("80-accueil-vide-clair")
+        compose.onNode(hasText("Trouver un arrêt") and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `l'accueil vide en theme sombre`() {
+        afficherAccueilVide(ThemeChoice.DARK)
+        compose.onNodeWithText("Aucun favori pour l’instant", useUnmergedTree = true).assertIsDisplayed()
+        capture("81-accueil-vide-sombre")
     }
 }

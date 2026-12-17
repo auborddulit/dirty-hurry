@@ -181,6 +181,7 @@ fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Un
                             }
                         },
                         onNewItinerary = { nav.openTab(Routes.ITINERAIRE) },
+                        onFindStop = { nav.openTab(Routes.DEPARTS) },
                         onSettings = { nav.navigate(Routes.REGLAGES) },
                         onMessage = showMessage,
                         onRemoved = { message, undo ->

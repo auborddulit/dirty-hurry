@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -764,19 +765,44 @@ fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EmptyState(text: String, modifier: Modifier = Modifier) {
+fun EmptyState(
+    text: String,
+    modifier: Modifier = Modifier,
+    /** Titre au-dessus de la phrase ; la phrase passe alors en plus petit. */
+    title: String? = null,
+    /** Ce qui suit la phrase : un conseil, un bouton. */
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
     Column(
         modifier.fillMaxWidth().padding(vertical = 32.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Mascot(72.dp, tint = Pad.colors.onSurfaceVariant)
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = Pad.colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        if (title != null) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Pad.colors.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Pad.colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        } else {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = Pad.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        content()
     }
 }
 

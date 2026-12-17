@@ -76,7 +76,10 @@
     <string name="favorites_trips">Trajets</string>
     <string name="favorites_stops">Arrêts</string>
     <string name="favorites_new_itinerary">Nouvel itinéraire</string>
-    <string name="favorites_empty">Aucun favori pour l’instant. Cherchez un itinéraire ou un arrêt, puis ajoutez-le ici.</string>
+    <string name="favorites_empty_title">Aucun favori pour l’instant</string>
+    <string name="favorites_empty_text">Vos trajets et arrêts enregistrés s’affichent ici, avec leurs prochains départs.</string>
+    <string name="favorites_empty_how">Pour enregistrer : touchez l’étoile en haut d’un arrêt ou d’un trajet.</string>
+    <string name="favorites_find_stop">Trouver un arrêt</string>
     <string name="favorites_offline">Pas de connexion : voici les derniers horaires connus.</string>
     <string name="favorites_server_error">Serveur injoignable : voici les derniers horaires connus.</string>
     <string name="favorites_trip_times">Départ %1$s · arrivée %2$s</string>

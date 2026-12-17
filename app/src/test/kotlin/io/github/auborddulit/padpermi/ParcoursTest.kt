@@ -345,6 +345,16 @@ class ParcoursTest {
     }
 
     @Test
+    fun `depuis l'accueil vide, Trouver un arret ouvre l'onglet Departs`() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText("Trouver un arrêt")
+            compose.onNodeWithText("Trouver un arrêt", useUnmergedTree = true).performClick()
+            waitForText("Arrêt ou gare")
+            assertEquals(0, server.requestCount)
+        }
+    }
+
+    @Test
     fun `les departs suivants ne sont demandes qu'au toucher, puis relancent la recherche depuis l'arret`() {
         donnerLaPosition()
         app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
