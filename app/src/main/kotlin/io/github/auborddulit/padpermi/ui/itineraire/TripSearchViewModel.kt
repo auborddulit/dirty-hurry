@@ -182,6 +182,9 @@ class TripSearchViewModel(
     private var suggestionJob: Job? = null
     private var searchJob: Job? = null
 
+    /** Page « plus tôt / plus tard » en cours de demande : une nouvelle recherche l'annule. */
+    private var pageJob: Job? = null
+
     fun onText(field: Field, text: String) {
         linkChoices = linkChoices - field
         _linkUnknown.update { it - field }
@@ -297,6 +300,7 @@ class TripSearchViewModel(
     fun openLink(link: SearchLink) {
         val names = listOfNotNull(link.from?.let { Field.FROM to it }, link.to?.let { Field.TO to it })
         searchJob?.cancel()
+        pageJob?.cancel()
         suggestionJob?.cancel()
         linkChoices = emptyMap()
         _linkUnknown.value = emptySet()
@@ -349,6 +353,7 @@ class TripSearchViewModel(
         _linkUnknown.value = emptySet()
         linkChoices = emptyMap()
         searchJob?.cancel()
+        pageJob?.cancel()
         _selected.value = null
         _results.value = ResultsState.Loading
         searchJob = viewModelScope.launch {
@@ -429,9 +434,11 @@ class TripSearchViewModel(
         val cursor = (if (earlier) loaded.previousCursor else loaded.nextCursor) ?: return
         if (loaded.loadingEarlier || loaded.loadingLater) return
         _results.value = loaded.copy(loadingEarlier = earlier, loadingLater = !earlier, pageFailed = false)
-        viewModelScope.launch {
+        pageJob = viewModelScope.launch {
             try {
                 val page = motis.plan(request, pageCursor = cursor, longWalk = loaded.longWalk)
+                // Une autre recherche est partie entre-temps : cette page appartient à l'ancienne, on l'oublie.
+                if (_request.value !== request) return@launch
                 val merged = (if (earlier) page.itineraries + loaded.itineraries else loaded.itineraries + page.itineraries)
                     .distinctBy { it.id }.sortedBy { it.start }
                 _results.value = loaded.copy(
@@ -440,7 +447,7 @@ class TripSearchViewModel(
                     nextCursor = if (earlier) loaded.nextCursor else page.nextCursor,
                 )
             } catch (e: MotisException) {
-                _results.value = loaded.copy(pageFailed = true)
+                if (_request.value === request) _results.value = loaded.copy(pageFailed = true)
             }
         }
     }
@@ -522,9 +529,14 @@ class TripSearchViewModel(
         )
     }
 
-    /** Ce qui permet de reconnaître le même trajet dans une nouvelle réponse : ses véhicules et leurs heures prévues. */
-    private fun signature(itinerary: Itinerary): String = itinerary.legs.filter { it.isTransit }
-        .joinToString("|") { (it.tripId ?: it.line?.label.orEmpty()) + "@" + it.scheduledStart }
+    /**
+     * Ce qui permet de reconnaître le même trajet dans une nouvelle réponse : ses véhicules et leurs heures prévues,
+     * et la façon de faire chaque bout sans véhicule (à pied ou à vélo). Sans ces derniers, un trajet tout à pied et
+     * un trajet tout à vélo, ou le même car rejoint à pied ou à vélo, se confondraient.
+     */
+    private fun signature(itinerary: Itinerary): String = itinerary.legs.joinToString("|") {
+        if (it.isTransit) (it.tripId ?: it.line?.label.orEmpty()) + "@" + it.scheduledStart else it.kind.name
+    }
 
     /** Redemande au serveur le trajet ouvert, pour ses retards et ses voies du moment. */
     suspend fun refreshSelected(): RefreshOutcome {
@@ -544,7 +556,9 @@ class TripSearchViewModel(
             _nextDepartures.value = emptyMap()
             _updatedAt.value = System.currentTimeMillis() / 1000
             if (loaded != null) {
-                _results.value = loaded.copy(itineraries = loaded.itineraries.map { if (signature(it) == wanted) fresh else it })
+                // Seul le trajet ouvert est remplacé ; un identifiant ne doit jamais figurer deux fois dans la liste.
+                val itineraries = loaded.itineraries.map { if (it.id == itinerary.id) fresh else it }.distinctBy { it.id }
+                _results.value = loaded.copy(itineraries = itineraries)
             }
             return RefreshOutcome.UPDATED
         } catch (e: MotisException) {

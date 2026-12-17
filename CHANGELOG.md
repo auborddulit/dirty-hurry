@@ -4,6 +4,7 @@
 
 ### Français
 
+- Trajets proposés : « Mettre à jour » dans le détail ne peut plus faire planter la liste au retour (un trajet à pied et un trajet à vélo étaient pris l'un pour l'autre). Une page « Trajets plus tôt / plus tard » qui arrive après une nouvelle recherche (« Trajet retour ») est ignorée au lieu de remplacer les nouveaux trajets. Si Android a fermé l'app en arrière-plan, la liste rouvre la recherche au lieu d'afficher « Recherche en cours… » sans fin.
 - Lien de The French Tchou : si l'heure reçue est déjà passée, Padpermi le dit (« il est 08:47 ») et ne cherche rien tout seul ; le bouton « Partir maintenant » lance la recherche à l'heure actuelle. Si la gare demandée est inconnue du serveur, un encadré l'explique et laisse corriger le nom, l'heure restant remplie.
 - Accueil : un favori que le serveur n'arrive pas à renseigner ne bloque plus la mise à jour des autres ; il garde ses derniers horaires. Un trajet favori sans départ trouvé n'est plus recalculé toutes les 30 secondes, mais seulement avec les autres trajets (environ toutes les 2 minutes).
 - Vie privée : l'écran « Départs » dit que la carte charge son fond chez OpenFreeMap, qui voit la zone affichée. Le cahier des charges décrit aussi cet envoi et celui de la commune du départ.
@@ -35,6 +36,7 @@
 
 ### English
 
+- Suggested trips: “Update” in the trip details can no longer make the list crash when going back (a walking trip and a cycling trip were mistaken for each other). An “Earlier / Later trips” page that arrives after a new search (“Return trip”) is ignored instead of replacing the new trips. If Android closed the app in the background, the list reopens the search instead of showing “Searching…” forever.
 - Link from The French Tchou: if the time received has already passed, Padpermi says so (“it is 08:47”) and searches nothing by itself; the “Depart now” button searches from the current time. If the requested station is unknown to the server, a box explains it and lets you correct the name, with the time kept.
 - Home: a favourite the server cannot answer for no longer blocks the others from updating; it keeps its last known times. A favourite trip with no departure found is no longer recalculated every 30 seconds, only along with the other trips (about every 2 minutes).
 - Privacy: the Departures screen now says the map loads its background from OpenFreeMap, which sees the area shown. The specification also describes this and the start town lookup.
