@@ -34,7 +34,7 @@ Règles pour l'accent (« façon Tchou », celles du kit) :
 - Tout accent garde un contraste d'au moins 4,5:1 avec le fond, avec les cartes et avec le texte posé dessus.
 - Le rouge d'erreur (retard, suppression, alerte) ne change jamais avec l'accent ; « à l'heure » n'a pas de couleur à lui.
 - Sur le bandeau foncé « Recherche en cours… », la mascotte prend la couleur du texte du bandeau, jamais l'accent.
-- L'icône publiée dans les magasins d'applications reste en ocre `#E8B02E`, quel que soit l'accent choisi dans l'app. La mascotte et le nom de l'en-tête d'accueil restent à l'encre (ou en clair en thème sombre).
+- L'icône publiée dans les magasins d'applications reste en ocre `#E8B02E`, quel que soit l'accent choisi dans l'app. Dans l'en-tête d'accueil, la mascotte reste à l'encre (ou en clair en thème sombre) ; le nom s'écrit en police Outfit, « Pad » fin et gris, « permi » gras et en couleur d'accent choisie (ticket n° 60). Le lettrage dessiné ne sert plus à l'écran, seulement aux fichiers de ce dossier.
 - Anciens accents (Sauge, Terracotta, Ardoise, Argile) : retirés ; l'app qui les avait enregistrés passe sur « Système ».
 
 ## Fichiers

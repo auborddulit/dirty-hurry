@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -59,6 +60,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.auborddulit.kit.EnTeteAccueil
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.data.FavoriteTrip
@@ -76,12 +78,10 @@ import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ItineraryStatusLabel
 import io.github.auborddulit.padpermi.ui.components.LineBadge
-import io.github.auborddulit.padpermi.ui.components.Mascot
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.PlaceNameDialog
 import io.github.auborddulit.padpermi.ui.components.SectionTitle
 import io.github.auborddulit.padpermi.ui.components.TonalButton
-import io.github.auborddulit.padpermi.ui.components.Wordmark
 import io.github.auborddulit.padpermi.ui.components.dayText
 import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.placeAddress
@@ -137,18 +137,12 @@ fun FavorisScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(start = 16.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Mascot(36.dp)
-                    Wordmark(24.dp)
-                }
-                IconButton(onClick = onSettings, modifier = Modifier.size(48.dp)) {
-                    Icon(PadIcons.Settings, contentDescription = stringResource(R.string.settings_title))
-                }
-            }
+            EnTeteAccueil(
+                icone = rememberVectorPainter(PadIcons.Mascot),
+                debutNom = stringResource(R.string.about_name_start),
+                finNom = stringResource(R.string.about_name_end),
+                onReglages = onSettings,
+            )
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),

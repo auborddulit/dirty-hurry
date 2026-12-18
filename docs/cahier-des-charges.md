@@ -189,7 +189,7 @@ Une carte « Apparence » en tête des réglages, par le composant commun du kit
 - Numéro de ligne dans une pastille foncée à coins de 6 ; modes sans numéro (navette, tram) dans une pastille à contour.
 - Zones tactiles d'au moins 48 sur 48, même quand l'élément visible est plus petit, comme un lien souligné.
 - Étiquettes (« Le plus rapide », « Voie 2 ») à coins arrondis de rayon fixe : à grande police, sur deux lignes, le texte garde sa marge.
-- Police du téléphone pour les textes, aux tailles Material 3 d'origine (pas encore celles du kit) ; le nom « padpermi » reste le lettrage dessiné du logo. La police Outfit vient avec le kit mais Padpermi ne s'en sert pas encore.
+- Police du téléphone pour les textes, aux tailles Material 3 d'origine (pas encore celles du kit) ; Outfit (venue avec le kit) sert au nom « Padpermi » de l'en-tête d'accueil et de « À propos » : « Pad » fin et gris, « permi » gras et en couleur d'accent. En-tête d'accueil : mascotte à l'encre, nom (annoncé « Padpermi », comme titre), roue des réglages dans un rond gris de 48 dp.
 
 ### Ton
 
