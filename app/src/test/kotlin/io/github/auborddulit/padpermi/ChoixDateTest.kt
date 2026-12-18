@@ -12,8 +12,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.data.ThemeChoice
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
@@ -49,7 +49,7 @@ class ChoixDateTest {
         app.getSharedPreferences("padpermi", 0).edit().clear().commit()
         val model = TripSearchViewModel(Store(app), MotisClient(userAgent = "Padpermi/test", baseUrl = "http://localhost:1/"))
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 ItineraireScreen(model, onOptions = {}, onSearch = {}, onMessage = {})
             }
         }

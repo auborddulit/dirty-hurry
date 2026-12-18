@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.NearbyStop
 import io.github.auborddulit.padpermi.model.Place
@@ -49,14 +50,13 @@ import io.github.auborddulit.padpermi.ui.components.SectionTitle
 import io.github.auborddulit.padpermi.ui.components.TabTitle
 import io.github.auborddulit.padpermi.ui.components.TonalButton
 import io.github.auborddulit.padpermi.ui.components.approachText
-import io.github.auborddulit.padpermi.ui.theme.Pad
 
 @Composable
 fun DepartsScreen(viewModel: NearbyViewModel, onOpenStop: (Place) -> Unit, onMap: () -> Unit) {
     val nearby by viewModel.nearby.collectAsStateWithLifecycle()
     val search by viewModel.search.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val c = Pad.colors
+    val c = Kit.couleurs
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         viewModel.onPermissionResult(context, result.values.any { it })
@@ -145,14 +145,14 @@ fun DepartsScreen(viewModel: NearbyViewModel, onOpenStop: (Place) -> Unit, onMap
 @Composable
 private fun Explanation(text: String, action: String, onAction: () -> Unit) {
     Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = Pad.colors.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = Kit.couleurs.texteSecondaire)
         TonalButton(action, onClick = onAction)
     }
 }
 
 @Composable
 fun NearbyRow(stop: NearbyStop, onClick: () -> Unit) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick, role = Role.Button).semantics(mergeDescendants = true) { }) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
@@ -161,12 +161,12 @@ fun NearbyRow(stop: NearbyStop, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(stop.place.name, style = MaterialTheme.typography.bodyLarge)
-                Text(approachText(stop.distanceMeters), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                Text(approachText(stop.distanceMeters), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 stop.lines.orEmpty().take(3).forEach { LineBadge(it) }
             }
         }
-        HorizontalDivider(color = c.outlineVariant)
+        HorizontalDivider(color = c.separateur)
     }
 }

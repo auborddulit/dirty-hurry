@@ -20,11 +20,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.auborddulit.padpermi.data.ThemeChoice
+import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.PlanRequest
+import io.github.auborddulit.padpermi.model.TripProgress
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.ui.cartetrajet.FitRouteButton
 import io.github.auborddulit.padpermi.ui.cartetrajet.TripStepsPanel
@@ -38,7 +39,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
-import io.github.auborddulit.padpermi.model.TripProgress
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -78,7 +78,7 @@ class PanneauEtapesTest {
         var shown by mutableStateOf<Int?>(null)
         var open by mutableStateOf(true)
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                     TripStepsPanel(
                         itinerary = itinerary, legs = legs, shownLeg = shown, open = open, listMaxHeight = 420.dp,
@@ -128,7 +128,7 @@ class PanneauEtapesTest {
         assertEquals(index, here.legIndex)
         assertEquals(stop.name, here.atStop)
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                     TripStepsPanel(
                         itinerary = itinerary, legs = legs, shownLeg = null, open = true, listMaxHeight = 420.dp,
@@ -148,7 +148,7 @@ class PanneauEtapesTest {
         var visible by mutableStateOf(false)
         var touches = 0
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
                     FitRouteButton(visible = visible, onClick = { touches++ })
                 }

@@ -4,13 +4,11 @@
 
 package io.github.auborddulit.padpermi.ui.cartetrajet
 
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,13 +26,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,21 +61,16 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.map.LineStyle
 import io.github.auborddulit.padpermi.map.MapLine
 import io.github.auborddulit.padpermi.map.MapMarker
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import io.github.auborddulit.padpermi.map.MarkerKind
-import io.github.auborddulit.padpermi.model.TripPosition
-import io.github.auborddulit.padpermi.model.TripProgress
-import io.github.auborddulit.padpermi.ui.components.PadIcons
-import io.github.auborddulit.padpermi.ui.detail.hereText
 import io.github.auborddulit.padpermi.map.PadpermiMap
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Formats
@@ -81,8 +78,11 @@ import io.github.auborddulit.padpermi.model.GeoPoint
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Leg
 import io.github.auborddulit.padpermi.model.StatusKind
+import io.github.auborddulit.padpermi.model.TripPosition
+import io.github.auborddulit.padpermi.model.TripProgress
 import io.github.auborddulit.padpermi.model.VehicleKind
 import io.github.auborddulit.padpermi.ui.components.LineBadge
+import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.distanceText
 import io.github.auborddulit.padpermi.ui.components.durationText
@@ -93,8 +93,8 @@ import io.github.auborddulit.padpermi.ui.components.statusColor
 import io.github.auborddulit.padpermi.ui.components.timeColumnWidth
 import io.github.auborddulit.padpermi.ui.components.transfersText
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
+import io.github.auborddulit.padpermi.ui.detail.hereText
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
-import io.github.auborddulit.padpermi.ui.theme.Pad
 
 /** Tracé par mode : pointillé à pied ou à vélo, trait moyen en ville, trait fort pour le car et le train. */
 fun lineStyleOf(kind: VehicleKind): LineStyle = when (kind) {
@@ -200,14 +200,14 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
 /** Bouton rond posé sur la carte : revient à la vue de tout le trajet. */
 @Composable
 fun FitRouteButton(visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     AnimatedVisibility(visible, modifier, enter = fadeIn(), exit = fadeOut()) {
         Surface(
             onClick = onClick,
             shape = CircleShape,
-            color = c.surface,
-            contentColor = c.onSurface,
-            border = BorderStroke(1.dp, c.outline),
+            color = c.fond,
+            contentColor = c.texte,
+            border = BorderStroke(1.dp, c.texteAttenue),
             shadowElevation = 3.dp,
             modifier = Modifier.size(52.dp),
         ) {
@@ -235,10 +235,10 @@ fun TripStepsPanel(
     /** Où se trouve l'utilisateur, s'il est sur le trajet. */
     here: TripPosition? = null,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val status = Delays.itineraryStatus(itinerary.legs)
-    Column(Modifier.fillMaxWidth().background(c.surface).animateContentSize()) {
-        HorizontalDivider(color = c.outlineVariant)
+    Column(Modifier.fillMaxWidth().background(c.fond).animateContentSize()) {
+        HorizontalDivider(color = c.separateur)
         val handleLabel = stringResource(if (open) R.string.map_steps_hide else R.string.map_steps_show)
         Box(
             Modifier
@@ -256,7 +256,7 @@ fun TripStepsPanel(
                 .semantics { contentDescription = handleLabel },
             contentAlignment = Alignment.TopCenter,
         ) {
-            Box(Modifier.padding(top = 8.dp).width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.outline))
+            Box(Modifier.padding(top = 8.dp).width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.texteAttenue))
             FlowRow(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -266,12 +266,12 @@ fun TripStepsPanel(
                         R.string.joined_with_dot, durationText(itinerary.durationSeconds), transfersText(itinerary.transfers),
                     ) + " · ",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = c.onSurfaceVariant,
+                    color = c.texteSecondaire,
                 )
                 Text(
                     itineraryStatusText(status),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (status.kind == StatusKind.THEORETICAL) c.onSurfaceVariant else statusColor(status.kind),
+                    color = if (status.kind == StatusKind.THEORETICAL) c.texteSecondaire else statusColor(status.kind),
                 )
             }
         }
@@ -319,13 +319,13 @@ private fun StepRow(
     onClick: () -> Unit,
     here: TripPosition? = null,
 ) {
-    val c = Pad.colors
+    val c = Kit.couleurs
     val shown = stringResource(R.string.map_step_shown)
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(if (selected) c.accentContainer else c.surface)
+            .background(if (selected) c.accentDoux else c.fond)
             .selectable(selected = selected, role = Role.Button, onClick = onClick)
             .semantics { if (selected) stateDescription = shown }
             .heightIn(min = if (leg == null) 48.dp else 60.dp)
@@ -345,23 +345,23 @@ private fun StepRow(
             fun rail(of: Leg, from: Float, to: Float) {
                 if (lineStyleOf(of.kind) == LineStyle.DOTTED) {
                     drawLine(
-                        c.outline, Offset(x, from), Offset(x, to), strokeWidth = 4.dp.toPx(), cap = StrokeCap.Round,
+                        c.texteAttenue, Offset(x, from), Offset(x, to), strokeWidth = 4.dp.toPx(), cap = StrokeCap.Round,
                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 8.dp.toPx())),
                     )
                 } else {
-                    drawLine(c.onSurface, Offset(x, from), Offset(x, to), strokeWidth = 5.dp.toPx())
+                    drawLine(c.texte, Offset(x, from), Offset(x, to), strokeWidth = 5.dp.toPx())
                 }
             }
             // Au-dessus du point, la fin de l'étape précédente ; en dessous, le début de celle-ci.
             if (previous != null) rail(previous, 0f, dot)
             if (leg != null) rail(leg, dot, size.height)
-            drawCircle(c.surface, radius = 5.5.dp.toPx(), center = Offset(x, dot))
-            drawCircle(c.onSurface, radius = 5.5.dp.toPx(), center = Offset(x, dot), style = Stroke(2.5.dp.toPx()))
+            drawCircle(c.fond, radius = 5.5.dp.toPx(), center = Offset(x, dot))
+            drawCircle(c.texte, radius = 5.5.dp.toPx(), center = Offset(x, dot), style = Stroke(2.5.dp.toPx()))
             if (here != null) {
                 val top = minOf(dot + 16.dp.toPx(), size.height - 8.dp.toPx())
                 val y = (dot + (size.height - dot) * here.fraction).coerceIn(top, maxOf(top, size.height - 8.dp.toPx()))
                 drawCircle(c.accent, radius = 6.5.dp.toPx(), center = Offset(x, y))
-                drawCircle(c.onSurface, radius = 6.5.dp.toPx(), center = Offset(x, y), style = Stroke(2.dp.toPx()))
+                drawCircle(c.texte, radius = 6.5.dp.toPx(), center = Offset(x, y), style = Stroke(2.dp.toPx()))
             }
         }
         Column(Modifier.weight(1f).padding(top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -382,12 +382,12 @@ private fun StepRow(
                             else -> duration
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = c.onSurfaceVariant,
+                        color = c.texteSecondaire,
                     )
                 }
                 if (here != null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(PadIcons.Target, contentDescription = null, tint = c.onSurface, modifier = Modifier.size(18.dp))
+                        Icon(PadIcons.Target, contentDescription = null, tint = c.texte, modifier = Modifier.size(18.dp))
                         Text(hereText(here, leg), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     }
                 }

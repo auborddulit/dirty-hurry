@@ -222,18 +222,6 @@
     <!-- Réglages et À propos -->
     <string name="settings_title">Réglages</string>
     <string name="settings_tagline">Rien à régler côté moteur.</string>
-    <string name="settings_accent">Couleur d’accent</string>
-    <string name="accent_ocre">Ocre</string>
-    <string name="accent_sauge">Sauge</string>
-    <string name="accent_terracotta">Terracotta</string>
-    <string name="accent_ardoise">Ardoise</string>
-    <string name="accent_argile">Argile</string>
-    <string name="accent_prune">Prune</string>
-    <string name="settings_preview_button">Aperçu du bouton</string>
-    <string name="settings_theme">Thème</string>
-    <string name="theme_light">Clair</string>
-    <string name="theme_dark">Sombre</string>
-    <string name="theme_system">Système</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notif_title">Retards et suppressions</string>
     <string name="settings_notif_subtitle">Pour mes trajets et arrêts favoris</string>

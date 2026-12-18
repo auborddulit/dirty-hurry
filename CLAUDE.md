@@ -9,10 +9,11 @@ Lis-les avant d'écrire du code, et relis la partie concernée avant chaque chan
 | Fichier | Rôle | Fait foi pour |
 |---|---|---|
 | `docs/cahier-des-charges.md` | Périmètre, écrans, règles, critères d'acceptation | Le comportement |
-| `docs/prototype/index.html` | Les neuf écrans cliquables, en HTML | L'apparence et les enchaînements |
+| `kit-graphisme-app/GUIDE-DE-STYLE.md` | Look commun des apps d'auborddulit (sous-module Git) | Les couleurs, les accents, la section « Apparence » des réglages |
+| `docs/prototype/index.html` | Les neuf écrans cliquables, en HTML | La mise en page et les enchaînements (plus les couleurs) |
 | `docs/identite/` | Logo, mascotte, icônes, règles d'usage | L'identité visuelle |
 
-Le prototype contient des données inventées et des fonds de carte schématiques : ne reprends ni ses horaires ni ses cartes, seulement sa mise en page, ses couleurs, ses textes et sa navigation.
+Le prototype contient des données inventées et des fonds de carte schématiques : ne reprends ni ses horaires ni ses cartes, seulement sa mise en page, ses textes et sa navigation. Il ne fait plus foi pour les couleurs : depuis le ticket n° 55, le kit graphisme l'emporte pour le look commun (le cahier des charges passe toujours avant le guide du kit pour le comportement).
 
 Si deux documents se contredisent, ou si une demande contredit le cahier des charges, dis-le et demande avant de trancher.
 
@@ -46,7 +47,7 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - Aucun texte visible en dur dans le code : tout est dans les ressources, en français (`values-fr`) et en anglais (`values`, langue par défaut).
 - L'adresse du serveur MOTIS est définie à un seul endroit. Chaque requête porte un en-tête `User-Agent` qui identifie Padpermi et sa version.
 - Pour le format des réponses MOTIS, lis la spécification `openapi.yaml` du dépôt `motis-project/motis` plutôt que de te fier à ta mémoire. Enregistre des réponses d'exemple dans les ressources de test.
-- Les couleurs viennent d'un thème unique calculé à partir de l'accent choisi. Aucun code couleur dans les écrans.
+- Les couleurs viennent du thème du kit graphisme (`KitTheme`, lu par `Kit.couleurs`), calculé à partir de l'accent et du thème choisis. Aucun code couleur dans les écrans, ni dans `ui/theme/Theme.kt`.
 - Zones tactiles d'au moins 48 dp, descriptions pour le lecteur d'écran sur chaque bouton à icône, et jamais d'information portée par la couleur seule.
 - Aucun secret dans le dépôt : la clé de signature et ses mots de passe vivent dans les secrets GitHub.
 
@@ -133,4 +134,9 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
 - **Erreur d'une page plus tôt / plus tard** : affichée à la place du bouton touché (`PageButton` dans `TrajetsScreen`) ; une page réussie remet `pageError` à `null`, sinon le bouton ne revient plus.
 - **Captures des cartes** : MapLibre ne se charge pas dans Robolectric (`UnsatisfiedLinkError`) ; `LotGraphiqueTest` capture l'en-tête des deux cartes seul, avec les mêmes textes.
 - **Calendrier en paysage dans un essai** : les jours sont des textes (« Lundi 28 décembre 2026 », arbre non fusionné) ; pour faire défiler la fenêtre, viser le nœud à `VerticalScrollAxisRange` qui a un ancêtre `isDialog()` — `performScrollTo` fait défiler les mois, pas la fenêtre.
-- **Écran essayé seul hors du cadre de l'app** : l'envelopper dans `Surface(color = Pad.colors.surface, contentColor = Pad.colors.onSurface)`, sinon le thème sombre garde un fond clair et des titres noirs (c'est le `Scaffold` qui les donne d'habitude).
+- **Écran essayé seul hors du cadre de l'app** : l'envelopper dans `Surface(color = Kit.couleurs.fond, contentColor = Kit.couleurs.texte)`, sinon le thème sombre garde un fond clair et des titres noirs (c'est le `Scaffold` qui les donne d'habitude).
+- **Kit graphisme** (ticket n° 55) : sous-module `kit-graphisme-app/`, fixé au commit `5f0be16`, modules `:kit-base` et `:kit-compose` (`settings.gradle.kts`), `kit.compileSdk=37.2` dans `gradle.properties`. Les deux étapes « Récupérer le code » de la fabrication ont `submodules: true` ; sans cela : « Project directory … kit-base does not exist ». Pour monter de version : suivre `BRANCHER-LE-KIT.md` § 7 et dire ce qui change à l'écran.
+- **Couleurs du kit** : `Kit.couleurs.fond`, `carte`, `texte`, `texteSecondaire`, `texteAttenue`, `separateur`, `accent`, `surAccent` (texte sur l'accent), `accentDoux`, `texteAccentDoux`, `erreur`, `sombre`. Correspondance avec les anciens noms : `surface` → `fond`, `onSurface` → `texte`, `onSurfaceVariant` → `texteSecondaire`, `outline` → `texteAttenue`, `outlineVariant` → `separateur`, `card` → `carte`, `onAccent` → `surAccent`, `accentContainer` → `accentDoux`, `late` → `erreur`. Il n'y a plus de vert « à l'heure » (`statusColor`) : seul le rouge est une couleur de sens. Sur le fond doux, le texte reste `texte` (plus contrasté que `texteAccentDoux`) ; `ContrasteTest` vérifie les paires utilisées.
+- **Tailles de texte** : `PadpermiTheme` entoure l'app de `KitTheme`, puis remet la typographie Material 3 d'origine (`Typography()`) : celle du kit n'a pas été validée sur maquette pour Padpermi. Il remet aussi `inverseSurface` / `inverseOnSurface` sur `texte` / `fond`.
+- **Réglages thème et accent** : `Settings.accent` est un `Accent` du kit, `Settings.theme` un `ModeTheme`, enregistrés par leur clé (`"ocre"`, `"clair"`…) grâce à `AccentSerializer` et `ThemeSerializer`, qui relisent aussi les anciens noms (`OldSettings`). Piège : tout le bloc des réglages est un seul texte JSON ; une valeur illisible le ferait repartir à zéro (langue, modes, préférence…). Ne jamais renommer une clé ni une valeur sans conversion à la lecture, et l'essayer à partir du texte brut de l'ancien format (`ConversionReglagesTest`). Accent par défaut : Ocre (écart voulu avec le guide, qui dit « Système »).
+- **Publication et kit** : la liste des chemins de l'étape « Voir si la fusion touche l'app » ne contient pas `kit-graphisme-app` ni `.gitmodules` (le ticket n° 55 interdisait d'y toucher). Une demande de fusion qui ne fait que monter la version du kit ne publierait donc pas de version : à corriger par un ticket avant la première montée de version du kit.

@@ -39,10 +39,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.KitCouleurs
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.GeoPoint
-import io.github.auborddulit.padpermi.ui.theme.Pad
-import io.github.auborddulit.padpermi.ui.theme.PadpermiColors
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -96,9 +96,9 @@ fun PadpermiMap(
     refit: Int = 0,
     onMovedByUser: (() -> Unit)? = null,
 ) {
-    val colors = Pad.colors
+    val colors = Kit.couleurs
     // La carte est recréée quand le thème change, pour charger le fond clair ou sombre.
-    key(colors.isDark, colors.accent) {
+    key(colors.sombre, colors.accent) {
         MapHost(lines, markers, fitTo, description, colors, modifier, onMarkerClick, focus, refit, onMovedByUser)
     }
 }
@@ -109,7 +109,7 @@ private fun MapHost(
     markers: List<MapMarker>,
     fitTo: List<GeoPoint>,
     description: String,
-    colors: PadpermiColors,
+    colors: KitCouleurs,
     modifier: Modifier,
     onMarkerClick: ((String) -> Unit)?,
     focus: List<GeoPoint>?,
@@ -165,7 +165,7 @@ private fun MapHost(
             map.uiSettings.isAttributionEnabled = true
             fitCamera(map, focus ?: fitTo, paddingPx)
             readyMap = map
-            map.setStyle(Style.Builder().fromUri(if (colors.isDark) MapConfig.STYLE_DARK else MapConfig.STYLE_LIGHT)) { loaded ->
+            map.setStyle(Style.Builder().fromUri(if (colors.sombre) MapConfig.STYLE_DARK else MapConfig.STYLE_LIGHT)) { loaded ->
                 addLayers(loaded, colors)
                 style = loaded
             }
@@ -218,14 +218,14 @@ private fun MapHost(
             Text(
                 stringResource(R.string.map_unavailable),
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurface,
+                color = colors.texte,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(16.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(colors.surface)
-                    .border(1.dp, colors.outline, RoundedCornerShape(12.dp))
+                    .background(colors.fond)
+                    .border(1.dp, colors.texteAttenue, RoundedCornerShape(12.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
             )
@@ -275,10 +275,10 @@ private fun kindIs(kind: MarkerKind): Expression = Expression.eq(Expression.get(
 
 private fun styleIs(style: LineStyle): Expression = Expression.eq(Expression.get("style"), Expression.literal(style.name))
 
-private fun addLayers(style: Style, c: PadpermiColors) {
-    val on = c.onSurface.toArgb()
-    val surface = c.surface.toArgb()
-    val outline = c.outline.toArgb()
+private fun addLayers(style: Style, c: KitCouleurs) {
+    val on = c.texte.toArgb()
+    val surface = c.fond.toArgb()
+    val outline = c.texteAttenue.toArgb()
     val accent = c.accent.toArgb()
 
     style.addSource(GeoJsonSource(SOURCE_LINES, FeatureCollection.fromFeatures(emptyList<Feature>())))

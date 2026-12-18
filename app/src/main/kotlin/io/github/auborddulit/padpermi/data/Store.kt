@@ -6,6 +6,8 @@ package io.github.auborddulit.padpermi.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.ItineraryStatus
 import io.github.auborddulit.padpermi.model.LineChoice
@@ -17,17 +19,55 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 
-enum class AccentChoice { OCRE, SAUGE, TERRACOTTA, ARDOISE, ARGILE, PRUNE }
-enum class ThemeChoice { LIGHT, DARK, SYSTEM }
 enum class LanguageChoice { SYSTEM, FRENCH, ENGLISH }
+
+/**
+ * Thème et accent enregistrés avant le kit graphisme (version 0.1.x et avant) : relus et convertis.
+ * Ocre et Prune restent ; Sauge, Terracotta, Ardoise et Argile deviennent « Système ».
+ * Une valeur inconnue donne « Système », sans jamais faire perdre le reste des réglages.
+ */
+object OldSettings {
+    fun accent(saved: String): Accent = when (saved) {
+        "OCRE" -> Accent.OCRE
+        "PRUNE" -> Accent.PRUNE
+        else -> Accent.depuisCle(saved)
+    }
+
+    fun theme(saved: String): ModeTheme = when (saved) {
+        "LIGHT" -> ModeTheme.CLAIR
+        "DARK" -> ModeTheme.SOMBRE
+        "SYSTEM" -> ModeTheme.SYSTEME
+        else -> ModeTheme.depuisCle(saved)
+    }
+}
+
+/** L'accent est enregistré par sa clé du kit (« ocre »), qui ne change jamais. */
+object AccentSerializer : KSerializer<Accent> {
+    override val descriptor = PrimitiveSerialDescriptor("padpermi.Accent", PrimitiveKind.STRING)
+    override fun serialize(encoder: Encoder, value: Accent) = encoder.encodeString(value.cle)
+    override fun deserialize(decoder: Decoder): Accent = OldSettings.accent(decoder.decodeString())
+}
+
+/** Le thème est enregistré par sa clé du kit (« systeme », « clair », « sombre »). */
+object ThemeSerializer : KSerializer<ModeTheme> {
+    override val descriptor = PrimitiveSerialDescriptor("padpermi.ModeTheme", PrimitiveKind.STRING)
+    override fun serialize(encoder: Encoder, value: ModeTheme) = encoder.encodeString(value.cle)
+    override fun deserialize(decoder: Decoder): ModeTheme = OldSettings.theme(decoder.decodeString())
+}
 
 @Serializable
 data class Settings(
-    val accent: AccentChoice = AccentChoice.OCRE,
-    val theme: ThemeChoice = ThemeChoice.SYSTEM,
+    /** Ocre par défaut, et non « Système » comme dans le guide du kit : c'est la couleur de Padpermi. */
+    @Serializable(with = AccentSerializer::class) val accent: Accent = Accent.OCRE,
+    @Serializable(with = ThemeSerializer::class) val theme: ModeTheme = ModeTheme.SYSTEME,
     val language: LanguageChoice = LanguageChoice.SYSTEM,
     val notifications: Boolean = false,
     /** Vrai dès que l'utilisateur a répondu une fois à la demande de position. */
@@ -91,6 +131,14 @@ class Store(context: Context) {
 
     private val _settings = MutableStateFlow(read(KEY_SETTINGS) ?: Settings())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
+
+    init {
+        // Réglages d'avant le kit graphisme (« SAUGE », « LIGHT ») : on les réécrit avec les clés du kit.
+        val saved = prefs.getString(KEY_SETTINGS, null)
+        if (saved != null && saved != json.encodeToString(_settings.value)) {
+            write(KEY_SETTINGS, _settings.value)
+        }
+    }
 
     // Les favoris d'avant portent les anciens filtres (« Train », « Tram et bus ») : on les traduit à la lecture.
     private val _favoriteTrips = MutableStateFlow(

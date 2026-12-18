@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.data.ThemeChoice
 import io.github.auborddulit.padpermi.map.cameraAnimated
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Place
@@ -45,7 +45,6 @@ import io.github.auborddulit.padpermi.ui.theme.PadpermiTheme
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import okhttp3.Dns
 import okhttp3.OkHttpClient
-import java.net.InetAddress
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -63,6 +62,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.util.ReflectionHelpers
+import java.net.InetAddress
 import java.net.UnknownHostException
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -145,7 +145,7 @@ class AffichageTest {
 
     private fun afficherListe(model: TripSearchViewModel, onEdit: () -> Unit = {}) {
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 TrajetsScreen(model, onBack = {}, onOpen = {}, onEdit = onEdit)
             }
         }
@@ -237,7 +237,7 @@ class AffichageTest {
         RuntimeEnvironment.setFontScale(2f)
         val legs = detailLegs(trajet())
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
                     TripTimeline(legs, emptyMap(), null)
                 }
@@ -253,7 +253,7 @@ class AffichageTest {
         val itinerary = trajet()
         val legs = detailLegs(itinerary)
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                     TripStepsPanel(
                         itinerary = itinerary, legs = legs, shownLeg = null, open = true, listMaxHeight = 420.dp,
@@ -286,7 +286,7 @@ class AffichageTest {
         val itinerary = trajet()
         val legs = detailLegs(itinerary)
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                     TripStepsPanel(
                         itinerary = itinerary, legs = legs, shownLeg = null, open = true, listMaxHeight = 200.dp,

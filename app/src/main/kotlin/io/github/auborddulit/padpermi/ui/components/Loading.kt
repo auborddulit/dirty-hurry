@@ -49,7 +49,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.auborddulit.padpermi.ui.theme.Pad
+import io.github.auborddulit.kit.Kit
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -73,7 +73,7 @@ private const val MASCOT_BODY = "M128 184C110 160 64 144 64 104a64 64 0 0 1 128 
  * Purement décorative, elle n'est pas annoncée par le lecteur d'écran.
  */
 @Composable
-fun WalkingMascot(size: Dp, modifier: Modifier = Modifier, tint: Color = Pad.colors.onSurface) {
+fun WalkingMascot(size: Dp, modifier: Modifier = Modifier, tint: Color = Kit.couleurs.texte) {
     val transition = rememberInfiniteTransition(label = "mascotte")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -133,7 +133,7 @@ private fun rememberPulse(): State<Float> = rememberInfiniteTransition(label = "
 
 @Composable
 private fun PlaceholderBlock(width: Dp, height: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(width, height).clip(RoundedCornerShape(6.dp)).background(Pad.colors.outlineVariant))
+    Box(modifier.size(width, height).clip(RoundedCornerShape(6.dp)).background(Kit.couleurs.separateur))
 }
 
 /** Silhouettes de cartes de trajet, affichées pendant une recherche d'itinéraire. */
@@ -149,7 +149,7 @@ fun TripCardPlaceholders(modifier: Modifier = Modifier, count: Int = 3) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Pad.colors.card)
+                    .background(Kit.couleurs.carte)
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -188,7 +188,7 @@ fun DepartureRowPlaceholders(modifier: Modifier = Modifier, count: Int = 5) {
                 }
                 PlaceholderBlock(56.dp, 16.dp)
             }
-            HorizontalDivider(color = Pad.colors.outlineVariant)
+            HorizontalDivider(color = Kit.couleurs.separateur)
         }
     }
 }

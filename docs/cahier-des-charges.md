@@ -21,7 +21,7 @@ Signature : « Le plein, c'est pour les autres. »
 | Langues | Français et anglais |
 | Diffusion | Fichier APK publié sur GitHub |
 
-Références visuelles : le [prototype cliquable](prototype/index.html) montre les neuf écrans et leurs enchaînements, et le dossier [identite](identite/) contient le logo et ses règles. En cas d'écart, le prototype fait foi pour l'apparence et ce document pour le comportement.
+Références visuelles : le [prototype cliquable](prototype/index.html) montre les neuf écrans et leurs enchaînements, et le dossier [identite](identite/) contient le logo et ses règles. Depuis le ticket n° 55, le look commun (couleurs, fonds, accents, réglages « Apparence ») vient du kit graphisme `kit-graphisme-app` et de son `GUIDE-DE-STYLE.md` : le prototype ne fait plus foi pour les couleurs. En cas d'écart, le kit fait foi pour le look commun, le prototype pour la mise en page, et ce document pour le comportement.
 
 ## Périmètre
 
@@ -59,7 +59,7 @@ L'app compte onze écrans, organisés autour de trois onglets en bas : Favoris, 
 | Départs | Champ « Arrêt ou gare », arrêts autour de moi avec distance et lignes | Chercher un arrêt ; ouvrir la carte ; ouvrir un arrêt |
 | Prochains départs d'un arrêt | Passages à venir (« dans 22 min » à moins d'une heure, avec l'heure dessous ; l'heure seule au-delà), voie ou quai quand le réseau l'annonce, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris ou le retirer par l'étoile de l'en-tête (pleine si l'arrêt est en favori, en contour sinon) |
 | Carte des arrêts proches | Position de l'utilisateur, arrêts alentour, fiche de l'arrêt sélectionné | Sélectionner un arrêt ; voir ses départs |
-| Réglages et À propos | Couleur d'accent, thème, notifications, langue, version, licence, auteur, code source, sources des données | Changer chaque réglage ; ouvrir « Quoi de neuf » |
+| Réglages et À propos | Apparence (thème, puis couleur d'accent), notifications, langue, version, licence, auteur, code source, sources des données | Changer chaque réglage ; ouvrir « Quoi de neuf » |
 | Quoi de neuf | Le journal des changements, version par version, dans la langue de l'app | Retour aux réglages |
 
 ### Recherche demandée par une autre application
@@ -84,7 +84,7 @@ Lien convenu avec The French Tchou, avec une gare (`padpermi://itineraire?gare=�
 
 ### Règles d'affichage du temps réel
 
-- Un passage **à l'heure** porte la mention verte « À l'heure ».
+- Un passage **à l'heure** porte la mention « À l'heure », dans la couleur du texte (le vert a été retiré au ticket n° 55 : seul le rouge est une couleur de sens).
 - Un passage **en retard** affiche la nouvelle heure en rouge, l'heure prévue barrée dessous et le retard en minutes. Dans une liste de trajets, le retard nomme la ligne concernée, par exemple « Car 608 en retard de 4 min ».
 - Un passage **sans temps réel** porte la mention grise « Théorique » ou « Horaire théorique ».
 - Un passage **supprimé** est barré et porte la mention rouge « Supprimé ».
@@ -147,27 +147,37 @@ Les numéros de version ont été revérifiés dans la spécification MOTIS au d
 
 ## Identité et interface
 
-L'interface suit Material You (Material 3) sur fond blanc pur, avec une couleur d'accent choisie par l'utilisateur parmi six.
+L'interface suit Material 3 avec le kit graphisme commun aux apps d'auborddulit (`kit-graphisme-app`, sous-module Git fixé au commit `5f0be16`). Son `GUIDE-DE-STYLE.md` fait foi pour le look commun ; les couleurs viennent toutes de son thème (`KitTheme`), et aucun écran ne contient de code couleur.
 
-| Accent | Code |
-| --- | --- |
-| Ocre (par défaut) | `#E8B02E` |
-| Sauge | `#7DBA6C` |
-| Terracotta | `#E67F58` |
-| Ardoise | `#78A6D6` |
-| Argile | `#E09A52` |
-| Prune | `#B885CC` |
+La couleur d'accent est choisie par l'utilisateur : « Système » (la couleur du fond d'écran du téléphone, Material You ; Sarcelle sur Android 8 à 11, qui n'en donnent pas), puis six accents.
 
-Cette palette est celle de la maquette et du kit d'identité. Tout nouvel accent doit garder un contraste d'au moins 4,5:1 avec le texte foncé posé dessus.
+| Accent | Thème clair | Thème sombre |
+| --- | --- | --- |
+| Sarcelle | `#0F6E66` | `#4FD1C1` |
+| Bleu | `#1D5FC2` | `#8AB4F8` |
+| Prune | `#6750A4` | `#D0BCFF` |
+| Cuivre | `#A3520F` | `#F0A060` |
+| Ocre (par défaut) | `#8A6400` | `#E8B02E` |
+| Vert | `#2E7D32` | `#8FD694` |
+
+**Accent par défaut : Ocre**, et non « Système » comme le veut le guide du kit : c'est la couleur de l'identité de Padpermi et de son icône (décision du propriétaire, 18 décembre 2026).
+
+Anciens accents (avant le ticket n° 55) : Ocre et Prune sont gardés, dans leur nouvelle teinte ; Sauge, Terracotta, Ardoise et Argile deviennent « Système ». Le thème et l'accent déjà choisis sont convertis au premier lancement, sans rien perdre des autres réglages ni des favoris.
 
 ### Règles de couleur
 
-- **Fond** : blanc `#FFFFFF` en thème clair, `#141218` en thème sombre. Pas de blanc cassé.
-- **Cartes et barre d'onglets** : gris neutre très clair `#F3F3F3`, sans contour ni ombre.
-- **Accent plein** : réservé à l'action principale de l'écran (bouton « Chercher », bouton flottant). Le texte posé dessus est toujours foncé, `#1C1B1F`.
-- **Accent clair** (26 % d'accent mêlé au fond) : éléments sélectionnés, onglet actif, encadrés d'alerte, trajet recommandé.
-- **États** : vert `#146C2E` pour « à l'heure », rouge `#B3261E` pour retard et suppression, gris `#49454F` pour le théorique.
-- **Thème** : clair, sombre ou celui du système, au choix dans les réglages.
+- **Accent « façon Tchou »** : foncé en thème clair, clair en thème sombre. Il sert de texte, de bouton et de trait. Le texte posé dessus est blanc en clair, presque noir en sombre. Contraste d'au moins 4,5:1 avec le fond, les cartes et le texte posé dessus (vérifié par l'essai `ContrasteTest`).
+- **Fond** : blanc `#FFFFFF` en thème clair, noir pur `#000000` en thème sombre.
+- **Cartes et barre d'onglets** : `#F3F3F3` en clair, `#161616` en sombre, sans contour ni ombre.
+- **Accent plein** : réservé à l'action principale de l'écran (bouton « Chercher », bouton flottant) et aux éléments actifs (interrupteurs, choix des réglages).
+- **Fond doux de l'accent** (`accentDoux` du kit) : éléments sélectionnés, onglet actif, encadrés d'alerte, trajet conseillé. Le texte y garde la couleur du texte de l'écran, plus contrastée que le texte assorti du kit.
+- **États** : seul le rouge d'erreur du kit (`#B3261E` en clair, `#F2B8B5` en sombre) a un sens, pour le retard, la suppression et l'alerte. « À l'heure » s'écrit dans la couleur du texte, « Théorique » en gris (texte secondaire). L'état est toujours écrit en toutes lettres.
+- **Bandeau « Recherche en cours… »** : fond de la couleur du texte ; la mascotte et le texte y prennent la couleur du fond.
+- **Thème** : Système, Clair ou Sombre, dans cet ordre, dans les réglages.
+
+### Réglages « Apparence »
+
+Une carte « Apparence » en tête des réglages, par le composant commun du kit (`SectionApparence`) : le thème (Système · Clair · Sombre), puis la couleur d'accent (« Système » puis les six accents). Un choix s'applique tout de suite. Les autres sections (notifications, langue, À propos) gardent leur place.
 
 ### Composants
 
@@ -178,7 +188,7 @@ Cette palette est celle de la maquette et du kit d'identité. Tout nouvel accent
 - Numéro de ligne dans une pastille foncée à coins de 6 ; modes sans numéro (navette, tram) dans une pastille à contour.
 - Zones tactiles d'au moins 48 sur 48, même quand l'élément visible est plus petit, comme un lien souligné.
 - Étiquettes (« Le plus rapide », « Voie 2 ») à coins arrondis de rayon fixe : à grande police, sur deux lignes, le texte garde sa marge.
-- Police Roboto pour les textes ; le nom « padpermi » reste le lettrage dessiné du logo.
+- Police du téléphone pour les textes, aux tailles Material 3 d'origine (pas encore celles du kit) ; le nom « padpermi » reste le lettrage dessiné du logo. La police Outfit vient avec le kit mais Padpermi ne s'en sert pas encore.
 
 ### Ton
 
@@ -186,7 +196,7 @@ L'humour est discret : une phrase par écran au plus, jamais dans un message d'e
 
 ### Icône
 
-Mascotte foncée sur fond ocre pour l'icône publiée, avec un calque monochrome pour les icônes à thème d'Android. L'icône ne change pas avec l'accent choisi dans l'app.
+Mascotte foncée sur fond ocre `#E8B02E` pour l'icône publiée, avec un calque monochrome pour les icônes à thème d'Android. L'icône ne change pas avec l'accent choisi dans l'app.
 
 ## Choix techniques
 
@@ -219,7 +229,7 @@ L'app vérifie elle-même l'état des favoris, sans serveur d'envoi. Android n'a
 - Un module d'accès au serveur, seul endroit qui connaît l'adresse et le format MOTIS.
 - Un module de données locales pour favoris, récents et réglages.
 - Un dossier par écran, plus un dossier de composants partagés (pastille de ligne, ligne de départ, carte de trajet, encadré d'alerte).
-- Un thème unique qui calcule les couleurs à partir de l'accent choisi.
+- Un thème unique, celui du kit graphisme (`KitTheme`), qui calcule les couleurs à partir de l'accent et du thème choisis.
 - Des tests automatiques sur la lecture des réponses du serveur et sur le calcul des retards, avec des réponses d'exemple enregistrées.
 
 Chaque fichier de code commence par cet en-tête :
@@ -288,7 +298,7 @@ La version 1 est terminée quand chaque point ci-dessous est vérifié sur un vr
 - [ ] « Autour de moi » liste les arrêts proches après autorisation, et reste utilisable par recherche si elle est refusée.
 - [ ] La carte d'un trajet montre le tracé de chaque étape et ses correspondances.
 - [ ] Une notification arrive pour un favori en retard d'au moins 5 minutes, notifications activées.
-- [ ] Les six accents et les trois thèmes s'appliquent à tous les écrans, et le choix survit à un redémarrage.
+- [ ] « Système », les six accents et les trois thèmes s'appliquent à tous les écrans, et le choix survit à un redémarrage.
 - [ ] Tous les textes existent en français et en anglais.
 - [ ] Sans connexion, l'app affiche un message clair et les derniers horaires connus des favoris.
 - [ ] L'écran « À propos » affiche licence, auteur, lien vers le code et sources des données.

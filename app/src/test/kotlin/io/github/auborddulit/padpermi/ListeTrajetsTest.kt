@@ -8,8 +8,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.data.ThemeChoice
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.VehicleKind
 import io.github.auborddulit.padpermi.motis.MotisClient
@@ -142,7 +142,7 @@ class ListeTrajetsTest {
 
         // Retour sur la liste : elle s'affiche sans planter.
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) { TrajetsScreen(model, onBack = {}, onOpen = {}, onEdit = {}) }
+            PadpermiTheme(theme = ModeTheme.CLAIR) { TrajetsScreen(model, onBack = {}, onOpen = {}, onEdit = {}) }
         }
         compose.waitForIdle()
         assertTrue(compose.onAllNodesWithText("Arrêt A → Arrêt B", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
@@ -236,7 +236,7 @@ class ListeTrajetsTest {
         var edits = 0
         var backs = 0
         compose.setContent {
-            PadpermiTheme(theme = ThemeChoice.LIGHT) {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
                 TrajetsScreen(model, onBack = { backs++ }, onOpen = {}, onEdit = { edits++ })
             }
         }
