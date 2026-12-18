@@ -147,3 +147,34 @@ fun approachText(distanceMeters: Int): String {
     )
     return stringResource(R.string.joined_with_dot, distance, travel)
 }
+
+/**
+ * Jour d'un trajet : « Aujourd'hui · mer. 16 déc. », « Demain · jeu. 17 déc. », « Hier · mar. 15 déc. » ou « Ven. 18 déc. ».
+ * Le même texte sur la carte d'un trajet favori et dans le détail d'un trajet.
+ */
+@Composable
+fun tripDayText(epochSeconds: Long, now: Long): String {
+    val date = DateTimeFormatter.ofPattern("EEE d MMM", appLocale()).format(Formats.localDate(epochSeconds))
+    val day = when (Formats.dayOffset(epochSeconds, now)) {
+        0 -> R.string.day_today
+        1 -> R.string.day_tomorrow
+        -1 -> R.string.day_yesterday
+        else -> null
+    }
+    return if (day == null) date.replaceFirstChar { it.titlecase(appLocale()) }
+    else stringResource(R.string.joined_with_dot, stringResource(day), date)
+}
+
+/** Le jour en toutes lettres, pour le lecteur d'écran : « Aujourd'hui, mercredi 16 décembre ». */
+@Composable
+fun tripDaySpoken(epochSeconds: Long, now: Long): String {
+    val date = DateTimeFormatter.ofPattern("EEEE d MMMM", appLocale()).format(Formats.localDate(epochSeconds))
+    val day = when (Formats.dayOffset(epochSeconds, now)) {
+        0 -> R.string.day_today
+        1 -> R.string.day_tomorrow
+        -1 -> R.string.day_yesterday
+        else -> null
+    }
+    return if (day == null) date.replaceFirstChar { it.titlecase(appLocale()) }
+    else stringResource(R.string.a11y_day_date, stringResource(day), date)
+}

@@ -250,7 +250,8 @@ class LotGraphiqueTest {
     }
 
     @Test
-    fun `detail d'un trajet depuis ma position, pas d'etoile`() {
+    fun `detail d'un trajet depuis ma position, l'etoile garde le trajet a partir de son premier arret`() {
+        // Depuis le ticket n° 46, un trajet parti de « Ma position » peut être mis en favori, sans la position.
         val model = TripSearchViewModel(
             store,
             MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString()),
@@ -260,13 +261,25 @@ class LotGraphiqueTest {
         model.pick(Field.TO, ganges)
         model.search()
         attendre { model.results.value is ResultsState.Loaded }
-        model.select((model.results.value as ResultsState.Loaded).itineraries.first())
-        assertFalse(model.canBeFavorite())
+        val itinerary = (model.results.value as ResultsState.Loaded).itineraries.first { it.legs.any { leg -> leg.isTransit } }
+        model.select(itinerary)
+        assertTrue(model.canBeFavorite(itinerary))
         afficherDetail(model)
         compose.onNodeWithContentDescription("Partager").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Ajouter aux favoris").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Retirer des favoris").assertDoesNotExist()
-        capture("64-detail-sans-etoile")
+        compose.onNodeWithContentDescription("Ajouter aux favoris").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Retirer des favoris").assertIsDisplayed()
+        capture("64-detail-favori-depuis-ma-position")
+
+        val saved = store.favoriteTrips.value.single()
+        val firstTransit = itinerary.legs.first { it.isTransit }
+        // La position n'est pas enregistrée : le trajet commence à son premier arrêt.
+        assertTrue(saved.from.here)
+        assertEquals(0.0, saved.from.lat, 0.0)
+        assertEquals(0.0, saved.from.lon, 0.0)
+        assertEquals(firstTransit.fromName, saved.itinerary.legs.first().fromName)
+        assertEquals(firstTransit.start, saved.itinerary.start)
+        assertTrue("plus de marche depuis la position", saved.itinerary.legs.first().isTransit)
     }
 
     @Test
@@ -523,6 +536,7 @@ class LotGraphiqueTest {
                 FavorisScreen(
                     viewModel = home,
                     onOpenTrip = {},
+                    onSearchAgain = {},
                     onOpenStop = {},
                     onOpenPlace = {},
                     onNewItinerary = {},

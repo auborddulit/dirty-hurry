@@ -98,11 +98,14 @@ data class StopBoard(
     val alerts: List<String>,
 )
 
+@Serializable
 data class GeoPoint(val lat: Double, val lon: Double)
 
 /** Passage à un arrêt traversé sans y descendre. */
+@Serializable
 data class StopPass(val name: String, val time: Long, val point: GeoPoint? = null)
 
+@Serializable
 data class Leg(
     val kind: VehicleKind,
     val line: Line?,
@@ -135,6 +138,8 @@ data class Leg(
     val durationSeconds: Long get() = end - start
 }
 
+/** Trajet proposé. Il peut être enregistré tel quel dans un trajet favori. */
+@Serializable
 data class Itinerary(
     val id: String,
     val start: Long,

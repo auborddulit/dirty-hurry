@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -35,11 +36,13 @@ import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.data.Store
 import io.github.auborddulit.padpermi.map.cameraAnimated
+import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.motis.ErrorCause
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.ui.cartetrajet.TripStepsPanel
+import io.github.auborddulit.padpermi.ui.detail.DetailScreen
 import io.github.auborddulit.padpermi.ui.detail.TripTimeline
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
 import io.github.auborddulit.padpermi.ui.itineraire.Field
@@ -71,7 +74,9 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 /**
  * Affichage à grande police, en paysage, et messages d'erreur selon leur cause (ticket n° 32).
@@ -250,6 +255,53 @@ class AffichageTest {
         }
         compose.onAllNodesWithText("arrêts intermédiaires", substring = true, useUnmergedTree = true)[0].performScrollTo().performClick()
         capture("54-detail-200")
+    }
+
+    /** Le détail du trajet choisi, à la taille de l'écran ; le jour du trajet doit être lisible en entier. */
+    private fun detailAvecLeJour(name: String) {
+        val model = model()
+        chercher(model)
+        val itinerary = (model.results.value as ResultsState.Loaded).itineraries.first { it.transfers >= 1 }
+        model.select(itinerary)
+        compose.setContent {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
+                Surface(color = Kit.couleurs.fond, contentColor = Kit.couleurs.texte) {
+                    DetailScreen(model, onBack = {}, onMap = {}, onMessage = {})
+                }
+            }
+        }
+        compose.waitForIdle()
+        // Les mêmes mots que la carte d'un trajet favori : « Demain · sam. 19 déc. » ou « Dim. 20 déc. ».
+        val date = Formats.localDate(itinerary.start)
+        val shown = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH).format(date)
+        val spoken = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH).format(date)
+        val (text, description) = when (ChronoUnit.DAYS.between(LocalDate.now(Formats.ZONE), date)) {
+            0L -> "Aujourd’hui · $shown" to "Aujourd’hui, $spoken"
+            1L -> "Demain · $shown" to "Demain, $spoken"
+            else -> shown.replaceFirstChar { it.titlecase(Locale.FRENCH) } to spoken.replaceFirstChar { it.titlecase(Locale.FRENCH) }
+        }
+        val day = compose.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
+        // Le lecteur d'écran lit le jour en toutes lettres.
+        compose.onNodeWithContentDescription(description, useUnmergedTree = true).assertExists()
+        // Rien de rogné : la ligne tient dans la largeur de l'écran, et n'est pas cassée lettre par lettre.
+        val bounds = day.fetchSemanticsNode().boundsInRoot
+        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        assertTrue("jour dans l'écran", bounds.left >= root.left && bounds.right <= root.right)
+        assertTrue("jour pas cassé lettre par lettre", bounds.width > bounds.height)
+        capture(name)
+    }
+
+    @Test
+    fun `a police 200 %, le detail dit le jour du trajet sans le rogner`() {
+        RuntimeEnvironment.setFontScale(2f)
+        detailAvecLeJour("54b-detail-jour-200")
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w844dp-h390dp-land-xxhdpi")
+    fun `en paysage a police 200 %, le detail dit le jour du trajet sans le rogner`() {
+        RuntimeEnvironment.setFontScale(2f)
+        detailAvecLeJour("54c-detail-jour-paysage-200")
     }
 
     @Test

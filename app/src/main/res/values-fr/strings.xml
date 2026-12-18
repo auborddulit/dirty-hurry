@@ -53,6 +53,7 @@
     </plurals>
     <string name="day_today">Aujourd’hui</string>
     <string name="day_tomorrow">Demain</string>
+    <string name="day_yesterday">Hier</string>
     <string name="distance_m">%1$d\u00A0m</string>
     <string name="distance_km">%1$s\u00A0km</string>
     <string name="approach_walk">%1$d min à pied</string>
@@ -82,9 +83,15 @@
     <string name="favorites_find_stop">Trouver un arrêt</string>
     <string name="favorites_offline">Pas de connexion : voici les derniers horaires connus.</string>
     <string name="favorites_server_error">Serveur injoignable : voici les derniers horaires connus.</string>
-    <string name="favorites_trip_times">Départ %1$s · arrivée %2$s</string>
-    <string name="favorites_trip_later">Départ %1$s %2$s</string>
-    <string name="favorites_no_trip">Aucun départ trouvé</string>
+    <string name="favorites_trip_past">Trajet passé</string>
+    <string name="favorites_trip_search_again">Chercher à nouveau</string>
+    <string name="favorites_trip_gone">Ce trajet n’est plus proposé</string>
+    <string name="a11y_favorite_trip">%1$s. %2$s. Départ %3$s, arrivée %4$s, durée %5$s. %6$s.</string>
+    <string name="a11y_day_date">%1$s, %2$s</string>
+    <string name="a11y_route_from_to">De %1$s à %2$s</string>
+    <string name="a11y_route_via">%1$s, via %2$s</string>
+    <string name="a11y_departure_in_minutes">dans\u00A0%1$d\u00A0min, à %2$s</string>
+    <string name="detail_trip_past">Ce trajet est passé\u00A0: il n’est plus mis à jour. Dernière mise à jour à %1$s.</string>
     <string name="favorite_add">Ajouter aux favoris</string>
     <string name="favorite_remove">Retirer des favoris</string>
     <string name="favorite_trip_added">Trajet ajouté aux favoris.</string>

@@ -100,6 +100,9 @@ import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.kindIcon
 import io.github.auborddulit.padpermi.ui.components.kindName
 import io.github.auborddulit.padpermi.ui.components.lineName
+import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
+import io.github.auborddulit.padpermi.ui.components.tripDaySpoken
+import io.github.auborddulit.padpermi.ui.components.tripDayText
 import io.github.auborddulit.padpermi.ui.components.statusColor
 import io.github.auborddulit.padpermi.ui.components.timeColumnWidth
 import io.github.auborddulit.padpermi.ui.components.trackText
@@ -135,7 +138,12 @@ fun DetailScreen(
         if (!leaving) LaunchedEffect(Unit) { onBack() }
         return
     }
-    val isFavorite = viewModel.isFavorite(favorites)
+    val opened by viewModel.openedFavorite.collectAsStateWithLifecycle()
+    val saved = viewModel.savedFavorite(favorites, itinerary)
+    val isFavorite = saved != null
+    val now = rememberNowSeconds()
+    // Trajet favori arrivé : plus aucun appel au serveur pour lui (ni mise à jour, ni départs suivants).
+    val past = (opened != null || saved != null) && now >= itinerary.end
     val added = stringResource(R.string.favorite_trip_added)
     val removed = stringResource(R.string.favorite_trip_removed)
     val refreshed = stringResource(R.string.detail_refreshed)
@@ -199,9 +207,12 @@ fun DetailScreen(
             },
             onBack = onBack,
             subtitleBelow = true,
+            // Le jour du trajet, avec les mêmes mots que sa carte à l'accueil.
+            caption = tripDayText(itinerary.start, now),
+            captionSpoken = tripDaySpoken(itinerary.start, now),
             actions = {
                 // Même étoile que pour un arrêt : pleine si le trajet est en favori, en contour sinon.
-                if (viewModel.canBeFavorite()) {
+                if (viewModel.canBeFavorite(itinerary)) {
                     FavoriteStarButton(
                         isFavorite = isFavorite,
                         onClick = {
@@ -235,14 +246,18 @@ fun DetailScreen(
                 }
             },
         )
-        PullToRefreshBox(isRefreshing = refreshing, onRefresh = ::refresh, modifier = Modifier.fillMaxSize()) {
+        RefreshBox(enabled = !past, refreshing = refreshing, onRefresh = ::refresh) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 SecondaryButton(stringResource(R.string.detail_see_map), onClick = onMap, modifier = Modifier.fillMaxWidth(), icon = PadIcons.Map)
 
-                when (status.kind) {
+                // Favori que le serveur ne propose plus : les heures affichées sont celles qui étaient enregistrées.
+                if (saved?.gone == true && !past) AlertBox(stringResource(R.string.favorites_trip_gone))
+
+                // Un trajet passé n'a plus d'état en direct : le dernier retard connu n'est pas annoncé au présent.
+                if (!past) when (status.kind) {
                     StatusKind.LATE -> {
                         val lateIndex = itinerary.legs.indexOfFirst { it.line == status.line && it.status?.kind == StatusKind.LATE }
                         val hasNext = itinerary.legs.drop(lateIndex + 1).any { it.isTransit }
@@ -257,7 +272,7 @@ fun DetailScreen(
                 TripTimeline(
                     legs, communes, here,
                     next = nextDepartures,
-                    onLoadNext = viewModel::loadNextDepartures,
+                    onLoadNext = if (past) null else viewModel::loadNextDepartures,
                     onPickNext = { index, departure ->
                         leaving = true
                         onSearchAgain()
@@ -265,23 +280,42 @@ fun DetailScreen(
                     },
                 )
 
-                if (updatedAt > 0) {
+                if (past) {
                     Text(
-                        stringResource(R.string.detail_updated_pull, Formats.hourMinute(updatedAt)),
+                        stringResource(R.string.detail_trip_past, Formats.hourMinute(updatedAt)),
                         style = MaterialTheme.typography.bodySmall,
                         color = Kit.couleurs.texteSecondaire,
                     )
-                }
+                } else {
+                    if (updatedAt > 0) {
+                        Text(
+                            stringResource(R.string.detail_updated_pull, Formats.hourMinute(updatedAt)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Kit.couleurs.texteSecondaire,
+                        )
+                    }
 
-                // Le tirer vers le bas a toujours son bouton, pour qui ne peut pas faire ce geste.
-                SecondaryButton(
-                    stringResource(R.string.detail_refresh),
-                    onClick = ::refresh,
-                    icon = PadIcons.Refresh,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
+                    // Le tirer vers le bas a toujours son bouton, pour qui ne peut pas faire ce geste.
+                    SecondaryButton(
+                        stringResource(R.string.detail_refresh),
+                        onClick = ::refresh,
+                        icon = PadIcons.Refresh,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    )
+                }
             }
         }
+    }
+}
+
+/** Le contenu, qu'on tire vers le bas pour le mettre à jour ; sans ce geste quand [enabled] est faux. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RefreshBox(enabled: Boolean, refreshing: Boolean, onRefresh: () -> Unit, content: @Composable () -> Unit) {
+    if (enabled) {
+        PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) { content() }
+    } else {
+        Box(Modifier.fillMaxSize()) { content() }
     }
 }
 

@@ -6,10 +6,8 @@ package io.github.auborddulit.padpermi
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.auborddulit.padpermi.data.FavoriteTrip
 import io.github.auborddulit.padpermi.data.HomeCache
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
@@ -107,20 +105,5 @@ class HomeViewModelTest {
         assertEquals(1L, fresh.state.value.cache.updatedAt)
     }
 
-    @Test
-    fun `un trajet sans depart n'est redemande qu'au rythme des trajets`() = runBlocking {
-        store.toggleFavoriteTrip(FavoriteTrip(gare, ville, setOf(ModeFilter.TRAIN), 480))
-
-        model.refresh(withTrips = true)
-        assertEquals(1, planCalls.get())
-        assertTrue("« rien » est gardé", model.state.value.cache.trips.containsKey(store.favoriteTrips.value.first().key))
-
-        // Trois mises à jour d'arrêts d'affilée : aucun nouveau calcul d'itinéraire.
-        repeat(3) { model.refresh(withTrips = false) }
-        assertEquals(1, planCalls.get())
-
-        // Le rythme des trajets, lui, relance le calcul.
-        model.refresh(withTrips = true)
-        assertEquals(2, planCalls.get())
-    }
+    // Les trajets favoris (rythme des mises à jour, trajet passé…) ont leurs essais dans TrajetsFavorisTest.
 }

@@ -9,13 +9,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.padpermi.ui.detail.detailLegs
 import io.github.auborddulit.padpermi.data.FavoriteTrip
+import io.github.auborddulit.padpermi.data.FavoriteTrips
 import io.github.auborddulit.padpermi.data.RecentSearch
 import io.github.auborddulit.padpermi.data.SavedPlace
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.data.tripKey
 import io.github.auborddulit.padpermi.model.GeoPoint
 import io.github.auborddulit.padpermi.model.TripPreference
 import io.github.auborddulit.padpermi.model.TripProgress
+import io.github.auborddulit.padpermi.model.TripSignature
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.ModeFilter
@@ -185,6 +186,14 @@ class TripSearchViewModel(
     val position: StateFlow<GeoPoint?> = _position.asStateFlow()
 
     private class NoPositionException : Exception()
+
+    private val _openedFavorite = MutableStateFlow<FavoriteTrip?>(null)
+
+    /** Trajet favori ouvert depuis l'accueil, tel qu'il était enregistré ; rien pour un trajet de la liste. */
+    val openedFavorite: StateFlow<FavoriteTrip?> = _openedFavorite.asStateFlow()
+
+    /** Longue marche acceptée pour le trajet affiché : sa mise à jour doit faire de même. */
+    private var selectedLongWalk = false
 
     private var suggestionJob: Job? = null
     private var searchJob: Job? = null
@@ -368,6 +377,7 @@ class TripSearchViewModel(
         searchJob?.cancel()
         pageJob?.cancel()
         _selected.value = null
+        _openedFavorite.value = null
         _results.value = ResultsState.Loading
         searchJob = viewModelScope.launch {
             try {
@@ -389,7 +399,7 @@ class TripSearchViewModel(
                 // Une position n'est pas un lieu qu'on retrouve plus tard : pas de recherche récente.
                 if (!from.here && !to.here) store.addRecent(RecentSearch(from, to, via))
                 val result = motis.plan(request)
-                _updatedAt.value = System.currentTimeMillis() / 1000
+                _updatedAt.value = clock()
                 _results.value = ResultsState.Loaded(
                     result.itineraries, result.previousCursor, result.nextCursor, longWalk = result.longWalk,
                 )
@@ -433,13 +443,39 @@ class TripSearchViewModel(
         return true
     }
 
-    fun openFavorite(trip: FavoriteTrip) {
-        _form.value = SearchForm(
-            fromText = trip.from.name, from = trip.from, toText = trip.to.name, to = trip.to, modes = ModeFilter.normalize(trip.modes),
-            viaOpen = trip.via != null, viaText = trip.via?.name.orEmpty(), via = trip.via,
-        )
+    /**
+     * Ouvre le détail d'un trajet favori tel qu'il a été enregistré, sans appel au serveur : il s'affiche donc aussi
+     * sans connexion, avec l'heure de sa dernière mise à jour. Pour un trajet déjà passé, rien n'est demandé ensuite.
+     */
+    fun openSavedTrip(trip: FavoriteTrip) {
+        searchJob?.cancel()
+        pageJob?.cancel()
+        communeJob?.cancel()
+        _form.value = favoriteForm(trip)
+        _request.value = trip.refreshRequest().copy(time = trip.itinerary.scheduledStart)
+        selectedLongWalk = trip.longWalk
+        _selected.value = trip.itinerary
+        _nextDepartures.value = emptyMap()
+        _updatedAt.value = trip.updatedAt
+        _communes.value = _communes.value + trip.communes
+        _openedFavorite.value = trip
+        if (!trip.isPast(clock())) loadCommunes(trip.itinerary)
+    }
+
+    /**
+     * « Chercher à nouveau » : la même recherche que celle du trajet favori (lieux, étape, modes), à partir de
+     * maintenant. Depuis « Ma position », celle-ci est relue à ce moment-là.
+     */
+    fun searchAgain(trip: FavoriteTrip) {
+        _form.value = favoriteForm(trip)
         search()
     }
+
+    private fun favoriteForm(trip: FavoriteTrip) = SearchForm(
+        fromText = trip.from.name, from = trip.from, toText = trip.to.name, to = trip.to,
+        modes = ModeFilter.normalize(trip.modes),
+        viaOpen = trip.via != null, viaText = trip.via?.name.orEmpty(), via = trip.via,
+    )
 
     fun loadMore(earlier: Boolean) {
         val loaded = _results.value as? ResultsState.Loaded ?: return
@@ -504,6 +540,8 @@ class TripSearchViewModel(
     }
 
     fun select(itinerary: Itinerary) {
+        _openedFavorite.value = null
+        selectedLongWalk = (_results.value as? ResultsState.Loaded)?.longWalk ?: false
         _selected.value = itinerary
         _nextDepartures.value = emptyMap()
         loadCommunes(itinerary)
@@ -528,49 +566,68 @@ class TripSearchViewModel(
         }
     }
 
-    /** Vrai si le trajet affiché peut être mis en favori : pas depuis « Ma position », qui change tout le temps. */
-    fun canBeFavorite(): Boolean = _request.value?.let { !it.from.here && !it.to.here } ?: false
+    /**
+     * Le favori que deviendrait le trajet affiché : le trajet entier et la recherche d'origine. Rien s'il ne peut
+     * pas l'être (trajet tout à pied depuis ou vers « Ma position » : il ne resterait aucun arrêt).
+     */
+    private fun favoriteOf(itinerary: Itinerary): FavoriteTrip? {
+        _openedFavorite.value?.let { opened ->
+            return opened.copy(itinerary = itinerary, updatedAt = _updatedAt.value, communes = opened.communes + _communes.value)
+        }
+        val request = _request.value ?: return null
+        return FavoriteTrips.create(request, itinerary, selectedLongWalk, _communes.value, _updatedAt.value)
+    }
 
-    fun isFavorite(favorites: List<FavoriteTrip>): Boolean =
-        _request.value?.let { r -> favorites.any { it.key == tripKey(r.from, r.to, r.via) } } ?: false
+    /** Vrai si le trajet affiché peut être mis en favori (depuis « Ma position » aussi : il commence alors à son arrêt). */
+    fun canBeFavorite(itinerary: Itinerary): Boolean = favoriteOf(itinerary) != null
+
+    /** Le favori enregistré qui correspond au trajet affiché, s'il y en a un. */
+    fun savedFavorite(favorites: List<FavoriteTrip>, itinerary: Itinerary): FavoriteTrip? =
+        favoriteOf(itinerary)?.key?.let { key -> favorites.firstOrNull { it.key == key } }
 
     /** Ajoute ou retire le trajet affiché des favoris. Renvoie vrai s'il est maintenant favori. */
     fun toggleFavorite(itinerary: Itinerary): Boolean? {
-        val request = _request.value ?: return null
-        if (!canBeFavorite()) return null
-        val start = Formats.localDateTime(itinerary.scheduledStart)
-        return store.toggleFavoriteTrip(
-            FavoriteTrip(request.from, request.to, request.modes, start.hour * 60 + start.minute, request.via),
-        )
+        val trip = favoriteOf(itinerary) ?: return null
+        return store.toggleFavoriteTrip(trip)
     }
 
     /**
-     * Ce qui permet de reconnaître le même trajet dans une nouvelle réponse : ses véhicules et leurs heures prévues,
-     * et la façon de faire chaque bout sans véhicule (à pied ou à vélo). Sans ces derniers, un trajet tout à pied et
-     * un trajet tout à vélo, ou le même car rejoint à pied ou à vélo, se confondraient.
+     * Redemande au serveur le trajet ouvert, pour ses retards et ses voies du moment. Le trajet est reconnu par ses
+     * véhicules (voir [TripSignature]) ; s'il est en favori, le favori est mis à jour lui aussi.
      */
-    private fun signature(itinerary: Itinerary): String = itinerary.legs.joinToString("|") {
-        if (it.isTransit) (it.tripId ?: it.line?.label.orEmpty()) + "@" + it.scheduledStart else it.kind.name
-    }
-
-    /** Redemande au serveur le trajet ouvert, pour ses retards et ses voies du moment. */
     suspend fun refreshSelected(): RefreshOutcome {
         val itinerary = _selected.value ?: return RefreshOutcome.FAILED
         val request = _request.value ?: return RefreshOutcome.FAILED
         if (_refreshing.value) return RefreshOutcome.FAILED
-        val wanted = signature(itinerary)
+        val saved = savedFavorite(store.favoriteTrips.value, itinerary)
         _refreshing.value = true
         try {
-            val loaded = _results.value as? ResultsState.Loaded
-            val result = motis.plan(
-                request.copy(time = minOf(itinerary.scheduledStart, itinerary.start) - 120, arriveBy = false),
-                longWalk = loaded?.longWalk ?: false,
-            )
-            val fresh = result.itineraries.firstOrNull { signature(it) == wanted } ?: return RefreshOutcome.GONE
+            val opened = _openedFavorite.value
+            val fresh = if (opened != null) {
+                FavoriteTrips.findAgain(motis, opened.copy(itinerary = itinerary))
+            } else {
+                val wanted = TripSignature.of(itinerary)
+                motis.plan(
+                    request.copy(time = minOf(itinerary.scheduledStart, itinerary.start) - 120, arriveBy = false),
+                    longWalk = selectedLongWalk,
+                ).itineraries.firstOrNull { TripSignature.of(it) == wanted }
+            }
+            val now = clock()
+            if (fresh == null) {
+                if (saved != null) store.updateFavoriteTrip(saved.key) { it.copy(gone = true, updatedAt = now) }
+                return RefreshOutcome.GONE
+            }
             _selected.value = fresh
             _nextDepartures.value = emptyMap()
-            _updatedAt.value = System.currentTimeMillis() / 1000
-            if (loaded != null) {
+            _updatedAt.value = now
+            if (saved != null) {
+                store.updateFavoriteTrip(saved.key) { trip ->
+                    val kept = FavoriteTrips.savable(fresh, trip.from.here, trip.to.here) ?: trip.itinerary
+                    trip.copy(itinerary = kept, gone = false, updatedAt = now)
+                }
+            }
+            val loaded = _results.value as? ResultsState.Loaded
+            if (loaded != null && opened == null) {
                 // Seul le trajet ouvert est remplacé ; un identifiant ne doit jamais figurer deux fois dans la liste.
                 val itineraries = loaded.itineraries.map { if (it.id == itinerary.id) fresh else it }.distinctBy { it.id }
                 _results.value = loaded.copy(itineraries = itineraries)

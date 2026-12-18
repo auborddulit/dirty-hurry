@@ -34,9 +34,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.ModeTheme
+import io.github.auborddulit.padpermi.data.FavoriteTrip
+import io.github.auborddulit.padpermi.data.FavoriteTrips
+import io.github.auborddulit.padpermi.model.Formats
+import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
+import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.model.TripPreference
 import io.github.auborddulit.padpermi.motis.MotisClient
+import kotlinx.coroutines.runBlocking
+import okhttp3.Dns
+import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -51,6 +59,8 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.net.InetAddress
+import java.net.UnknownHostException
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
@@ -238,6 +248,8 @@ class ParcoursTest {
             compose.onNodeWithText("à pied", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("vers Gare Sud de France · 310", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Tram · TaM", useUnmergedTree = true).assertExists()
+            // Le jour du trajet, sous les heures : les mêmes mots que la carte d'un trajet favori.
+            compose.onNodeWithText("Demain · ", substring = true, useUnmergedTree = true).assertExists()
             waitForText("Gare Sud de France, Montpellier")
             // Partager et calendrier sont deux boutons à icône en haut ; la carte a son bouton en toutes lettres.
             compose.onNodeWithContentDescription("Partager").assertExists()
@@ -461,7 +473,7 @@ class ParcoursTest {
                 .first { it.requestUrl!!.encodedPath == "/api/v6/plan" }.requestUrl!!
             assertEquals("43.9341,3.7092", plan.queryParameter("fromPlace"))
             assertEquals("43.9919626,3.6062857", plan.queryParameter("toPlace"))
-            // Une position n'est ni une recherche récente, ni un favori possible.
+            // Une position n'est pas une recherche récente (elle peut, depuis le ticket n° 46, donner un trajet favori).
             assertTrue(app.store.recents.value.isEmpty())
             capture("14-trajets-depuis-ma-position")
 
@@ -491,6 +503,89 @@ class ParcoursTest {
             compose.onNodeWithText("Supprimer", useUnmergedTree = true).performClick()
             waitForText("Lieu supprimé")
             assertTrue(app.store.savedPlaces.value.isEmpty())
+        }
+    }
+
+    /**
+     * Un trajet favori tel que l'étoile du détail l'enregistre : Sud de France → Le Vigan, 11:51 → 14:09,
+     * [jours] jours après aujourd'hui (négatif : avant), mis à jour pour la dernière fois à [majA].
+     */
+    private fun trajetFavori(jours: Long, majA: Long): FavoriteTrip {
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(jours))
+        val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(javaClass.getResource("/motis/plan_retard_retouche.json")!!.readText()) {
+            LocalDate.parse(it.groupValues[1]).plusDays(shift).toString() + "T"
+        }
+        val local = MockWebServer()
+        local.enqueue(MockResponse().setBody(body))
+        local.start()
+        val request = PlanRequest(
+            Place("Gare Sud de France", "fr-offre-de-transport-tam-en-temps-reel-gtfs-rt-urbain-et-suburbain_U_41269", 43.5953, 3.9234),
+            Place("Le Vigan", "fr-reseau-lio-occitanie_1001237", 43.9907, 3.6062),
+            0, arriveBy = false, modes = ModeFilter.ALL_TRANSIT,
+        )
+        val itinerary = runBlocking { MotisClient(userAgent = "Padpermi/test", baseUrl = local.url("/").toString()).plan(request) }
+            .itineraries.single()
+        local.shutdown()
+        return FavoriteTrips.create(request, itinerary, longWalk = false, communes = emptyMap(), updatedAt = majA)!!
+    }
+
+    /** « Demain · sam. 19 déc. » ou « Hier · jeu. 17 déc. » : le jour d'un trajet favori, en haut de sa carte et dans son détail. */
+    private fun dayOnCard(trip: FavoriteTrip): String {
+        val date = Formats.localDate(trip.itinerary.start)
+        val day = if (date.isAfter(LocalDate.now(Formats.ZONE))) "Demain" else "Hier"
+        return day + " · " + java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.FRENCH).format(date)
+    }
+
+    @Test
+    fun `l'accueil montre un trajet favori a venir puis un trajet passe, et le detail s'ouvre sans connexion`() {
+        val maintenant = System.currentTimeMillis() / 1000
+        val passe = trajetFavori(jours = -1, majA = maintenant - 24 * 3600)
+        val aVenir = trajetFavori(jours = 1, majA = maintenant - 3600)
+        // Enregistrés dans le désordre : l'accueil les classe lui-même.
+        app.store.toggleFavoriteTrip(passe)
+        app.store.toggleFavoriteTrip(aVenir)
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText("Trajet passé")
+            waitForText("Demain · ", substring = true)
+            // Le trajet à venir d'abord, le trajet passé ensuite, avec « Chercher à nouveau ».
+            val demain = compose.onNodeWithText("Demain · ", substring = true, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+            val hier = compose.onNodeWithText("Hier · ", substring = true, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+            assertTrue("à venir avant passé", demain < hier)
+            compose.onNodeWithText("Chercher à nouveau", useUnmergedTree = true).assertExists()
+            capture("15-favoris-trajet-a-venir-et-passe")
+            // Le trajet passé n'est jamais redemandé : seules partent des demandes pour celui de demain.
+            compose.waitUntil(10_000) { app.store.favoriteTrips.value.any { it.key == aVenir.key && it.updatedAt > aVenir.updatedAt } }
+            val veille = Formats.localDate(passe.itinerary.start).toString()
+            assertTrue(plans().none { it.queryParameter("time")!!.startsWith(veille) })
+        }
+
+        // Plus de réseau : le favori s'ouvre tel qu'il a été enregistré, avec l'heure de sa dernière mise à jour.
+        val sansReseau = OkHttpClient.Builder().dns(object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> = throw UnknownHostException("Unable to resolve host")
+        }).build()
+        app.motis = MotisClient(userAgent = "Padpermi/test", baseUrl = server.url("/").toString(), http = sansReseau)
+        val majA = Formats.hourMinute(app.store.favoriteTrips.value.first { it.key == aVenir.key }.updatedAt)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText("Pas de connexion", substring = true)
+            waitForText("Demain · ", substring = true)
+            compose.onNodeWithContentDescription("Demain, ", substring = true).performClick()
+            waitForText("Voir sur la carte")
+            compose.onNodeWithText("Mis à jour à $majA", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText(dayOnCard(aVenir), useUnmergedTree = true).assertExists()
+            // Le retard connu à la dernière mise à jour reste affiché.
+            compose.onNodeWithText("Retard de 4 min", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithContentDescription("Retirer des favoris").assertExists()
+            capture("16-detail-favori-sans-connexion")
+
+            // Le trajet passé s'ouvre aussi ; il ne se met plus à jour.
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Trajet passé")
+            compose.onNodeWithContentDescription("Hier, ", substring = true).performClick()
+            waitForText("Ce trajet est passé", substring = true)
+            compose.onNodeWithText("Mettre à jour", useUnmergedTree = true).assertDoesNotExist()
+            compose.onNodeWithText(dayOnCard(passe), useUnmergedTree = true).assertExists()
+            capture("17-detail-trajet-passe")
         }
     }
 
