@@ -541,10 +541,10 @@ class LotGraphiqueTest {
         var opened = 0
         afficherAccueilVide(ModeTheme.CLAIR) { opened++ }
         compose.onNodeWithText("Aucun favori pour l’instant", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText("Vos trajets et arrêts enregistrés s’affichent ici, avec leurs prochains départs.", useUnmergedTree = true)
+        compose.onNodeWithText("Tes trajets et arrêts enregistrés s’affichent ici, avec leurs prochains départs.", useUnmergedTree = true)
             .assertIsDisplayed()
         // Depuis le ticket n° 43, on enregistre un trajet par son étoile : plus de bouton « Ajouter aux favoris » à citer.
-        compose.onNodeWithText("Pour enregistrer : touchez l’étoile en haut d’un arrêt ou d’un trajet.", useUnmergedTree = true)
+        compose.onNodeWithText("Pour enregistrer : touche l’étoile en haut d’un arrêt ou d’un trajet.", useUnmergedTree = true)
             .assertIsDisplayed()
         compose.onAllNodesWithText("Ajouter aux favoris", substring = true, useUnmergedTree = true).assertCountEquals(0)
         compose.onNodeWithText("Nouvel itinéraire", useUnmergedTree = true).assertIsDisplayed()

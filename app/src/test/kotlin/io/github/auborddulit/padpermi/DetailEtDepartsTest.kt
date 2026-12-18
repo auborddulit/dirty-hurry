@@ -65,7 +65,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Morceaux d'écran qui dépendent de l'heure ou de la position, affichés seuls avec des données choisies :
- * la frise du détail (voies, « Vous êtes ici »), les départs « dans 5 min », le texte partagé et le calendrier.
+ * la frise du détail (voies, « Tu es ici »), les départs « dans 5 min », le texte partagé et le calendrier.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -113,7 +113,7 @@ class DetailEtDepartsTest {
                 }
             }
         }
-        val phrase = "Vous êtes ici, après ${leg.intermediateStops[0].name}"
+        val phrase = "Tu es ici, après ${leg.intermediateStops[0].name}"
         compose.onNodeWithText(phrase, useUnmergedTree = true).assertExists()
         val rail = leg.kind == VehicleKind.TRAIN || leg.kind == VehicleKind.TRAM || leg.kind == VehicleKind.METRO
         assertTrue(compose.onAllNodesWithText(if (rail) "Voie 2" else "Quai 2", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
@@ -174,7 +174,7 @@ class DetailEtDepartsTest {
             assertTrue(event.title, event.title.contains(vehicles[index].fromName + " → " + vehicles[index].toName))
             assertTrue(event.location.startsWith(vehicles[index].fromName))
             assertTrue(event.description, event.description.contains("Étape ${index + 1} sur ${vehicles.size}"))
-            assertTrue(event.description.contains("Votre voyage\nVillefranche → Ganges\nDépart le "))
+            assertTrue(event.description.contains("Ton voyage\nVillefranche → Ganges\nDépart le "))
             assertTrue(event.description.contains("Correspondance à "))
         }
         assertEquals(events.size, events.map { it.uid }.distinct().size)

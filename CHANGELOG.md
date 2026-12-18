@@ -4,6 +4,7 @@
 
 ### Français
 
+- L'app tutoie : tous les textes français passent du « vous » au « tu » (« Où vas-tu ? », « Tu es ici »).
 - Nouveau look, commun aux apps d'auborddulit : la couleur d'accent est foncée en thème clair et claire en thème sombre, avec du texte blanc (ou presque noir) posé dessus ; en thème sombre, le fond est noir et les cartes gris très foncé. Accents proposés : « Système » (la couleur de votre téléphone, sarcelle sur Android 8 à 11), Sarcelle, Bleu, Prune, Cuivre, Ocre et Vert ; Ocre reste le choix par défaut. Si vous aviez choisi Sauge, Terracotta, Ardoise ou Argile, l'app passe sur « Système » ; vos favoris et autres réglages sont gardés.
 - Réglages : une carte « Apparence » avec le thème, dans l'ordre Système · Clair · Sombre, puis la couleur d'accent. « Aperçu du bouton » disparaît.
 - « À l'heure » s'écrit désormais dans la couleur du texte : seuls le retard, la suppression et l'alerte sont en rouge, et l'état reste toujours écrit en toutes lettres. Sur le bandeau « Recherche en cours… », la mascotte prend la couleur du texte.
@@ -49,6 +50,7 @@
 
 ### English
 
+- French texts now use the informal « tu » instead of « vous »; the English texts are unchanged.
 - New look, shared by auborddulit's apps: the accent colour is dark in the light theme and light in the dark theme, with white (or near-black) text on it; in the dark theme, the background is black and cards are very dark grey. Accents: “System” (your phone's colour, teal on Android 8 to 11), Teal, Blue, Plum, Copper, Ochre and Green; Ochre stays the default. If you had chosen Sage, Terracotta, Slate or Clay, the app switches to “System”; your favourites and other settings are kept.
 - Settings: an “Appearance” card with the theme, in the order System · Light · Dark, then the accent colour. “Button preview” is gone.
 - “On time” is now written in the text colour: only delays, cancellations and alerts are red, and the status is always spelled out. On the “Searching…” banner, the mascot takes the text colour.

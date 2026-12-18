@@ -161,7 +161,7 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
             PadpermiMap(
                 lines = lines,
-                // Le point « Vous êtes ici » n'est posé que si l'utilisateur est bien sur le trajet.
+                // Le point « Tu es ici » n'est posé que si l'utilisateur est bien sur le trajet.
                 markers = if (here != null) markers + listOfNotNull(position?.let { MapMarker("here", it, MarkerKind.USER) }) else markers,
                 fitTo = fit,
                 focus = shownLeg?.let { legs.getOrNull(it) }?.let(::legPoints),
