@@ -3,6 +3,7 @@
 ## À venir · Unreleased
 
 ### Français
+- Accueil : l'en-tête prend le look du guide commun. Le nom s'écrit « Padpermi » en police Outfit, « Pad » fin et gris, « permi » gras et dans la couleur d'accent choisie ; la roue des réglages est dans un rond gris. La mascotte reste à l'encre.
 
 - L'app tutoie : tous les textes français passent du « vous » au « tu » (« Où vas-tu ? », « Tu es ici »).
 - Nouveau look, commun aux apps d'auborddulit : la couleur d'accent est foncée en thème clair et claire en thème sombre, avec du texte blanc (ou presque noir) posé dessus ; en thème sombre, le fond est noir et les cartes gris très foncé. Accents proposés : « Système » (la couleur de votre téléphone, sarcelle sur Android 8 à 11), Sarcelle, Bleu, Prune, Cuivre, Ocre et Vert ; Ocre reste le choix par défaut. Si vous aviez choisi Sauge, Terracotta, Ardoise ou Argile, l'app passe sur « Système » ; vos favoris et autres réglages sont gardés.
@@ -50,6 +51,7 @@
 - « À propos » devient un écran à part, ouvert par la ligne « À propos » des réglages : mascotte, nom et signature, version, « Quoi de neuf », ce que l'appli envoie sur Internet (le serveur de calcul Transitous, le fond de carte OpenFreeMap, rien d'autre), licence, code source, auteur, bibliothèques avec leur licence, et crédits. Les réglages passent dans l'ordre commun aux apps d'auborddulit : notifications, apparence, langue, « L'appli », avec « Padpermi version · AGPL-3.0 » en bas.
 
 ### English
+- Home: the header follows the shared style guide. The name is written "Padpermi" in Outfit, a thin grey "Pad" and a bold "permi" in the chosen accent colour; the settings wheel sits in a grey circle. The mascot stays ink-coloured.
 
 - French texts now use the informal « tu » instead of « vous »; the English texts are unchanged.
 - New look, shared by auborddulit's apps: the accent colour is dark in the light theme and light in the dark theme, with white (or near-black) text on it; in the dark theme, the background is black and cards are very dark grey. Accents: “System” (your phone's colour, teal on Android 8 to 11), Teal, Blue, Plum, Copper, Ochre and Green; Ochre stays the default. If you had chosen Sage, Terracotta, Slate or Clay, the app switches to “System”; your favourites and other settings are kept.
