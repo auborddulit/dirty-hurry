@@ -46,7 +46,7 @@ Réseaux couverts : cars liO, trains SNCF (TER, Intercités, TGV) et réseaux ur
 
 ## Écrans et parcours
 
-L'app compte onze écrans, organisés autour de trois onglets en bas : Favoris, Itinéraire, Départs. Les réglages s'ouvrent par la roue en haut de l'accueil et s'affichent en plein écran.
+L'app compte douze écrans, organisés autour de trois onglets en bas : Favoris, Itinéraire, Départs. Les réglages s'ouvrent par la roue en haut de l'accueil et s'affichent en plein écran.
 
 | Écran | Contenu | Actions |
 | --- | --- | --- |
@@ -59,8 +59,9 @@ L'app compte onze écrans, organisés autour de trois onglets en bas : Favoris, 
 | Départs | Champ « Arrêt ou gare », arrêts autour de moi avec distance et lignes | Chercher un arrêt ; ouvrir la carte ; ouvrir un arrêt |
 | Prochains départs d'un arrêt | Passages à venir (« dans 22 min » à moins d'une heure, avec l'heure dessous ; l'heure seule au-delà), voie ou quai quand le réseau l'annonce, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris ou le retirer par l'étoile de l'en-tête (pleine si l'arrêt est en favori, en contour sinon) |
 | Carte des arrêts proches | Position de l'utilisateur, arrêts alentour, fiche de l'arrêt sélectionné | Sélectionner un arrêt ; voir ses départs |
-| Réglages et À propos | Apparence (thème, puis couleur d'accent), notifications, langue, version, licence, auteur, code source, sources des données | Changer chaque réglage ; ouvrir « Quoi de neuf » |
-| Quoi de neuf | Le journal des changements, version par version, dans la langue de l'app | Retour aux réglages |
+| Réglages | Dans l'ordre du guide de style du kit : notifications, apparence (thème, puis couleur d'accent), langue, « L'appli » (une seule ligne « À propos »), puis en petit « Padpermi version · AGPL-3.0 » | Changer chaque réglage ; ouvrir « À propos » |
+| À propos | Écran à part, qui défile : mascotte, nom (« Pad » fin et gris, « permi » gras en couleur d'accent, police Outfit) et signature ; version et « Quoi de neuf » ; « Ce que l'appli envoie sur Internet » (serveur de calcul Transitous, fond de carte OpenFreeMap, « Rien d'autre ») ; licence, code source, auteur, bibliothèques avec leur licence (liste dépliable) ; crédits (données, carte, logo et mascotte, police Outfit) | Ouvrir « Quoi de neuf » ; ouvrir le code source ; déplier les bibliothèques ; retour aux réglages |
+| Quoi de neuf | Le journal des changements, version par version, dans la langue de l'app | Retour à « À propos » |
 
 ### Recherche demandée par une autre application
 
@@ -177,7 +178,7 @@ Anciens accents (avant le ticket n° 55) : Ocre et Prune sont gardés, dans leur
 
 ### Réglages « Apparence »
 
-Une carte « Apparence » en tête des réglages, par le composant commun du kit (`SectionApparence`) : le thème (Système · Clair · Sombre), puis la couleur d'accent (« Système » puis les six accents). Un choix s'applique tout de suite. Les autres sections (notifications, langue, À propos) gardent leur place.
+Une carte « Apparence » en tête des réglages, par le composant commun du kit (`SectionApparence`) : le thème (Système · Clair · Sombre), puis la couleur d'accent (« Système » puis les six accents). Un choix s'applique tout de suite. Les réglages suivent l'ordre du guide : notifications, apparence, langue, « L'appli » (ligne « À propos » qui ouvre l'écran à part), pied de page « Padpermi version · AGPL-3.0 ».
 
 ### Composants
 
@@ -247,8 +248,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Creative Commons BY-SA 4.0, au nom de auborddulit.
 
 - Le dépôt contient un fichier `LICENSE` avec le texte officiel de l'AGPL-3.0.
-- Toute bibliothèque ajoutée doit avoir une licence compatible avec l'AGPL-3.0 ; la liste figure dans l'écran « À propos ».
-- L'écran « À propos » affiche la version, la licence, l'auteur, un lien vers le code source et les sources des données avec leur licence.
+- Toute bibliothèque ajoutée doit avoir une licence compatible avec l'AGPL-3.0 ; la liste figure dans l'écran « À propos », avec la licence de chacune.
+- L'écran « À propos » affiche la version (et « Quoi de neuf »), ce que l'app envoie sur Internet (en trois blocs, d'après le tableau ci-dessous), la licence, l'auteur, un lien vers le code source, les bibliothèques et les crédits (données avec leur licence, fond de carte, logo et mascotte, police Outfit).
 - Les marques liO, SNCF et celles des réseaux urbains n'apparaissent ni dans le nom, ni dans l'icône, ni dans les visuels de présentation. Elles ne servent qu'à désigner les réseaux dans les résultats.
 - Le nom Padpermi n'a fait l'objet d'aucune recherche de marque professionnelle ; une vérification sur la base de l'INPI reste à faire avant publication.
 

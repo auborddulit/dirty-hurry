@@ -58,6 +58,7 @@ import io.github.auborddulit.padpermi.ui.favoris.HomeViewModel
 import io.github.auborddulit.padpermi.ui.itineraire.ItineraireScreen
 import io.github.auborddulit.padpermi.ui.itineraire.OptionsScreen
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
+import io.github.auborddulit.padpermi.ui.reglages.AProposScreen
 import io.github.auborddulit.padpermi.ui.reglages.NouveautesScreen
 import io.github.auborddulit.padpermi.ui.reglages.ReglagesScreen
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
@@ -76,6 +77,7 @@ object Routes {
     const val CARTE_ARRETS = "carte-arrets"
     const val REGLAGES = "reglages"
     const val OPTIONS = "options"
+    const val APROPOS = "apropos"
     const val NOUVEAUTES = "nouveautes"
 
     fun arret(stop: Place): String =
@@ -258,6 +260,12 @@ fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Un
                         app.store,
                         onBack = { nav.popBackStack() },
                         onMessage = showMessage,
+                        onAbout = { nav.navigate(Routes.APROPOS) },
+                    )
+                }
+                composable(Routes.APROPOS) {
+                    AProposScreen(
+                        onBack = { nav.popBackStack() },
                         onChangelog = { nav.navigate(Routes.NOUVEAUTES) },
                     )
                 }

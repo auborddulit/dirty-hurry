@@ -229,23 +229,30 @@
     <string name="language_system">System</string>
     <string name="language_french" translatable="false">Français</string>
     <string name="language_english" translatable="false">English</string>
+    <string name="settings_app">The app</string>
+    <string name="settings_footer" translatable="false">Padpermi %1$s · AGPL-3.0</string>
     <string name="settings_about">About</string>
+    <string name="about_name_start" translatable="false">Pad</string>
+    <string name="about_name_end" translatable="false">permi</string>
     <string name="about_version">Version</string>
+    <string name="about_net_title">What the app sends over the Internet</string>
+    <string name="about_net_server_title">To the Transitous routing server</string>
+    <string name="about_net_server_body">Your searches (departure, arrival, time) and the stops you look at. Your location only when the screen says so.</string>
+    <string name="about_net_map_title">To the OpenFreeMap map background</string>
+    <string name="about_net_map_body">The area shown when you open a map.</string>
+    <string name="about_net_nothing_title">Nothing else</string>
+    <string name="about_net_nothing_body">No account, no ads, no audience measurement. Your favourites stay on the phone.</string>
     <string name="about_license">Licence</string>
     <string name="about_license_value">AGPL-3.0 or later</string>
     <string name="about_author">Author</string>
-    <string name="about_author_value" translatable="false">© 2026 auborddulit</string>
+    <string name="about_author_value" translatable="false">auborddulit</string>
     <string name="about_source">Source code</string>
-    <string name="about_source_value" translatable="false">github.com/auborddulit/padpermi</string>
-    <string name="about_data">Data</string>
-    <string name="about_data_value">liO, SNCF and urban networks (ODbL open data), via Transitous</string>
-    <string name="about_map">Map background</string>
-    <string name="about_map_value">© OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap</string>
-    <string name="about_logo">Logo and mascot</string>
-    <string name="about_logo_value">Creative Commons BY-SA 4.0</string>
-    <string name="about_libraries">Open-source libraries</string>
-    <string name="about_libraries_show">Show the list</string>
-    <string name="about_libraries_hide">Hide the list</string>
+    <string name="about_source_value" translatable="false">GitHub</string>
+    <string name="about_libraries">Libraries</string>
+    <string name="about_credit_data">Data: liO, SNCF, urban networks (ODbL open data), via Transitous</string>
+    <string name="about_credit_map">Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap</string>
+    <string name="about_credit_logo">Logo and mascot: Creative Commons BY-SA 4.0</string>
+    <string name="about_credit_font">Font: Outfit (SIL Open Font License 1.1)</string>
     <string-array name="libraries" translatable="false">
         <item>Kotlin, kotlinx.coroutines, kotlinx.serialization — Apache-2.0</item>
         <item>AndroidX (Compose, Material 3, Navigation, Lifecycle, WorkManager, Core) — Apache-2.0</item>

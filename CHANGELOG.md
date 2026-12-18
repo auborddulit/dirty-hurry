@@ -47,6 +47,7 @@
 - Mes favoris : le bouton « ⋮ » de chaque favori permet de le supprimer, avec « Annuler » pendant quelques secondes.
 - Arrêts favoris : « Choisir les lignes » permet de cocher les lignes et les directions à suivre. Seules celles-ci apparaissent à l'accueil et dans les notifications.
 - Suggestions de recherche : seuls les lieux de France sont proposés, classés du plus proche au plus lointain de votre dernière position connue. Ce classement se fait sur le téléphone : la position n'est pas envoyée.
+- « À propos » devient un écran à part, ouvert par la ligne « À propos » des réglages : mascotte, nom et signature, version, « Quoi de neuf », ce que l'appli envoie sur Internet (le serveur de calcul Transitous, le fond de carte OpenFreeMap, rien d'autre), licence, code source, auteur, bibliothèques avec leur licence, et crédits. Les réglages passent dans l'ordre commun aux apps d'auborddulit : notifications, apparence, langue, « L'appli », avec « Padpermi version · AGPL-3.0 » en bas.
 
 ### English
 
@@ -93,6 +94,7 @@
 - My favourites: the “⋮” button on each favourite lets you delete it, with “Cancel” available for a few seconds.
 - Favourite stops: “Choose lines” lets you tick the lines and directions to follow. Only those appear on the home screen and in notifications.
 - Search suggestions: only places in France are offered, sorted from nearest to farthest from your last known position. Sorting happens on the phone: the position is not sent.
+- “About” is now a screen of its own, opened from the “About” row in the settings: mascot, name and tagline, version, “What's new”, what the app sends over the Internet (the Transitous routing server, the OpenFreeMap map background, nothing else), licence, source code, author, libraries with their licences, and credits. The settings now follow the order shared by auborddulit's apps: notifications, appearance, language, “The app”, with “Padpermi version · AGPL-3.0” at the bottom.
 
 ## 0.1 — 2026-12-14
 

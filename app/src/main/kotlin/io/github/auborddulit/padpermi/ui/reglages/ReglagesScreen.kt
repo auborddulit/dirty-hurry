@@ -6,16 +6,13 @@ package io.github.auborddulit.padpermi.ui.reglages
 
 import android.Manifest
 import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,29 +21,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.kit.Aide
 import io.github.auborddulit.kit.Carte
 import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.LigneReglage
+import io.github.auborddulit.kit.PiedDeVersion
 import io.github.auborddulit.kit.SectionApparence
 import io.github.auborddulit.kit.Selecteur
 import io.github.auborddulit.kit.TitreSection
@@ -54,20 +47,17 @@ import io.github.auborddulit.padpermi.BuildConfig
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.data.LanguageChoice
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.motis.MotisConfig
 import io.github.auborddulit.padpermi.notifications.DelayScheduler
-import io.github.auborddulit.padpermi.ui.components.Mascot
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 
 @Composable
-fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit, onChangelog: () -> Unit = {}) {
+fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit, onAbout: () -> Unit = {}) {
     val settings by store.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val c = Kit.couleurs
     val enabledMessage = stringResource(R.string.notif_enabled_message)
     val disabledMessage = stringResource(R.string.notif_disabled_message)
     val refusedMessage = stringResource(R.string.notif_permission_refused)
-    var librariesOpen by rememberSaveable { mutableStateOf(false) }
 
     fun setNotifications(enabled: Boolean) {
         store.updateSettings { it.copy(notifications = enabled) }
@@ -84,14 +74,6 @@ fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
-            // Thème puis couleur d'accent, par le composant commun du kit graphisme.
-            SectionApparence(
-                mode = settings.theme,
-                onMode = { theme -> store.updateSettings { it.copy(theme = theme) } },
-                accent = settings.accent,
-                onAccent = { accent -> store.updateSettings { it.copy(accent = accent) } },
-            )
-
             TitreSection(stringResource(R.string.settings_notifications))
             Carte {
                 Row(
@@ -135,6 +117,14 @@ fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit
                 Aide(stringResource(R.string.settings_notif_note))
             }
 
+            // Thème puis couleur d'accent, par le composant commun du kit graphisme.
+            SectionApparence(
+                mode = settings.theme,
+                onMode = { theme -> store.updateSettings { it.copy(theme = theme) } },
+                accent = settings.accent,
+                onAccent = { accent -> store.updateSettings { it.copy(accent = accent) } },
+            )
+
             TitreSection(stringResource(R.string.settings_language))
             Carte {
                 Selecteur(
@@ -153,65 +143,12 @@ fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit
                 )
             }
 
-            TitreSection(stringResource(R.string.settings_about))
-            Column {
-                AboutRow(stringResource(R.string.about_version), BuildConfig.VERSION_NAME)
-                AboutRow(stringResource(R.string.whats_new_title), stringResource(R.string.whats_new_open), onClick = onChangelog)
-                AboutRow(stringResource(R.string.about_license), stringResource(R.string.about_license_value))
-                AboutRow(stringResource(R.string.about_author), stringResource(R.string.about_author_value))
-                AboutRow(
-                    stringResource(R.string.about_source),
-                    stringResource(R.string.about_source_value),
-                    onClick = {
-                        try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MotisConfig.SOURCE_URL)))
-                        } catch (e: ActivityNotFoundException) {
-                            // Aucun navigateur installé : l'adresse reste lisible à l'écran.
-                        }
-                    },
-                )
-                AboutRow(stringResource(R.string.about_data), stringResource(R.string.about_data_value))
-                AboutRow(stringResource(R.string.about_map), stringResource(R.string.about_map_value))
-                AboutRow(stringResource(R.string.about_logo), stringResource(R.string.about_logo_value))
-                AboutRow(
-                    stringResource(R.string.about_libraries),
-                    stringResource(if (librariesOpen) R.string.about_libraries_hide else R.string.about_libraries_show),
-                    onClick = { librariesOpen = !librariesOpen },
-                )
-                if (librariesOpen) {
-                    Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        stringArrayResource(R.array.libraries).forEach { library ->
-                            Text(library, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
-                        }
-                    }
-                }
+            TitreSection(stringResource(R.string.settings_app))
+            Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                LigneReglage(stringResource(R.string.settings_about), onClick = onAbout)
             }
 
-            Row(
-                Modifier.fillMaxWidth().padding(top = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            ) {
-                Mascot(32.dp)
-                Text(stringResource(R.string.signature), style = MaterialTheme.typography.labelLarge)
-            }
+            PiedDeVersion(stringResource(R.string.settings_footer, BuildConfig.VERSION_NAME))
         }
-    }
-}
-
-@Composable
-private fun AboutRow(label: String, value: String, onClick: (() -> Unit)? = null) {
-    val c = Kit.couleurs
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick, role = Role.Button) else Modifier)
-            .semantics(mergeDescendants = true) { },
-    ) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp), verticalArrangement = Arrangement.Center) {
-            Text(label, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
-            Text(value, style = MaterialTheme.typography.bodyLarge)
-        }
-        HorizontalDivider(color = c.separateur)
     }
 }
