@@ -92,7 +92,8 @@ import io.github.auborddulit.padpermi.ui.components.SectionTitle
 import io.github.auborddulit.padpermi.ui.components.SideOrBelow
 import io.github.auborddulit.padpermi.ui.components.TonalButton
 import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
-import io.github.auborddulit.padpermi.ui.components.appLocale
+import io.github.auborddulit.padpermi.ui.components.tripDaySpoken
+import io.github.auborddulit.padpermi.ui.components.tripDayText
 import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.itineraryStatusText
@@ -101,7 +102,6 @@ import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
 import io.github.auborddulit.padpermi.ui.components.summaryLegs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.format.DateTimeFormatter
 
 /** Les listes de départs se rafraîchissent seules toutes les 30 secondes. */
 const val REFRESH_MILLIS = 30_000L
@@ -381,34 +381,6 @@ private fun FavoriteMenu(
 @Composable
 private fun MenuText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge, color = Kit.couleurs.texte)
-}
-
-/** « Aujourd'hui · mer. 16 déc. », « Demain · jeu. 17 déc. », « Hier · mar. 15 déc. » ou « Ven. 18 déc. ». */
-@Composable
-fun tripDayText(epochSeconds: Long, now: Long): String {
-    val date = DateTimeFormatter.ofPattern("EEE d MMM", appLocale()).format(Formats.localDate(epochSeconds))
-    val day = when (Formats.dayOffset(epochSeconds, now)) {
-        0 -> R.string.day_today
-        1 -> R.string.day_tomorrow
-        -1 -> R.string.day_yesterday
-        else -> null
-    }
-    return if (day == null) date.replaceFirstChar { it.titlecase(appLocale()) }
-    else stringResource(R.string.joined_with_dot, stringResource(day), date)
-}
-
-/** Le jour en toutes lettres, pour le lecteur d'écran : « Aujourd'hui, mercredi 16 décembre ». */
-@Composable
-private fun tripDaySpoken(epochSeconds: Long, now: Long): String {
-    val date = DateTimeFormatter.ofPattern("EEEE d MMMM", appLocale()).format(Formats.localDate(epochSeconds))
-    val day = when (Formats.dayOffset(epochSeconds, now)) {
-        0 -> R.string.day_today
-        1 -> R.string.day_tomorrow
-        -1 -> R.string.day_yesterday
-        else -> null
-    }
-    return if (day == null) date.replaceFirstChar { it.titlecase(appLocale()) }
-    else stringResource(R.string.a11y_day_date, stringResource(day), date)
 }
 
 /**

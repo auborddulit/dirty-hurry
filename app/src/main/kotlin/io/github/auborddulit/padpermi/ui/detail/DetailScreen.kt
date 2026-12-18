@@ -101,6 +101,8 @@ import io.github.auborddulit.padpermi.ui.components.kindIcon
 import io.github.auborddulit.padpermi.ui.components.kindName
 import io.github.auborddulit.padpermi.ui.components.lineName
 import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
+import io.github.auborddulit.padpermi.ui.components.tripDaySpoken
+import io.github.auborddulit.padpermi.ui.components.tripDayText
 import io.github.auborddulit.padpermi.ui.components.statusColor
 import io.github.auborddulit.padpermi.ui.components.timeColumnWidth
 import io.github.auborddulit.padpermi.ui.components.trackText
@@ -205,6 +207,9 @@ fun DetailScreen(
             },
             onBack = onBack,
             subtitleBelow = true,
+            // Le jour du trajet, avec les mêmes mots que sa carte à l'accueil.
+            caption = tripDayText(itinerary.start, now),
+            captionSpoken = tripDaySpoken(itinerary.start, now),
             actions = {
                 // Même étoile que pour un arrêt : pleine si le trajet est en favori, en contour sinon.
                 if (viewModel.canBeFavorite(itinerary)) {

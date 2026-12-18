@@ -248,6 +248,8 @@ class ParcoursTest {
             compose.onNodeWithText("à pied", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("vers Gare Sud de France · 310", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Tram · TaM", useUnmergedTree = true).assertExists()
+            // Le jour du trajet, sous les heures : les mêmes mots que la carte d'un trajet favori.
+            compose.onNodeWithText("Demain · ", substring = true, useUnmergedTree = true).assertExists()
             waitForText("Gare Sud de France, Montpellier")
             // Partager et calendrier sont deux boutons à icône en haut ; la carte a son bouton en toutes lettres.
             compose.onNodeWithContentDescription("Partager").assertExists()
@@ -527,6 +529,13 @@ class ParcoursTest {
         return FavoriteTrips.create(request, itinerary, longWalk = false, communes = emptyMap(), updatedAt = majA)!!
     }
 
+    /** « Demain · sam. 19 déc. » ou « Hier · jeu. 17 déc. » : le jour d'un trajet favori, en haut de sa carte et dans son détail. */
+    private fun dayOnCard(trip: FavoriteTrip): String {
+        val date = Formats.localDate(trip.itinerary.start)
+        val day = if (date.isAfter(LocalDate.now(Formats.ZONE))) "Demain" else "Hier"
+        return day + " · " + java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.FRENCH).format(date)
+    }
+
     @Test
     fun `l'accueil montre un trajet favori a venir puis un trajet passe, et le detail s'ouvre sans connexion`() {
         val maintenant = System.currentTimeMillis() / 1000
@@ -563,6 +572,7 @@ class ParcoursTest {
             compose.onNodeWithContentDescription("Demain, ", substring = true).performClick()
             waitForText("Voir sur la carte")
             compose.onNodeWithText("Mis à jour à $majA", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText(dayOnCard(aVenir), useUnmergedTree = true).assertExists()
             // Le retard connu à la dernière mise à jour reste affiché.
             compose.onNodeWithText("Retard de 4 min", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithContentDescription("Retirer des favoris").assertExists()
@@ -574,6 +584,7 @@ class ParcoursTest {
             compose.onNodeWithContentDescription("Hier, ", substring = true).performClick()
             waitForText("Ce trajet est passé", substring = true)
             compose.onNodeWithText("Mettre à jour", useUnmergedTree = true).assertDoesNotExist()
+            compose.onNodeWithText(dayOnCard(passe), useUnmergedTree = true).assertExists()
             capture("17-detail-trajet-passe")
         }
     }

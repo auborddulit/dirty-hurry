@@ -131,6 +131,8 @@ fun TabTitle(text: String, modifier: Modifier = Modifier) {
  * [onEdit] rend le titre touchable, avec un crayon, pour modifier ce qu'il résume ; [editLabel] le dit au lecteur d'écran.
  * [subtitleBelow] : le sous-titre passe sous toute la ligne, aligné sur le titre (détail d'un trajet, où les boutons
  * prennent la place).
+ * [caption] : une ligne en petit gris entre le titre et le sous-titre (le jour du trajet dans le détail), dite au
+ * lecteur d'écran par [captionSpoken] quand il est donné.
  */
 @Composable
 fun ScreenHeader(
@@ -141,14 +143,25 @@ fun ScreenHeader(
     onEdit: (() -> Unit)? = null,
     editLabel: String? = null,
     subtitleBelow: Boolean = false,
+    caption: String? = null,
+    captionSpoken: String? = null,
     actions: @Composable () -> Unit = {},
 ) {
     val c = Kit.couleurs
     val subtitleText: @Composable () -> Unit = {
+        if (!caption.isNullOrBlank()) {
+            Text(
+                caption,
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.texteSecondaire,
+                modifier = if (captionSpoken == null) Modifier else Modifier.semantics { contentDescription = captionSpoken },
+            )
+        }
         if (!subtitle.isNullOrBlank()) {
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
         }
     }
+    val hasBelow = !subtitle.isNullOrBlank() || !caption.isNullOrBlank()
     Column(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
         // Haut aligné : quand le titre passe à la ligne, la flèche et les boutons restent face à sa première ligne.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -183,8 +196,8 @@ fun ScreenHeader(
             }
             actions()
         }
-        if (subtitleBelow && !subtitle.isNullOrBlank()) {
-            Box(Modifier.padding(start = 52.dp, end = 12.dp, bottom = 4.dp)) { subtitleText() }
+        if (subtitleBelow && hasBelow) {
+            Column(Modifier.padding(start = 52.dp, end = 12.dp, bottom = 4.dp)) { subtitleText() }
         }
     }
 }
