@@ -27,10 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -57,6 +59,8 @@ fun AProposScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
     val context = LocalContext.current
     val c = Kit.couleurs
     val libraries = stringArrayResource(R.array.libraries)
+    val librariesOpenText = stringResource(R.string.about_libraries_open)
+    val librariesClosedText = stringResource(R.string.about_libraries_closed)
     var librariesOpen by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
@@ -123,7 +127,7 @@ fun AProposScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
                 Separateur()
                 LigneReglage(
                     stringResource(R.string.about_source),
-                    valeur = stringResource(R.string.about_source_value),
+                    sousTitre = stringResource(R.string.about_source_value),
                     onClick = {
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(MotisConfig.SOURCE_URL)))
@@ -133,11 +137,20 @@ fun AProposScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
                     },
                 )
                 Separateur()
-                LigneReglage(stringResource(R.string.about_author), valeur = stringResource(R.string.about_author_value))
+                // À police très agrandie, la mention passe sous « Auteur » au lieu d'écraser le titre lettre par lettre.
+                val author = stringResource(R.string.about_author_value)
+                if (LocalDensity.current.fontScale >= 1.5f) {
+                    LigneReglage(stringResource(R.string.about_author), sousTitre = author)
+                } else {
+                    LigneReglage(stringResource(R.string.about_author), valeur = author)
+                }
                 Separateur()
                 LigneReglage(
                     stringResource(R.string.about_libraries),
                     valeur = libraries.size.toString(),
+                    modifier = Modifier.semantics {
+                        stateDescription = if (librariesOpen) librariesOpenText else librariesClosedText
+                    },
                     onClick = { librariesOpen = !librariesOpen },
                 )
                 if (librariesOpen) {

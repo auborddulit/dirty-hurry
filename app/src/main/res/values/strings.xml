@@ -245,10 +245,12 @@
     <string name="about_license">Licence</string>
     <string name="about_license_value">AGPL-3.0 or later</string>
     <string name="about_author">Author</string>
-    <string name="about_author_value" translatable="false">auborddulit</string>
+    <string name="about_author_value" translatable="false">© 2026 auborddulit</string>
     <string name="about_source">Source code</string>
-    <string name="about_source_value" translatable="false">GitHub</string>
+    <string name="about_source_value" translatable="false">github.com/auborddulit/padpermi</string>
     <string name="about_libraries">Libraries</string>
+    <string name="about_libraries_open">Open</string>
+    <string name="about_libraries_closed">Closed</string>
     <string name="about_credit_data">Data: liO, SNCF, urban networks (ODbL open data), via Transitous</string>
     <string name="about_credit_map">Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap</string>
     <string name="about_credit_logo">Logo and mascot: Creative Commons BY-SA 4.0</string>
@@ -337,7 +339,6 @@
     <string name="favorites_places_note_position">Tap a place to search for a trip from your position, which is sent to the route server.</string>
     <string name="favorites_rename">Rename</string>
     <string name="whats_new_title">What’s new</string>
-    <string name="whats_new_open">See the changes</string>
     <string name="whats_new_version">Version %1$s</string>
     <string name="whats_new_this_version">In this version (%1$s)</string>
     <string name="whats_new_empty">The changelog could not be read.</string>

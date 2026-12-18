@@ -49,8 +49,10 @@
 - Arrêts favoris : « Choisir les lignes » permet de cocher les lignes et les directions à suivre. Seules celles-ci apparaissent à l'accueil et dans les notifications.
 - Suggestions de recherche : seuls les lieux de France sont proposés, classés du plus proche au plus lointain de votre dernière position connue. Ce classement se fait sur le téléphone : la position n'est pas envoyée.
 - « À propos » devient un écran à part, ouvert par la ligne « À propos » des réglages : mascotte, nom et signature, version, « Quoi de neuf », ce que l'appli envoie sur Internet (le serveur de calcul Transitous, le fond de carte OpenFreeMap, rien d'autre), licence, code source, auteur, bibliothèques avec leur licence, et crédits. Les réglages passent dans l'ordre commun aux apps d'auborddulit : notifications, apparence, langue, « L'appli », avec « Padpermi version · AGPL-3.0 » en bas.
+- À propos : « Code source » affiche l'adresse du dépôt (github.com/auborddulit/padpermi) sous le titre ; la mention « © 2026 auborddulit » revient à la ligne « Auteur » ; le lecteur d'écran dit si la liste « Bibliothèques » est ouverte ou fermée.
 
 ### English
+- About: "Source code" shows the repository address (github.com/auborddulit/padpermi) under its title; the "© 2026 auborddulit" notice is back on the "Author" line; the screen reader says whether the "Libraries" list is open or closed.
 - Home: the header follows the shared style guide. The name is written "Padpermi" in Outfit, a thin grey "Pad" and a bold "permi" in the chosen accent colour; the settings wheel sits in a grey circle. The mascot stays ink-coloured.
 
 - French texts now use the informal « tu » instead of « vous »; the English texts are unchanged.
