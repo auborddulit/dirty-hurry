@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -128,7 +130,7 @@ class DetailEtDepartsTest {
     }
 
     @Test
-    fun `un depart a moins d'une heure s'ecrit en minutes, avec l'heure dessous`() {
+    fun `un depart a moins d'une heure garde son heure a gauche et met dans X min a droite`() {
         val now = Formats.epochSeconds(java.time.LocalDateTime.of(2026, 12, 14, 6, 39))
         fun depart(minutes: Int, kind: StatusKind, delay: Int = 0, track: String? = null, to: String = "Le Vigan") = Departure(
             tripId = "t$minutes", time = now + minutes * 60L, scheduledTime = now + (minutes - delay) * 60L,
@@ -148,8 +150,24 @@ class DetailEtDepartsTest {
                 }
             }
         }
-        // Les lignes fusionnent leur contenu pour le lecteur d'écran : on lit la phrase prononcée et l'image.
-        compose.onAllNodesWithText("dans 4 min", useUnmergedTree = true).fetchSemanticsNodes()
+        // Les lignes fusionnent leur contenu pour le lecteur d'écran : on cherche les textes dans l'arbre non fusionné.
+        fun noeud(text: String, index: Int = 0) = compose.onAllNodesWithText(text, useUnmergedTree = true)[index].fetchSemanticsNode().boundsInRoot
+        // L'heure reste à gauche, « dans 4 min » à droite, et l'état dessous.
+        val heure = noeud("06:43")
+        val compte = noeud("dans\u00A04\u00A0min")
+        val etat = noeud("+6 min")
+        assertTrue("le compte à rebours est à droite de l'heure", compte.left > heure.right)
+        assertTrue("l'état est sous le compte à rebours", etat.top >= compte.bottom - 1f && etat.right == compte.right)
+        // Le départ supprimé n'a pas de compte à rebours ; au-delà d'une heure, l'état seul.
+        assertEquals(2, compose.onAllNodesWithText("dans\u00A04\u00A0min", useUnmergedTree = true).fetchSemanticsNodes().size) // la ligne et sa version courte
+        assertEquals(0, compose.onAllNodesWithText("dans\u00A040\u00A0min", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("dans\u00A0106\u00A0min", useUnmergedTree = true).fetchSemanticsNodes().size)
+        // Même colonne d'heure avec ou sans compte à rebours : la destination de la 1re ligne (« dans 4 min ») et celle
+        // de la 3e (08:25, sans compte à rebours) commencent au même endroit.
+        assertEquals(noeud("Le Vigan", 0).left, noeud("Le Vigan", 2).left, 0.5f)
+        // Le lecteur d'écran lit l'heure et le compte à rebours, une seule fois par ligne.
+        compose.onAllNodesWithContentDescription("Car 608 direction Le Vigan, dans\u00A04\u00A0min, à 06:43", substring = true)
+            .assertCountEquals(2)
         compose.onRoot().captureRoboImage("build/captures/32-departs-en-minutes.png")
     }
 

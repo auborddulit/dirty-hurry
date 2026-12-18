@@ -126,13 +126,17 @@ class CarteTrajetFavoriTest {
     }
 
     @Test
-    fun `a moins d'une heure, dans X min en grand, mis a jour seul sans appel au serveur`() {
+    fun `a moins d'une heure, dans X min a droite des heures, mis a jour seul sans appel au serveur`() {
         val calls = server.requestCount
         val setNow = afficher(start - 12 * 60)
         texte("dans\u00A012\u00A0min").assertIsDisplayed()
-        texte("11:51 → 14:09 · 2\u00A0h\u00A018", substring = true).assertIsDisplayed()
+        // Les heures restent en grand à gauche, « dans 12 min » à droite sur la même ligne, durée avec les lieux.
+        val heures = texte("11:51 → 14:09").fetchSemanticsNode().boundsInRoot
+        val compte = texte("dans\u00A012\u00A0min").fetchSemanticsNode().boundsInRoot
+        assertTrue("« dans 12 min » est à droite des heures", compte.left > heures.right)
+        assertTrue("même ligne", compte.center.y > heures.top && compte.center.y < heures.bottom)
         texte("Aujourd’hui · ", substring = true).assertExists()
-        texte("Sud de France → Le Vigan").assertIsDisplayed()
+        texte("Sud de France → Le Vigan · 2\u00A0h\u00A018").assertIsDisplayed()
         texte("Car 608 en retard de 4", substring = true).assertIsDisplayed()
         // Le lecteur d'écran entend le jour, le départ, l'arrivée, la durée et l'état.
         compose.onNodeWithContentDescription(

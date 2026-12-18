@@ -68,9 +68,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -321,12 +319,14 @@ fun ItineraryStatusLabel(status: ItineraryStatus, modifier: Modifier = Modifier)
 
 /** Phrase complète d'un passage pour le lecteur d'écran. */
 @Composable
-fun departureSpoken(departure: Departure): String {
+fun departureSpoken(departure: Departure, now: Long = System.currentTimeMillis() / 1000): String {
+    val minutes = if (departure.status.kind == StatusKind.CANCELLED) null else Formats.minutesUntil(departure.time, now)
     val base = stringResource(
         R.string.a11y_departure,
         lineName(departure.line),
         departure.destination,
-        Formats.hourMinute(departure.time),
+        if (minutes != null) stringResource(R.string.a11y_departure_in_minutes, minutes, Formats.hourMinute(departure.time))
+        else Formats.hourMinute(departure.time),
         statusSpoken(departure.status),
     )
     val withSchedule = if (departure.status.kind == StatusKind.LATE) {
@@ -351,60 +351,74 @@ fun rememberNowSeconds(periodMillis: Long = 15_000L): Long {
 }
 
 /**
- * Heure d'un départ. À moins d'une heure : « dans 22 min » en grand et l'heure en petit dessous ;
- * au-delà, l'heure seule. Un départ en retard garde son heure prévue barrée.
+ * Heure d'un départ, toujours à gauche : l'heure prévue barrée dessous en cas de retard. Le compte à rebours
+ * est à droite (voir [DepartureCountdown]).
  */
 @Composable
-private fun DepartureTime(departure: Departure, now: Long, modifier: Modifier = Modifier) {
+private fun DepartureTime(departure: Departure, modifier: Modifier = Modifier) {
     val c = Kit.couleurs
     val status = departure.status
     val troubled = status.kind == StatusKind.LATE || status.kind == StatusKind.CANCELLED
-    val minutes = if (status.kind == StatusKind.CANCELLED) null else Formats.minutesUntil(departure.time, now)
     Column(modifier) {
         Text(
-            if (minutes != null) stringResource(R.string.departure_in_minutes, minutes) else Formats.hourMinute(departure.time),
+            Formats.hourMinute(departure.time),
             style = MaterialTheme.typography.titleMedium,
             color = if (troubled) c.erreur else c.texte,
             textDecoration = if (status.kind == StatusKind.CANCELLED) TextDecoration.LineThrough else null,
             maxLines = 1,
             softWrap = false,
         )
-        if (minutes != null || status.kind == StatusKind.LATE) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (minutes != null) {
-                    Text(Formats.hourMinute(departure.time), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
-                }
-                if (status.kind == StatusKind.LATE) {
-                    Text(
-                        Formats.hourMinute(departure.scheduledTime),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.texteSecondaire,
-                        textDecoration = TextDecoration.LineThrough,
-                    )
-                }
-            }
+        if (status.kind == StatusKind.LATE) {
+            Text(
+                Formats.hourMinute(departure.scheduledTime),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.texteSecondaire,
+                textDecoration = TextDecoration.LineThrough,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }
 
+/** Style du compte à rebours « dans 28 min » : en gras, un cran au-dessus de l'état. */
+@Composable
+private fun countdownStyle(): TextStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+
 /**
- * Largeur de la colonne des heures d'une liste de départs : la place de « dans 59 min », de l'heure seule,
- * et de l'heure suivie de l'heure prévue barrée. Mesurée sur ces modèles plutôt que sur chaque départ, pour
- * que toutes les pastilles de ligne d'une liste commencent au même endroit ; elle grandit avec la police.
+ * Partie droite d'une ligne de départ : « dans 28 min » en gras (à moins d'une heure du départ ; jamais pour un
+ * départ supprimé), puis l'état dessous. Au-delà d'une heure, l'état seul.
  */
 @Composable
-fun departureTimeWidth(): Dp {
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val big = MaterialTheme.typography.titleMedium
-    val small = MaterialTheme.typography.bodySmall
-    val minutes = stringResource(R.string.departure_in_minutes, 59)
-    return remember(measurer, density, big, small, minutes) {
-        fun width(text: String, style: TextStyle) =
-            with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
-        maxOf(width(minutes, big), width("00:00", big), width("00:00", small) * 2 + 6.dp)
+private fun DepartureCountdown(
+    departure: Departure,
+    now: Long,
+    modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.End,
+) {
+    val c = Kit.couleurs
+    val minutes = if (departure.status.kind == StatusKind.CANCELLED) null else Formats.minutesUntil(departure.time, now)
+    Column(modifier, horizontalAlignment = horizontalAlignment) {
+        if (minutes != null) {
+            Text(
+                stringResource(R.string.departure_in_minutes, minutes),
+                style = countdownStyle(),
+                color = if (departure.status.kind == StatusKind.LATE) c.erreur else c.texte,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+        StatusLabel(departure.status)
     }
 }
+
+/**
+ * Largeur de la colonne des heures d'une liste de départs : celle de « 00:00 ». Mesurée sur ce modèle plutôt que
+ * sur chaque départ, pour que toutes les heures et toutes les pastilles de ligne d'une liste soient alignées,
+ * avec ou sans compte à rebours ; elle grandit avec la police.
+ */
+@Composable
+fun departureTimeWidth(): Dp = timeColumnWidth(MaterialTheme.typography.titleMedium)
 
 /** Forme d'une ligne de départ, selon la place qu'elle a (la police agrandie en prend beaucoup). */
 private enum class DepartureShape {
@@ -419,14 +433,16 @@ private enum class DepartureShape {
 }
 
 /**
- * Forme d'une ligne de départ pour la largeur [maxWidth]. La largeur de l'état est celle du plus long
- * (« Supprimé », « +59 min »…), pour que toutes les lignes d'une liste prennent la même forme.
+ * Forme d'une ligne de départ pour la largeur [maxWidth]. La largeur de la partie droite est celle du plus long
+ * (« dans 59 min », « Supprimé », « +59 min »…), pour que toutes les lignes d'une liste prennent la même forme.
  */
 @Composable
 private fun departureShape(maxWidth: Dp, timeWidth: Dp): DepartureShape {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val statusStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    val countdown = countdownStyle()
+    val countdownText = stringResource(R.string.departure_in_minutes, 59)
     val badgeStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold)
     val statuses = listOf(
         statusText(RealtimeStatus(StatusKind.ON_TIME)),
@@ -434,10 +450,11 @@ private fun departureShape(maxWidth: Dp, timeWidth: Dp): DepartureShape {
         statusText(RealtimeStatus(StatusKind.THEORETICAL)),
         statusText(RealtimeStatus(StatusKind.CANCELLED)),
     )
-    val (status, badge) = remember(measurer, density, statuses) {
+    val (status, badge) = remember(measurer, density, statuses, countdown, countdownText) {
         fun width(text: String, style: TextStyle) =
             with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
-        statuses.maxOf { width(it, statusStyle) } to maxOf(40.dp, width("000", badgeStyle) + 16.dp)
+        maxOf(statuses.maxOf { width(it, statusStyle) }, width(countdownText, countdown)) to
+            maxOf(40.dp, width("000", badgeStyle) + 16.dp)
     }
     // Écarts de 12 entre les colonnes ; au moins 72 pour lire la destination à côté.
     return when {
@@ -469,8 +486,7 @@ fun DepartureRow(
     timeWidth: Dp = departureTimeWidth(),
 ) {
     val c = Kit.couleurs
-    val spoken = departureSpoken(departure)
-    val status = departure.status
+    val spoken = departureSpoken(departure, now)
     val network = departure.line.network
     val kindAndNetwork = if (network.isBlank()) kindName(departure.line.kind)
     else stringResource(R.string.joined_with_dot, kindName(departure.line.kind), network)
@@ -486,7 +502,7 @@ fun DepartureRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    DepartureTime(departure, now, Modifier.width(timeWidth))
+                    DepartureTime(departure, Modifier.width(timeWidth))
                     LineBadge(departure.line)
                     if (shape == DepartureShape.INLINE) {
                         Column(Modifier.weight(1f)) {
@@ -496,13 +512,13 @@ fun DepartureRow(
                     } else {
                         Spacer(Modifier.weight(1f))
                     }
-                    if (shape != DepartureShape.ALL_BELOW) StatusLabel(status)
+                    if (shape != DepartureShape.ALL_BELOW) DepartureCountdown(departure, now)
                 }
                 if (shape != DepartureShape.INLINE) {
                     DepartureDestination(departure, MaterialTheme.typography.bodyLarge, maxLines = 3)
                     Text(details, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
                 }
-                if (shape == DepartureShape.ALL_BELOW) StatusLabel(status)
+                if (shape == DepartureShape.ALL_BELOW) DepartureCountdown(departure, now, horizontalAlignment = Alignment.Start)
             }
         }
         HorizontalDivider(color = c.separateur)
@@ -517,8 +533,7 @@ fun DepartureCompactRow(
     now: Long = System.currentTimeMillis() / 1000,
     timeWidth: Dp = departureTimeWidth(),
 ) {
-    val spoken = departureSpoken(departure)
-    val status = departure.status
+    val spoken = departureSpoken(departure, now)
     BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken }) {
         val shape = departureShape(maxWidth, timeWidth)
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -527,17 +542,17 @@ fun DepartureCompactRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                DepartureTime(departure, now, Modifier.width(timeWidth))
+                DepartureTime(departure, Modifier.width(timeWidth))
                 LineBadge(departure.line)
                 if (shape == DepartureShape.INLINE) {
-                    DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.weight(1f))
+                    DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 2, modifier = Modifier.weight(1f))
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                if (shape != DepartureShape.ALL_BELOW) StatusLabel(status)
+                if (shape != DepartureShape.ALL_BELOW) DepartureCountdown(departure, now)
             }
-            if (shape != DepartureShape.INLINE) DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 2)
-            if (shape == DepartureShape.ALL_BELOW) StatusLabel(status)
+            if (shape != DepartureShape.INLINE) DepartureDestination(departure, MaterialTheme.typography.bodyMedium, maxLines = 3)
+            if (shape == DepartureShape.ALL_BELOW) DepartureCountdown(departure, now, horizontalAlignment = Alignment.Start)
         }
     }
 }
@@ -600,8 +615,11 @@ fun TripCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Heures en grand, « dans 12 min » à droite (à moins d'une heure du départ) ; si elles ne tiennent
+            // pas côte à côte (police agrandie), le compte à rebours passe dessous.
+            val minutes = Formats.minutesUntil(itinerary.start, now)
+            SideOrBelow(gap = 12.dp, keepWhole = true) {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end)),
                         style = MaterialTheme.typography.titleLarge,
@@ -617,9 +635,17 @@ fun TripCard(
                         )
                     }
                 }
-                Text(durationText(itinerary.durationSeconds), style = MaterialTheme.typography.labelLarge)
+                Box(contentAlignment = Alignment.CenterEnd) {
+                    if (minutes != null) {
+                        Text(
+                            stringResource(R.string.departure_in_minutes, minutes),
+                            style = countdownStyle(),
+                            textAlign = TextAlign.End,
+                        )
+                    }
+                }
             }
-            TripStartLine(itinerary, now)
+            TripStartLine(itinerary)
         }
         LegBadges(summaryLegs(itinerary))
         SideOrBelow(gap = 8.dp) {
@@ -641,25 +667,16 @@ fun TripCard(
     }
 }
 
-/**
- * « dans 12 min · depuis Ganges Mairie » : dans combien de temps on part (même règle que les départs :
- * l'heure seule au-delà d'une heure), et l'arrêt de la première étape en transport, s'il y en a une.
- */
+/** « depuis Ganges Mairie · 49 min » : l'arrêt de la première étape en transport, s'il y en a une, puis la durée. */
 @Composable
-private fun TripStartLine(itinerary: Itinerary, now: Long) {
-    val c = Kit.couleurs
-    val minutes = Formats.minutesUntil(itinerary.start, now)
-    val start = if (minutes != null) stringResource(R.string.departure_in_minutes, minutes) else Formats.hourMinute(itinerary.start)
+private fun TripStartLine(itinerary: Itinerary) {
+    val duration = durationText(itinerary.durationSeconds)
     val stop = itinerary.legs.firstOrNull { it.isTransit }?.fromName
-    val full = if (stop == null) start else stringResource(R.string.joined_with_dot, start, stringResource(R.string.results_from_stop, stop))
-    val boldStart = full.indexOf(start).coerceAtLeast(0)
     Text(
-        buildAnnotatedString {
-            append(full)
-            addStyle(SpanStyle(color = c.texteSecondaire), 0, full.length)
-            addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = c.texte), boldStart, boldStart + start.length)
-        },
+        if (stop == null) duration
+        else stringResource(R.string.joined_with_dot, stringResource(R.string.results_from_stop, stop), duration),
         style = MaterialTheme.typography.bodyMedium,
+        color = Kit.couleurs.texteSecondaire,
     )
 }
 
