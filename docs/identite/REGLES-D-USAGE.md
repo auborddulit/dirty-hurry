@@ -51,6 +51,17 @@ Règles pour l'accent (« façon Tchou », celles du kit) :
 | `android-icone-premier-plan.svg` | Calque de premier plan de l'icône adaptative Android |
 | `android-icone-monochrome.svg` | Calque monochrome pour les icônes à thème d'Android |
 | `planche-identite.png` | Vue d'ensemble |
+| `../../branding/arcticons/padpermi.svg` | Icône Arcticons (voir plus bas) |
+
+## Icône Arcticons
+
+Le kit graphisme (`GUIDE-DE-STYLE.md`, § 2 « Icônes ») demande une version Arcticons de l'icône : la mascotte en trait blanc fin, sans aplat.
+
+- **Où** : `branding/arcticons/padpermi.svg` (48 × 48, trait blanc `#FFFFFF` de 1 px, bouts et angles arrondis). La maquette validée par le propriétaire le 18 décembre 2026 est dans `docs/maquettes/kit-arcticons/`.
+- **À quoi elle sert** : à être rangée au même endroit que celles des autres apps d'auborddulit et, plus tard, à être proposée au projet Arcticons. Elle ne remplace pas l'icône de l'app sur le téléphone (ocre, avec son calque monochrome).
+- **Licence** : Creative Commons BY-SA 4.0, comme le logo et la mascotte.
+- **Exception, pour cette icône seulement** : les yeux sont deux petits traits verticaux et non des points pleins, parce que ce style interdit les aplats. Partout ailleurs, les yeux de la mascotte restent des points pleins.
+- Ne pas redessiner ni « nettoyer » le tracé.
 
 ## À respecter
 
