@@ -585,7 +585,7 @@ class TripSearchViewModel(
 
     /**
      * Lit la position toutes les vingt secondes tant que l'écran qui l'appelle est affiché, et seulement autour
-     * des heures du trajet. Elle sert à dire « Vous êtes ici » ; elle n'est envoyée nulle part.
+     * des heures du trajet. Elle sert à dire « Tu es ici » ; elle n'est envoyée nulle part.
      */
     suspend fun trackPosition() {
         while (true) {

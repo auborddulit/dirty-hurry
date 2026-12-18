@@ -285,7 +285,7 @@ fun DetailScreen(
     }
 }
 
-/** « Vous êtes ici, après Prades », « Vous êtes ici, à Prades » ou « Vous êtes ici » pendant une marche. */
+/** « Tu es ici, après Prades », « Tu es ici, à Prades » ou « Tu es ici » pendant une marche. */
 @Composable
 fun hereText(here: TripPosition, leg: Leg): String = when {
     here.atStop != null -> stringResource(R.string.here_at, here.atStop)
@@ -363,7 +363,7 @@ private fun StopLine(name: String, commune: String?, track: String?) {
     }
 }
 
-/** Ligne « Vous êtes ici » : un repère rond, puis la phrase. Le texte dit tout : la couleur n'est qu'un plus. */
+/** Ligne « Tu es ici » : un repère rond, puis la phrase. Le texte dit tout : la couleur n'est qu'un plus. */
 @Composable
 private fun HereLabel(text: String) {
     Row(
@@ -523,7 +523,7 @@ private fun StopPassRow(stop: StopPass) {
     }
 }
 
-/** « Vous êtes ici » entre deux arrêts traversés : le repère sur le trait, la phrase à droite. */
+/** « Tu es ici » entre deux arrêts traversés : le repère sur le trait, la phrase à droite. */
 @Composable
 private fun HereRow(text: String) {
     val c = Kit.couleurs

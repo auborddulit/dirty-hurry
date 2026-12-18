@@ -148,7 +148,7 @@ class ParcoursTest {
 
             // Recherche d'itinéraire, avec suggestions.
             compose.onNodeWithText("Nouvel itinéraire", useUnmergedTree = true).performClick()
-            waitForText("Où allez-vous ?")
+            waitForText("Où vas-tu ?")
             // Le résumé des options dit les modes, puis la préférence.
             compose.onNodeWithText("Tous les transports · le plus rapide", useUnmergedTree = true).assertIsDisplayed()
             capture("02-itineraire")
@@ -166,7 +166,7 @@ class ParcoursTest {
             compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performClick()
             waitForText("Tous les transports")
             compose.onNodeWithContentDescription("Retour").performClick()
-            waitForText("Où allez-vous ?")
+            waitForText("Où vas-tu ?")
             // Préférence de trajet : elle se choisit dans les options et se lit sur l'écran de recherche.
             compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
             waitForText("Le moins de marche")
@@ -424,7 +424,7 @@ class ParcoursTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             waitForText("Lieux")
             compose.onNodeWithText("12 rue des Lilas, Le Vigan", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("depuis votre position", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("depuis ta position", substring = true, useUnmergedTree = true).assertExists()
             capture("13-favoris-lieux")
 
             // Toucher le lieu : départ « Ma position », arrivée le lieu, sous le nom donné.
@@ -481,7 +481,7 @@ class ParcoursTest {
         val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${jour}T08:02&sens=arriver"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             // La gare du billet (« St Roch ») est retrouvée sous le nom du serveur, et mise en arrivée.
-            waitForText("Où allez-vous ?")
+            waitForText("Où vas-tu ?")
             waitForText("Montpellier Saint-Roch")
             compose.onNodeWithText("08:02", substring = true, useUnmergedTree = true).assertIsDisplayed()
             // Le champ Départ attend : ses propositions sont déjà là, et rien n'a été cherché.
@@ -505,7 +505,7 @@ class ParcoursTest {
         val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
         val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où allez-vous ?")
+            waitForText("Où vas-tu ?")
             // Aucun arrêt ne porte exactement ce nom : la liste s'affiche, Padpermi ne choisit pas seul.
             waitForText("Nîmes Centre")
             compose.onNodeWithText("Nîmes Pont du Gard", useUnmergedTree = true).assertExists()
@@ -534,7 +534,7 @@ class ParcoursTest {
         val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
         val uri = "padpermi://itineraire?de=Narbonne&a=NARBONNE&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où allez-vous ?")
+            waitForText("Où vas-tu ?")
             // Le départ est trouvé ; l'arrivée reste vide, avec « Ma position » proposée.
             waitForText("Ma position")
             compose.onNodeWithText("Narbonne", useUnmergedTree = true).assertExists()
@@ -549,7 +549,7 @@ class ParcoursTest {
         val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
         val uri = "padpermi://itineraire?de=Gare%20de%20N%C3%AEmes&a=Narbonne&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où allez-vous ?")
+            waitForText("Où vas-tu ?")
             // Narbonne est trouvée ; pour le départ, la liste s'affiche et rien n'est cherché.
             waitForText("Nîmes Centre")
             compose.onNodeWithText("Narbonne", useUnmergedTree = true).assertExists()
@@ -569,7 +569,7 @@ class ParcoursTest {
         val hier = LocalDate.now(ZoneOffset.UTC).minusDays(1)
         val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${hier}T08:02&sens=arriver"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où allez-vous ?")
+            waitForText("Où vas-tu ?")
             waitForText("Cette heure est déjà passée", substring = true)
             compose.onNodeWithText("Rien n'a encore été cherché", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Partir maintenant", useUnmergedTree = true).assertExists()

@@ -45,6 +45,7 @@ Le propriétaire du projet (auborddulit) n'est pas développeur.
   ```
 - Avant d'ajouter une bibliothèque, vérifie que sa licence est compatible avec l'AGPL-3.0, et ajoute-la à la liste affichée dans « À propos ».
 - Aucun texte visible en dur dans le code : tout est dans les ressources, en français (`values-fr`) et en anglais (`values`, langue par défaut).
+- Les textes français **tutoient** (« Où vas-tu ? », « Touche l'étoile »), jamais « vous », « votre », « vos » : règle du kit graphisme (§ 9). Tourne la phrase pour éviter un accord au genre de la personne (« Padpermi te préviendra », pas « tu seras prévenu »). `TutoiementTest` relit `values-fr/strings.xml` et échoue s'il trouve un vouvoiement. Le `CHANGELOG.md` (affiché dans « Quoi de neuf ») garde pour l'instant ses anciennes lignes au vouvoiement.
 - L'adresse du serveur MOTIS est définie à un seul endroit. Chaque requête porte un en-tête `User-Agent` qui identifie Padpermi et sa version.
 - Pour le format des réponses MOTIS, lis la spécification `openapi.yaml` du dépôt `motis-project/motis` plutôt que de te fier à ta mémoire. Enregistre des réponses d'exemple dans les ressources de test.
 - Les couleurs viennent du thème du kit graphisme (`KitTheme`, lu par `Kit.couleurs`), calculé à partir de l'accent et du thème choisis. Aucun code couleur dans les écrans, ni dans `ui/theme/Theme.kt`.

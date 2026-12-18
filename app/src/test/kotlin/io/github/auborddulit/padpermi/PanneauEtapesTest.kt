@@ -138,7 +138,7 @@ class PanneauEtapesTest {
             }
         }
         assertTrue(
-            compose.onAllNodesWithText("Vous êtes ici, à ${stop.name}", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+            compose.onAllNodesWithText("Tu es ici, à ${stop.name}", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
         )
         compose.onRoot().captureRoboImage("build/captures/23-carte-panneau-position.png")
     }

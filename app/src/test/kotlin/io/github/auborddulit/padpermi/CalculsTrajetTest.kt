@@ -147,7 +147,7 @@ class CalculsTrajetTest {
         val start = Formats.epochSeconds(java.time.LocalDateTime.of(2026, 12, 14, 12, 5))
         val file = CalendarFile.build(
             listOf(
-                CalendarEvent("a@padpermi", start, start + 47 * 60, "Train TER · Villefranche → Perpignan", "Villefranche (Voie 2)", "Votre voyage\nDurée : 5 h 39"),
+                CalendarEvent("a@padpermi", start, start + 47 * 60, "Train TER · Villefranche → Perpignan", "Villefranche (Voie 2)", "Ton voyage\nDurée : 5 h 39"),
                 CalendarEvent("b@padpermi", start + 3900, start + 13_800, "Car 140 · Nîmes → Ganges; Mairie, centre", "Nîmes", ""),
             ),
             createdAt = start - 3600,
@@ -158,7 +158,7 @@ class CalculsTrajetTest {
         // 12:05 à Paris en décembre, c'est 11:05 en temps universel.
         assertTrue(file.contains("DTSTART:20261214T110500Z\r\n"))
         assertTrue(file.contains("DTEND:20261214T115200Z\r\n"))
-        assertTrue(file.contains("DESCRIPTION:Votre voyage\\nDurée : 5 h 39\r\n"))
+        assertTrue(file.contains("DESCRIPTION:Ton voyage\\nDurée : 5 h 39\r\n"))
         assertTrue(file.contains("Ganges\\; Mairie\\, centre"))
         assertTrue(file.contains("TRANSP:TRANSPARENT"))
         assertFalse("Pas de description vide", file.contains("DESCRIPTION:\r\n"))
