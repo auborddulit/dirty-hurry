@@ -58,6 +58,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -384,8 +386,8 @@ private fun MenuText(text: String) {
 }
 
 /**
- * Carte d'un trajet favori : le jour en petit et le menu « ⋮ », les heures en grand (« dans 12 min » à moins d'une
- * heure du départ, les heures et la durée dessous), les lieux, puis les lignes et l'état. Le compte à rebours se
+ * Carte d'un trajet favori : le jour en petit et le menu « ⋮ », les heures en grand (« dans 12 min » à droite à moins
+ * d'une heure du départ), les lieux et la durée, puis les lignes et l'état. Le compte à rebours se
  * calcule depuis le dernier état connu : aucun appel au serveur. Un trajet passé garde la même carte, en gris, avec
  * l'étiquette « Trajet passé » et le lien « Chercher à nouveau ».
  */
@@ -447,23 +449,33 @@ fun FavoriteTripCard(
                     // La place du bouton « ⋮ », à droite.
                     modifier = Modifier.heightIn(min = 48.dp).padding(end = 36.dp).wrapContentHeight(Alignment.CenterVertically),
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (minutes != null) {
-                        Text(
-                            stringResource(R.string.departure_in_minutes, minutes),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = main,
-                        )
-                        Text(
-                            stringResource(R.string.joined_with_dot, times, duration),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = c.texteSecondaire,
-                        )
-                    } else {
-                        Text(times, style = MaterialTheme.typography.titleLarge, color = main)
+                // Heures en grand, « dans 12 min » à droite (à moins d'une heure du départ) ; si elles ne tiennent pas
+                // côte à côte (police agrandie), le compte à rebours passe dessous. Dessous : les lieux et la durée.
+                SideOrBelow(gap = 12.dp, keepWhole = true) {
+                    Text(times, style = MaterialTheme.typography.titleLarge, color = main)
+                    Box(contentAlignment = Alignment.CenterEnd) {
+                        if (minutes != null) {
+                            Text(
+                                stringResource(R.string.departure_in_minutes, minutes),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = main,
+                                textAlign = TextAlign.End,
+                            )
+                        }
                     }
                 }
-                Text(places, style = MaterialTheme.typography.bodyLarge, color = main)
+                val placesAndDuration = stringResource(R.string.joined_with_dot, places, duration)
+                Text(
+                    buildAnnotatedString {
+                        append(placesAndDuration)
+                        // La durée, en retrait : « Les Tilleuls → Gare du Pont · 49 min ».
+                        val durationStart = placesAndDuration.length - duration.length
+                        if (durationStart > 0) addStyle(SpanStyle(color = c.texteSecondaire), durationStart, placesAndDuration.length)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = main,
+                )
                 // L'état reste à droite s'il y tient en entier ; sinon (police agrandie, trajet à plusieurs lignes) il passe
                 // dessous, plutôt que de s'écrire mot par mot, voire lettre par lettre.
                 SideOrBelow(gap = 12.dp, keepWhole = true) {
