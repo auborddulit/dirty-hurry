@@ -151,15 +151,35 @@ class DelaysTest {
     }
 
     @Test
-    fun `un trajet favori est surveille pendant l'heure qui precede son depart habituel`() {
-        val usual = 17 * 60 + 52
-        assertTrue(DelayCheck.isInTripWindow(usual, 16 * 60 + 52))
-        assertTrue(DelayCheck.isInTripWindow(usual, 17 * 60 + 30))
-        assertTrue(DelayCheck.isInTripWindow(usual, usual))
-        assertFalse(DelayCheck.isInTripWindow(usual, 16 * 60 + 51))
-        assertFalse(DelayCheck.isInTripWindow(usual, 17 * 60 + 53))
-        // Départ habituel à 00:20 : la surveillance commence la veille à 23:20.
-        assertTrue(DelayCheck.isInTripWindow(20, 23 * 60 + 30))
-        assertFalse(DelayCheck.isInTripWindow(20, 23 * 60))
+    fun `un trajet favori est surveille le jour prevu seulement, d'une heure avant le depart jusqu'a l'arrivee`() {
+        val day = 24 * 3600L
+        val departure = t0 + 17 * 3600 + 52 * 60
+        val arrival = departure + 73 * 60
+        assertTrue(DelayCheck.isInTripWindow(departure, arrival, departure - 3600))
+        assertTrue(DelayCheck.isInTripWindow(departure, arrival, departure - 1200))
+        assertTrue(DelayCheck.isInTripWindow(departure, arrival, departure))
+        assertTrue("pendant le trajet", DelayCheck.isInTripWindow(departure, arrival, departure + 1800))
+        assertTrue(DelayCheck.isInTripWindow(departure, arrival, arrival))
+        assertFalse(DelayCheck.isInTripWindow(departure, arrival, departure - 3601))
+        assertFalse("après l'arrivée", DelayCheck.isInTripWindow(departure, arrival, arrival + 1))
+        // Plus d'heure habituelle : à la même heure, la veille et le lendemain, rien n'est surveillé.
+        assertFalse("la veille", DelayCheck.isInTripWindow(departure, arrival, departure - day - 1200))
+        assertFalse("le lendemain", DelayCheck.isInTripWindow(departure, arrival, departure + day - 1200))
+        // Départ à 00:20 : la surveillance commence la veille à 23:20, avec la date.
+        val midnight = t0 + day + 20 * 60
+        assertTrue(DelayCheck.isInTripWindow(midnight, midnight + 3600, midnight - 50 * 60))
+        assertFalse(DelayCheck.isInTripWindow(midnight, midnight + 3600, midnight - 61 * 60))
+    }
+
+    @Test
+    fun `l'alerte d'un trajet favori peut partir jusqu'a son arrivee`() {
+        val departure = t0 + 3600
+        val trip = DelayCheck.Candidate(
+            "trip|a", departure, RealtimeStatus(StatusKind.LATE, 8), "trajet",
+            windowStart = departure - 3600, windowEnd = departure + 2 * 3600,
+        )
+        assertTrue("trop tôt", DelayCheck.decide(listOf(trip), emptyMap(), departure - 3700).alerts.isEmpty())
+        assertEquals("en route", 1, DelayCheck.decide(listOf(trip), emptyMap(), departure + 1800).alerts.size)
+        assertTrue("arrivé", DelayCheck.decide(listOf(trip), emptyMap(), departure + 2 * 3600 + 1).alerts.isEmpty())
     }
 }

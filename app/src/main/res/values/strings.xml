@@ -53,6 +53,7 @@
     </plurals>
     <string name="day_today">Today</string>
     <string name="day_tomorrow">Tomorrow</string>
+    <string name="day_yesterday">Yesterday</string>
     <string name="distance_m">%1$d\u00A0m</string>
     <string name="distance_km">%1$s\u00A0km</string>
     <string name="approach_walk">%1$d min on foot</string>
@@ -82,9 +83,15 @@
     <string name="favorites_find_stop">Find a stop</string>
     <string name="favorites_offline">No connection: these are the last known times.</string>
     <string name="favorites_server_error">Server unreachable: these are the last known times.</string>
-    <string name="favorites_trip_times">Departs %1$s · arrives %2$s</string>
-    <string name="favorites_trip_later">Departs %1$s %2$s</string>
-    <string name="favorites_no_trip">No departure found</string>
+    <string name="favorites_trip_past">Past trip</string>
+    <string name="favorites_trip_search_again">Search again</string>
+    <string name="favorites_trip_gone">This trip is no longer offered</string>
+    <string name="a11y_favorite_trip">%1$s. %2$s. Departs %3$s, arrives %4$s, takes %5$s. %6$s.</string>
+    <string name="a11y_day_date">%1$s, %2$s</string>
+    <string name="a11y_route_from_to">From %1$s to %2$s</string>
+    <string name="a11y_route_via">%1$s, via %2$s</string>
+    <string name="a11y_departure_in_minutes">in\u00A0%1$d\u00A0min, at %2$s</string>
+    <string name="detail_trip_past">This trip is over: it is no longer updated. Last updated at %1$s.</string>
     <string name="favorite_add">Add to favourites</string>
     <string name="favorite_remove">Remove from favourites</string>
     <string name="favorite_trip_added">Route added to favourites.</string>

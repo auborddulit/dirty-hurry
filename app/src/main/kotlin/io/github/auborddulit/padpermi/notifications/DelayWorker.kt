@@ -25,17 +25,16 @@ import androidx.work.WorkerParameters
 import io.github.auborddulit.padpermi.MainActivity
 import io.github.auborddulit.padpermi.PadpermiApp
 import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.data.FavoriteTrips
 import io.github.auborddulit.padpermi.data.LocaleHelper
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.LineChoices
-import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.model.RealtimeStatus
 import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.motis.MotisException
 import io.github.auborddulit.padpermi.ui.components.lineName
 import java.util.concurrent.TimeUnit
-import kotlin.math.abs
 
 /** Met en route ou arrête la vérification périodique, selon le réglage. */
 object DelayScheduler {
@@ -107,19 +106,14 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
                 }
             }
 
-            val nowLocal = Formats.localDateTime(now)
-            val nowMinutes = nowLocal.hour * 60 + nowLocal.minute
             for (trip in store.favoriteTrips.value) {
-                if (!DelayCheck.isInTripWindow(trip.usualDepartureMinutes, nowMinutes)) continue
-                val result = app.motis.plan(PlanRequest(trip.from, trip.to, now, arriveBy = false, modes = trip.modes, via = trip.via))
-                // Parmi les trajets proposés, on suit celui qui part le plus près de l'heure habituelle.
-                val itinerary = result.itineraries.minByOrNull { itinerary ->
-                    val start = Formats.localDateTime(itinerary.scheduledStart)
-                    abs(start.hour * 60 + start.minute - trip.usualDepartureMinutes)
-                } ?: continue
+                // Seulement ce trajet, le jour prévu, d'une heure avant le départ jusqu'à l'arrivée.
+                val (start, end) = DelayCheck.tripWindow(trip.itinerary)
+                if (!DelayCheck.isInTripWindow(start, end, now)) continue
+                val itinerary = FavoriteTrips.findAgain(app.motis, trip) ?: continue
                 val status = Delays.itineraryStatus(itinerary.legs)
                 val line = lineName(context, status.line)
-                val title = context.getString(R.string.route_from_to, trip.from.name, trip.to.name)
+                val title = context.getString(R.string.route_from_to, trip.fromName, trip.toName)
                 val text = when (status.kind) {
                     StatusKind.LATE -> context.getString(
                         R.string.notif_trip_late_text, line, status.delayMinutes, Formats.hourMinute(itinerary.start),
@@ -127,11 +121,14 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
                     StatusKind.CANCELLED -> context.getString(R.string.notif_trip_cancelled_text, line)
                     else -> continue
                 }
+                val (freshStart, freshEnd) = DelayCheck.tripWindow(itinerary)
                 candidates += DelayCheck.Candidate(
-                    key = "trip|${trip.key}|${itinerary.scheduledStart}",
+                    key = "trip|${trip.key}",
                     departure = itinerary.scheduledStart,
                     status = RealtimeStatus(status.kind, status.delayMinutes),
                     payload = AlertText(title, text),
+                    windowStart = minOf(start, freshStart) - DelayCheck.WINDOW_SECONDS,
+                    windowEnd = maxOf(end, freshEnd),
                 )
             }
         } catch (e: MotisException) {

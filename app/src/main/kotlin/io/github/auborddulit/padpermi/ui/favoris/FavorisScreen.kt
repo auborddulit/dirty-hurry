@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -52,9 +53,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -64,9 +69,10 @@ import io.github.auborddulit.kit.EnTeteAccueil
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.data.FavoriteTrip
+import io.github.auborddulit.padpermi.data.FavoriteTrips
 import io.github.auborddulit.padpermi.data.SavedPlace
-import io.github.auborddulit.padpermi.data.TripSnapshot
 import io.github.auborddulit.padpermi.location.Locator
+import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.LineChoice
@@ -77,17 +83,25 @@ import io.github.auborddulit.padpermi.motis.errorCause
 import io.github.auborddulit.padpermi.ui.components.DepartureCompactRow
 import io.github.auborddulit.padpermi.ui.components.EmptyState
 import io.github.auborddulit.padpermi.ui.components.ItineraryStatusLabel
+import io.github.auborddulit.padpermi.ui.components.LegBadges
 import io.github.auborddulit.padpermi.ui.components.LineBadge
+import io.github.auborddulit.padpermi.ui.components.OutlineChip
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.PlaceNameDialog
 import io.github.auborddulit.padpermi.ui.components.SectionTitle
+import io.github.auborddulit.padpermi.ui.components.SideOrBelow
 import io.github.auborddulit.padpermi.ui.components.TonalButton
-import io.github.auborddulit.padpermi.ui.components.dayText
+import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
+import io.github.auborddulit.padpermi.ui.components.appLocale
+import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.errorText
+import io.github.auborddulit.padpermi.ui.components.itineraryStatusText
 import io.github.auborddulit.padpermi.ui.components.placeAddress
 import io.github.auborddulit.padpermi.ui.components.rememberNowSeconds
+import io.github.auborddulit.padpermi.ui.components.summaryLegs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.format.DateTimeFormatter
 
 /** Les listes de départs se rafraîchissent seules toutes les 30 secondes. */
 const val REFRESH_MILLIS = 30_000L
@@ -95,7 +109,10 @@ const val REFRESH_MILLIS = 30_000L
 @Composable
 fun FavorisScreen(
     viewModel: HomeViewModel,
+    /** Ouvre le détail enregistré d'un trajet favori, sans appel au serveur. */
     onOpenTrip: (FavoriteTrip) -> Unit,
+    /** « Chercher à nouveau » d'un trajet passé : la même recherche, à partir de maintenant. */
+    onSearchAgain: (FavoriteTrip) -> Unit,
     onOpenStop: (Place) -> Unit,
     onOpenPlace: (SavedPlace) -> Unit,
     onNewItinerary: () -> Unit,
@@ -180,13 +197,13 @@ fun FavorisScreen(
                 }
                 if (trips.isNotEmpty()) {
                     item { SectionTitle(stringResource(R.string.favorites_trips)) }
-                    items(trips, key = { "trip-" + it.key }) { trip ->
+                    // Les trajets à venir par ordre de départ, puis les trajets passés.
+                    items(FavoriteTrips.ordered(trips, now), key = { "trip-" + it.key }) { trip ->
                         FavoriteTripCard(
                             trip = trip,
-                            snapshot = state.cache.trips[trip.key],
-                            known = state.cache.trips.containsKey(trip.key),
-                            now = System.currentTimeMillis() / 1000,
+                            now = now,
                             onClick = { onOpenTrip(trip) },
+                            onSearchAgain = { onSearchAgain(trip) },
                             onDelete = { onRemoved(tripRemoved, viewModel.removeTrip(trip)) },
                         )
                     }
@@ -287,7 +304,6 @@ private fun FavoriteCard(
     content: @Composable () -> Unit,
 ) {
     val c = Kit.couleurs
-    var menuOpen by remember { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxWidth()
@@ -304,42 +320,7 @@ private fun FavoriteCard(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f).padding(vertical = 8.dp),
             )
-            Box {
-                IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        PadIcons.More,
-                        contentDescription = stringResource(R.string.favorites_options, title),
-                        tint = c.texteSecondaire,
-                    )
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.fond) {
-                    if (onChooseLines != null) {
-                        DropdownMenuItem(
-                            text = { MenuText(stringResource(R.string.favorites_choose_lines)) },
-                            onClick = {
-                                menuOpen = false
-                                onChooseLines()
-                            },
-                        )
-                    }
-                    if (onRename != null) {
-                        DropdownMenuItem(
-                            text = { MenuText(stringResource(R.string.favorites_rename)) },
-                            onClick = {
-                                menuOpen = false
-                                onRename()
-                            },
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { MenuText(stringResource(R.string.favorites_delete)) },
-                        onClick = {
-                            menuOpen = false
-                            onDelete()
-                        },
-                    )
-                }
-            }
+            FavoriteMenu(title, onDelete, onChooseLines, onRename)
         }
         Column(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
@@ -348,43 +329,203 @@ private fun FavoriteCard(
     }
 }
 
+/** Le bouton « ⋮ » d'un favori et son menu : choisir les lignes, renommer, supprimer. */
+@Composable
+private fun FavoriteMenu(
+    title: String,
+    onDelete: () -> Unit,
+    onChooseLines: (() -> Unit)? = null,
+    onRename: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val c = Kit.couleurs
+    var menuOpen by remember { mutableStateOf(false) }
+    Box(modifier) {
+        IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(48.dp)) {
+            Icon(
+                PadIcons.More,
+                contentDescription = stringResource(R.string.favorites_options, title),
+                tint = c.texteSecondaire,
+            )
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.fond) {
+            if (onChooseLines != null) {
+                DropdownMenuItem(
+                    text = { MenuText(stringResource(R.string.favorites_choose_lines)) },
+                    onClick = {
+                        menuOpen = false
+                        onChooseLines()
+                    },
+                )
+            }
+            if (onRename != null) {
+                DropdownMenuItem(
+                    text = { MenuText(stringResource(R.string.favorites_rename)) },
+                    onClick = {
+                        menuOpen = false
+                        onRename()
+                    },
+                )
+            }
+            DropdownMenuItem(
+                text = { MenuText(stringResource(R.string.favorites_delete)) },
+                onClick = {
+                    menuOpen = false
+                    onDelete()
+                },
+            )
+        }
+    }
+}
+
 @Composable
 private fun MenuText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge, color = Kit.couleurs.texte)
 }
 
+/** « Aujourd'hui · mer. 16 déc. », « Demain · jeu. 17 déc. », « Hier · mar. 15 déc. » ou « Ven. 18 déc. ». */
 @Composable
-private fun FavoriteTripCard(
+fun tripDayText(epochSeconds: Long, now: Long): String {
+    val date = DateTimeFormatter.ofPattern("EEE d MMM", appLocale()).format(Formats.localDate(epochSeconds))
+    val day = when (Formats.dayOffset(epochSeconds, now)) {
+        0 -> R.string.day_today
+        1 -> R.string.day_tomorrow
+        -1 -> R.string.day_yesterday
+        else -> null
+    }
+    return if (day == null) date.replaceFirstChar { it.titlecase(appLocale()) }
+    else stringResource(R.string.joined_with_dot, stringResource(day), date)
+}
+
+/** Le jour en toutes lettres, pour le lecteur d'écran : « Aujourd'hui, mercredi 16 décembre ». */
+@Composable
+private fun tripDaySpoken(epochSeconds: Long, now: Long): String {
+    val date = DateTimeFormatter.ofPattern("EEEE d MMMM", appLocale()).format(Formats.localDate(epochSeconds))
+    val day = when (Formats.dayOffset(epochSeconds, now)) {
+        0 -> R.string.day_today
+        1 -> R.string.day_tomorrow
+        -1 -> R.string.day_yesterday
+        else -> null
+    }
+    return if (day == null) date.replaceFirstChar { it.titlecase(appLocale()) }
+    else stringResource(R.string.a11y_day_date, stringResource(day), date)
+}
+
+/**
+ * Carte d'un trajet favori : le jour en petit et le menu « ⋮ », les heures en grand (« dans 12 min » à moins d'une
+ * heure du départ, les heures et la durée dessous), les lieux, puis les lignes et l'état. Le compte à rebours se
+ * calcule depuis le dernier état connu : aucun appel au serveur. Un trajet passé garde la même carte, en gris, avec
+ * l'étiquette « Trajet passé » et le lien « Chercher à nouveau ».
+ */
+@Composable
+fun FavoriteTripCard(
     trip: FavoriteTrip,
-    snapshot: TripSnapshot?,
-    known: Boolean,
     now: Long,
     onClick: () -> Unit,
+    onSearchAgain: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val c = Kit.couleurs
-    val route = stringResource(R.string.route_from_to, trip.from.name, trip.to.name)
+    val itinerary = trip.itinerary
+    val past = trip.isPast(now)
+    val main = if (past) c.texteSecondaire else c.texte
+    val route = stringResource(R.string.route_from_to, trip.fromName, trip.toName)
     val via = trip.via
-    FavoriteCard(
-        title = if (via == null) route else stringResource(R.string.joined_with_dot, route, stringResource(R.string.results_via, via.name)),
-        onClick = onClick,
-        onDelete = onDelete,
+    val places = if (via == null) route else stringResource(R.string.joined_with_dot, route, stringResource(R.string.results_via, via.name))
+    val times = stringResource(R.string.time_range, Formats.hourMinute(itinerary.start), Formats.hourMinute(itinerary.end))
+    val duration = durationText(itinerary.durationSeconds)
+    val minutes = if (past) null else Formats.minutesUntil(itinerary.start, now)
+    val status = Delays.itineraryStatus(itinerary.legs)
+    val state = when {
+        past -> stringResource(R.string.favorites_trip_past)
+        trip.gone -> stringResource(R.string.favorites_trip_gone)
+        else -> itineraryStatusText(status)
+    }
+    val spokenRoute = stringResource(R.string.a11y_route_from_to, trip.fromName, trip.toName)
+    val spoken = stringResource(
+        R.string.a11y_favorite_trip,
+        tripDaySpoken(itinerary.start, now),
+        if (via == null) spokenRoute else stringResource(R.string.a11y_route_via, spokenRoute, via.name),
+        if (minutes != null) stringResource(R.string.a11y_departure_in_minutes, minutes, Formats.hourMinute(itinerary.start))
+        else Formats.hourMinute(itinerary.start),
+        Formats.hourMinute(itinerary.end),
+        duration,
+        state,
+    )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(c.carte)
+            .clickable(onClick = onClick, role = Role.Button),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val text = when {
-                snapshot == null && !known -> stringResource(R.string.loading_short)
-                snapshot == null -> stringResource(R.string.favorites_no_trip)
-                Formats.dayOffset(snapshot.start, now) == 0 -> stringResource(
-                    R.string.favorites_trip_times, Formats.hourMinute(snapshot.start), Formats.hourMinute(snapshot.end),
+        // Tout ce qui se lit est dans une seule phrase pour le lecteur d'écran ; le menu « ⋮ » reste à part, en haut à droite.
+        Box(Modifier.fillMaxWidth()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (past) 4.dp else 16.dp)
+                    .clearAndSetSemantics { contentDescription = spoken },
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    tripDayText(itinerary.start, now),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.texteSecondaire,
+                    // La place du bouton « ⋮ », à droite.
+                    modifier = Modifier.heightIn(min = 48.dp).padding(end = 36.dp).wrapContentHeight(Alignment.CenterVertically),
                 )
-                else -> stringResource(
-                    R.string.favorites_trip_later,
-                    dayText(snapshot.start, now).replaceFirstChar { it.lowercase() },
-                    Formats.hourMinute(snapshot.start),
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (minutes != null) {
+                        Text(
+                            stringResource(R.string.departure_in_minutes, minutes),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = main,
+                        )
+                        Text(
+                            stringResource(R.string.joined_with_dot, times, duration),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.texteSecondaire,
+                        )
+                    } else {
+                        Text(times, style = MaterialTheme.typography.titleLarge, color = main)
+                    }
+                }
+                Text(places, style = MaterialTheme.typography.bodyLarge, color = main)
+                // L'état reste à droite s'il y tient en entier ; sinon (police agrandie, trajet à plusieurs lignes) il passe
+                // dessous, plutôt que de s'écrire mot par mot, voire lettre par lettre.
+                SideOrBelow(gap = 12.dp, keepWhole = true) {
+                    LegBadges(summaryLegs(itinerary))
+                    Box(contentAlignment = Alignment.CenterEnd) {
+                        when {
+                            past -> OutlineChip(state)
+                            trip.gone -> Text(
+                                state,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = c.texte,
+                                textAlign = TextAlign.End,
+                            )
+                            else -> ItineraryStatusLabel(status)
+                        }
+                    }
+                }
             }
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
-            if (snapshot != null) ItineraryStatusLabel(snapshot.status, Modifier.weight(1f))
+            FavoriteMenu(route, onDelete, modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp))
+        }
+        if (past) {
+            Column(Modifier.padding(start = 12.dp, end = 16.dp, bottom = 12.dp)) {
+                UnderlinedLink(stringResource(R.string.favorites_trip_search_again), icon = PadIcons.Search, onClick = onSearchAgain)
+                // Depuis « Ma position », la recherche relit la position et l'envoie au serveur : l'écran le dit.
+                if (trip.from.here || trip.to.here) {
+                    Text(
+                        stringResource(R.string.place_my_position_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.texteSecondaire,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
+            }
         }
     }
 }

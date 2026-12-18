@@ -9,7 +9,6 @@ import android.content.SharedPreferences
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.model.Departure
-import io.github.auborddulit.padpermi.model.ItineraryStatus
 import io.github.auborddulit.padpermi.model.LineChoice
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
@@ -78,7 +77,7 @@ data class Settings(
     val preference: TripPreference = TripPreference.FASTEST,
 )
 
-/** Clé d'un trajet enregistré : départ, arrivée et, s'il y en a une, l'étape « Passer par ». */
+/** Clé d'une recherche enregistrée (récente) : départ, arrivée et, s'il y en a une, l'étape « Passer par ». */
 fun tripKey(from: Place, to: Place, via: Place? = null): String =
     from.key + ">" + to.key + (via?.let { ">" + it.key } ?: "")
 
@@ -88,33 +87,19 @@ data class SavedPlace(val name: String, val place: Place) {
     val key: String get() = place.key
 }
 
-/** Trajet favori : un départ, une arrivée, des modes, et l'heure habituelle de départ (minutes depuis minuit). */
-@Serializable
-data class FavoriteTrip(
-    val from: Place,
-    val to: Place,
-    val modes: Set<ModeFilter>,
-    val usualDepartureMinutes: Int,
-    val via: Place? = null,
-) {
-    val key: String get() = tripKey(from, to, via)
-}
-
 @Serializable
 data class RecentSearch(val from: Place, val to: Place, val via: Place? = null) {
     val key: String get() = tripKey(from, to, via)
 }
 
-/** Dernier état connu d'un trajet favori. */
-@Serializable
-data class TripSnapshot(val start: Long, val end: Long, val status: ItineraryStatus)
-
-/** Derniers horaires connus des favoris, gardés pour l'affichage hors connexion. */
+/**
+ * Derniers horaires connus des arrêts favoris, gardés pour l'affichage hors connexion.
+ * Les trajets favoris gardent eux-mêmes leur dernier état (voir FavoriteTrip).
+ */
 @Serializable
 data class HomeCache(
     val updatedAt: Long = 0,
     val stops: Map<String, List<Departure>> = emptyMap(),
-    val trips: Map<String, TripSnapshot?> = emptyMap(),
 )
 
 /** Ce qui a déjà été signalé par notification, pour ne prévenir qu'une fois par changement. */
@@ -125,7 +110,11 @@ data class NotifiedEntry(val status: RealtimeStatus, val at: Long)
  * Données gardées sur le téléphone : réglages, favoris, recherches récentes.
  * Rien ne quitte l'appareil.
  */
-class Store(context: Context) {
+class Store(
+    context: Context,
+    /** Heure actuelle, en secondes depuis 1970. Remplaçable dans les essais. */
+    private val clock: () -> Long = { System.currentTimeMillis() / 1000 },
+) {
     private val prefs: SharedPreferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
     private val json = lenientJson
 
@@ -140,10 +129,18 @@ class Store(context: Context) {
         }
     }
 
-    // Les favoris d'avant portent les anciens filtres (« Train », « Tram et bus ») : on les traduit à la lecture.
+    init {
+        // Trajets favoris d'avant le ticket n° 46 (une recherche et une heure habituelle) : ils ne disent pas quel
+        // trajet précis garder, ils sont donc supprimés. Les arrêts, lieux, récents et réglages ne changent pas.
+        if (prefs.contains(KEY_OLD_FAV_TRIPS)) prefs.edit().remove(KEY_OLD_FAV_TRIPS).apply()
+    }
+
+    // Les trajets passés depuis plus de deux jours disparaissent dès l'ouverture.
     private val _favoriteTrips = MutableStateFlow(
-        read<List<FavoriteTrip>>(KEY_FAV_TRIPS).orEmpty().map { it.copy(modes = ModeFilter.normalize(it.modes)) },
+        read<List<FavoriteTrip>>(KEY_FAV_TRIPS).orEmpty().filterNot { FavoriteTrips.isExpired(it, clock()) },
     )
+
+    /** Trajets favoris, dans l'ordre où ils ont été enregistrés (l'accueil les classe lui-même). */
     val favoriteTrips: StateFlow<List<FavoriteTrip>> = _favoriteTrips.asStateFlow()
 
     private val _favoriteStops = MutableStateFlow(read<List<Place>>(KEY_FAV_STOPS).orEmpty())
@@ -206,6 +203,20 @@ class Store(context: Context) {
         return !existed
     }
 
+    /** Remplace le trajet favori de clé [key] par sa version à jour. Rien s'il a été retiré entre-temps. */
+    fun updateFavoriteTrip(key: String, change: (FavoriteTrip) -> FavoriteTrip) {
+        if (_favoriteTrips.value.none { it.key == key }) return
+        _favoriteTrips.update { list -> list.map { if (it.key == key) change(it) else it }.distinctBy { it.key } }
+        write(KEY_FAV_TRIPS, _favoriteTrips.value)
+    }
+
+    /** Retire les trajets arrivés depuis plus de deux jours. */
+    fun pruneFavoriteTrips(now: Long = clock()) {
+        if (_favoriteTrips.value.none { FavoriteTrips.isExpired(it, now) }) return
+        _favoriteTrips.update { list -> list.filterNot { FavoriteTrips.isExpired(it, now) } }
+        write(KEY_FAV_TRIPS, _favoriteTrips.value)
+    }
+
     fun removeFavoriteTrip(key: String) {
         _favoriteTrips.update { list -> list.filterNot { it.key == key } }
         write(KEY_FAV_TRIPS, _favoriteTrips.value)
@@ -263,7 +274,11 @@ class Store(context: Context) {
     companion object {
         private const val FILE = "padpermi"
         private const val KEY_SETTINGS = "settings"
-        private const val KEY_FAV_TRIPS = "favorite_trips"
+        /** Trajets favoris datés (depuis le ticket n° 46). */
+        private const val KEY_FAV_TRIPS = "saved_trips"
+
+        /** Anciens trajets favoris (une recherche et une heure habituelle), supprimés à l'ouverture. */
+        private const val KEY_OLD_FAV_TRIPS = "favorite_trips"
         private const val KEY_FAV_STOPS = "favorite_stops"
         private const val KEY_HIDDEN_LINES = "hidden_lines"
         private const val KEY_RECENTS = "recents"

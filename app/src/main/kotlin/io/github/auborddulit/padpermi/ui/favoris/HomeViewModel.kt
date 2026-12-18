@@ -6,16 +6,15 @@ package io.github.auborddulit.padpermi.ui.favoris
 
 import androidx.lifecycle.ViewModel
 import io.github.auborddulit.padpermi.data.FavoriteTrip
+import io.github.auborddulit.padpermi.data.FavoriteTrips
 import io.github.auborddulit.padpermi.data.HomeCache
 import io.github.auborddulit.padpermi.data.SavedPlace
 import io.github.auborddulit.padpermi.data.Store
-import io.github.auborddulit.padpermi.data.TripSnapshot
-import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
+import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.LineChoice
 import io.github.auborddulit.padpermi.model.LineChoices
 import io.github.auborddulit.padpermi.model.Place
-import io.github.auborddulit.padpermi.model.PlanRequest
 import io.github.auborddulit.padpermi.motis.MotisClient
 import io.github.auborddulit.padpermi.motis.MotisException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +31,12 @@ data class HomeState(
 )
 
 /** État en direct des favoris, avec repli sur les derniers horaires connus. */
-class HomeViewModel(private val store: Store, private val motis: MotisClient) : ViewModel() {
+class HomeViewModel(
+    private val store: Store,
+    private val motis: MotisClient,
+    /** Heure actuelle, en secondes depuis 1970. Remplaçable dans les essais. */
+    private val clock: () -> Long = { System.currentTimeMillis() / 1000 },
+) : ViewModel() {
     private val _state = MutableStateFlow(HomeState(cache = store.homeCache))
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
@@ -74,17 +78,21 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
 
     fun setHiddenLines(stop: Place, hidden: List<LineChoice>) = store.setHiddenLines(stop.key, hidden)
 
-    /** [withTrips] : les trajets demandent un calcul complet, on les rafraîchit moins souvent que les arrêts. */
+    /**
+     * [withTrips] : les trajets demandent un calcul complet, on les rafraîchit moins souvent que les arrêts.
+     * Un trajet favori déjà arrivé n'est plus jamais demandé au serveur.
+     */
     suspend fun refresh(withTrips: Boolean) {
+        val now = clock()
+        store.pruneFavoriteTrips(now)
         val stops = store.favoriteStops.value
-        val trips = store.favoriteTrips.value
-        if (stops.isEmpty() && trips.isEmpty()) return
+        val trips = if (withTrips) store.favoriteTrips.value.filterNot { it.isPast(now) } else emptyList()
+        if (stops.none { it.id != null } && trips.isEmpty()) return
         _state.update { it.copy(refreshing = true) }
-        val now = System.currentTimeMillis() / 1000
         val previous = _state.value.cache
         try {
             val stopBoards = HashMap<String, List<Departure>>()
-            val tripStates = HashMap<String, TripSnapshot?>()
+            val tripUpdates = ArrayList<Pair<String, Itinerary?>>()
             var asked = 0
             var failed = 0
             for (stop in stops) {
@@ -108,32 +116,31 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
                 }
             }
             for (trip in trips) {
-                // « Aucun départ trouvé » est gardé comme une absence (clé présente, valeur nulle) :
-                // seule une clé absente veut dire « jamais demandé ».
-                val asKnown = previous.trips.containsKey(trip.key)
-                val known = previous.trips[trip.key]
-                if (asKnown && !withTrips && (known == null || known.start >= now)) {
-                    tripStates[trip.key] = known
-                    continue
-                }
                 asked++
                 try {
-                    tripStates[trip.key] = nextDeparture(trip, now)
+                    // Rien trouvé : le serveur ne propose plus ce trajet ; il garde ses heures enregistrées.
+                    tripUpdates += trip.key to FavoriteTrips.findAgain(motis, trip)
                 } catch (e: MotisException.Offline) {
                     throw e
                 } catch (e: MotisException.Unreachable) {
-                    // Le serveur ne répond pas : inutile d'attendre le délai pour chaque favori.
                     throw e
                 } catch (e: MotisException) {
+                    // Ce trajet seul est en erreur : il garde son dernier état connu.
                     failed++
-                    if (asKnown) tripStates[trip.key] = known
                 }
             }
             if (asked > 0 && failed == asked) {
                 // Rien n'a répondu : on garde l'affichage tel quel et on le dit.
                 _state.update { it.copy(offline = false, serverError = true) }
             } else {
-                val cache = HomeCache(updatedAt = now, stops = stopBoards, trips = tripStates)
+                for ((key, fresh) in tripUpdates) {
+                    store.updateFavoriteTrip(key) { trip ->
+                        if (fresh == null) trip.copy(gone = true, updatedAt = now)
+                        else trip.copy(itinerary = fresh, gone = false, updatedAt = now)
+                    }
+                }
+                // Sans arrêt demandé, les derniers horaires des arrêts restent ceux d'avant.
+                val cache = HomeCache(updatedAt = now, stops = if (stops.any { it.id != null }) stopBoards else previous.stops)
                 store.homeCache = cache
                 _state.value = HomeState(cache = cache)
             }
@@ -145,14 +152,6 @@ class HomeViewModel(private val store: Store, private val motis: MotisClient) : 
             // Aussi quand la tâche est annulée : l'indicateur ne reste pas allumé.
             _state.update { it.copy(refreshing = false) }
         }
-    }
-
-    private suspend fun nextDeparture(trip: FavoriteTrip, now: Long): TripSnapshot? {
-        val result = motis.plan(PlanRequest(trip.from, trip.to, now, arriveBy = false, modes = trip.modes, via = trip.via))
-        val next = result.itineraries.firstOrNull { it.legs.any { leg -> leg.isTransit } }
-            ?: result.itineraries.firstOrNull()
-            ?: return null
-        return TripSnapshot(next.start, next.end, Delays.itineraryStatus(next.legs))
     }
 
     private companion object {

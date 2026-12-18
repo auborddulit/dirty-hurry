@@ -656,14 +656,21 @@ private fun TripStartLine(itinerary: Itinerary, now: Long) {
  * sur toute la largeur, au lieu d'être écrasé lettre par lettre.
  */
 @Composable
-fun SideOrBelow(gap: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SideOrBelow(
+    gap: Dp,
+    modifier: Modifier = Modifier,
+    /** Vrai : le second ne reste à droite que s'il y tient sur une seule ligne ; sinon il passe dessous. */
+    keepWhole: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     Layout(content, modifier) { measurables, constraints ->
         require(measurables.size == 2) { "SideOrBelow attend deux éléments" }
         val (first, second) = measurables
         val width = constraints.maxWidth
         val firstPlaceable = first.measure(constraints.copy(minWidth = 0, minHeight = 0))
         val left = width - firstPlaceable.width - gap.roundToPx()
-        if (left > 0 && left >= second.minIntrinsicWidth(constraints.maxHeight)) {
+        val needed = if (keepWhole) second.maxIntrinsicWidth(constraints.maxHeight) else second.minIntrinsicWidth(constraints.maxHeight)
+        if (left > 0 && left >= needed) {
             val secondPlaceable = second.measure(Constraints(minWidth = left, maxWidth = left))
             val height = maxOf(firstPlaceable.height, secondPlaceable.height)
             layout(width, height) {

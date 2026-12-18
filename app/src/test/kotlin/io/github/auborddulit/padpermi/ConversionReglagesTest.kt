@@ -79,11 +79,9 @@ class ConversionReglagesTest {
         assertEquals(TripPreference.LEAST_WALKING, s.preference)
         assertEquals(LanguageChoice.FRENCH, Store.languageOf(context))
 
-        val trajet = store.favoriteTrips.value.single()
-        assertEquals("Gare Sud de France", trajet.from.name)
-        assertEquals("Le Vigan", trajet.to.name)
-        assertEquals(setOf(ModeFilter.COACH, ModeFilter.TRAM), trajet.modes)
-        assertEquals(450, trajet.usualDepartureMinutes)
+        // Les trajets favoris d'avant le ticket n° 46 (une recherche et une heure habituelle) sont supprimés,
+        // sans rien emporter d'autre : voir TrajetsFavorisTest.
+        assertTrue(store.favoriteTrips.value.isEmpty())
         assertEquals("Ganges - Mairie", store.favoriteStops.value.single().name)
         val cachee = store.hiddenLines.value.getValue("ganges_mairie").single()
         assertEquals(VehicleKind.COACH, cachee.line.kind)

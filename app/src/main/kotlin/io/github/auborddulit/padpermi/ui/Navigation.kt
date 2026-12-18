@@ -170,7 +170,12 @@ fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Un
                     FavorisScreen(
                         viewModel = home,
                         onOpenTrip = { trip ->
-                            search.openFavorite(trip)
+                            // Le trajet enregistré s'ouvre tel quel, même sans connexion.
+                            search.openSavedTrip(trip)
+                            nav.navigate(Routes.DETAIL)
+                        },
+                        onSearchAgain = { trip ->
+                            search.searchAgain(trip)
                             nav.navigate(Routes.TRAJETS)
                         },
                         onOpenStop = { nav.navigate(Routes.arret(it)) },
@@ -217,7 +222,12 @@ fun PadpermiRoot(app: PadpermiApp, link: String? = null, onLinkHandled: () -> Un
                         onBack = { nav.popBackStack() },
                         onMap = { nav.navigate(Routes.CARTE_TRAJET) },
                         onMessage = showMessage,
-                        onSearchAgain = { nav.popBackStack(Routes.TRAJETS, inclusive = false) },
+                        onSearchAgain = {
+                            // Détail ouvert depuis un favori : la liste des trajets n'est pas derrière, on l'ouvre à sa place.
+                            if (!nav.popBackStack(Routes.TRAJETS, inclusive = false)) {
+                                nav.navigate(Routes.TRAJETS) { popUpTo(Routes.DETAIL) { inclusive = true } }
+                            }
+                        },
                     )
                 }
                 composable(Routes.CARTE_TRAJET) {
