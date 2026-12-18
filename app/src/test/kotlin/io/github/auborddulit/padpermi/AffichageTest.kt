@@ -14,6 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -317,12 +319,32 @@ class AffichageTest {
         compose.waitForIdle()
         compose.onNodeWithText("Au serveur de calcul Transitous", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rien d’autre", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("github.com/auborddulit/padpermi", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("© 2026 auborddulit", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         capture("58-a-propos-200")
 
         compose.onNodeWithText("Bibliothèques", useUnmergedTree = true).performScrollTo().performClick()
         compose.onNodeWithText("Outfit (police)", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Police", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         capture("58b-a-propos-bibliotheques-200")
+    }
+
+    @Test
+    fun `a propos, le lecteur d'ecran annonce Bibliotheques fermee puis ouverte`() {
+        compose.setContent {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
+                Surface(color = Kit.couleurs.fond, contentColor = Kit.couleurs.texte) {
+                    AProposScreen(onBack = {}, onChangelog = {})
+                }
+            }
+        }
+        compose.waitForIdle()
+        fun etat() = compose.onNode(hasText("Bibliothèques") and hasClickAction())
+            .performScrollTo().fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        assertEquals("Fermée", etat())
+        compose.onNodeWithText("Bibliothèques", useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        assertEquals("Ouverte", etat())
     }
 
     // ----- Animations supprimées
