@@ -8,7 +8,7 @@ Itinéraires sans voiture en Occitanie : cars liO, trains SNCF et réseaux urbai
 
 La version 0.1 couvre tout le périmètre de la version 1 : favoris, calcul d'itinéraire, prochains départs, arrêts autour de soi, cartes, notifications de retard, réglages, en français et en anglais. Elle reste à éprouver sur de vrais téléphones.
 
-**Installer l'application :** sur la page [Releases](https://github.com/auborddulit/padpermi/releases), ouvrir la dernière version, télécharger le fichier `.apk` depuis le téléphone Android, puis l'ouvrir et accepter l'installation.
+**Installer l'application :** depuis le téléphone Android, ouvrir la [dernière version](https://github.com/auborddulit/padpermi/releases/latest), télécharger `Padpermi.apk`, puis l'ouvrir et accepter l'installation.
 
 La liste des changements est dans [CHANGELOG.md](CHANGELOG.md).
 

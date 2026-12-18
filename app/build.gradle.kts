@@ -11,6 +11,9 @@ plugins {
 // Numéro de version affiché dans « À propos » et dans chaque requête au serveur.
 val versionAffichee = "0.1"
 
+// Numéro de fabrication donné par GitHub Actions (1 ailleurs) : troisième chiffre de la version.
+val numeroFabrication = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+
 // La clé de signature vit dans les secrets GitHub, jamais dans le dépôt.
 // Sans ces variables, l'APK est signé avec la clé de test d'Android.
 val cheminCle: String? = System.getenv("PADPERMI_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
@@ -26,9 +29,9 @@ android {
         applicationId = "io.github.auborddulit.padpermi"
         minSdk = 26
         targetSdk = 36
-        versionCode = (System.getenv("PADPERMI_VERSION_CODE") ?: "1").toInt()
-        // La fabrication GitHub donne le numéro complet (0.1.3) ; ailleurs, on garde le numéro de base.
-        versionName = System.getenv("PADPERMI_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: versionAffichee
+        // Version commune à toutes les apps (guide du kit, § 13) : versionAffichee + numéro de fabrication.
+        versionCode = numeroFabrication
+        versionName = "$versionAffichee.$numeroFabrication"
         // Téléphones et tablettes ARM seulement : l'APK pèse deux fois moins lourd.
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
