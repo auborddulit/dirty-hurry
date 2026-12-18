@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.padpermi.data.Store
 import io.github.auborddulit.padpermi.map.cameraAnimated
@@ -41,6 +43,7 @@ import io.github.auborddulit.padpermi.ui.detail.detailLegs
 import io.github.auborddulit.padpermi.ui.itineraire.Field
 import io.github.auborddulit.padpermi.ui.itineraire.ResultsState
 import io.github.auborddulit.padpermi.ui.itineraire.TripSearchViewModel
+import io.github.auborddulit.padpermi.ui.reglages.AProposScreen
 import io.github.auborddulit.padpermi.ui.theme.PadpermiTheme
 import io.github.auborddulit.padpermi.ui.trajets.TrajetsScreen
 import okhttp3.Dns
@@ -297,6 +300,29 @@ class AffichageTest {
         }
         compose.onAllNodesWithText(legs.last().toName, useUnmergedTree = true)[0].performScrollTo().assertIsDisplayed()
         capture("57-carte-panneau-paysage-200")
+    }
+
+    // ----- Écran « À propos » (ticket n° 58)
+
+    @Test
+    fun `a propos a police 200 %, rien n'est rogne, la liste depliee defile jusqu'a la derniere bibliotheque`() {
+        RuntimeEnvironment.setFontScale(2f)
+        compose.setContent {
+            PadpermiTheme(theme = ModeTheme.CLAIR) {
+                Surface(color = Kit.couleurs.fond, contentColor = Kit.couleurs.texte) {
+                    AProposScreen(onBack = {}, onChangelog = {})
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Au serveur de calcul Transitous", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Rien d’autre", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        capture("58-a-propos-200")
+
+        compose.onNodeWithText("Bibliothèques", useUnmergedTree = true).performScrollTo().performClick()
+        compose.onNodeWithText("Outfit (police)", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Police", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        capture("58b-a-propos-bibliotheques-200")
     }
 
     // ----- Animations supprimées

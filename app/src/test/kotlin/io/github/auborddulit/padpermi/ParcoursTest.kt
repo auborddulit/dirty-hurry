@@ -319,17 +319,37 @@ class ParcoursTest {
             // Réglages : accent, thème sombre, À propos.
             compose.onNodeWithContentDescription("Réglages").performClick()
             waitForText("Rien à régler côté moteur.")
-            compose.onNodeWithText("AGPL-3.0 ou ultérieure", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("Le plein, c’est pour les autres.", useUnmergedTree = true).assertExists()
+            // L'ordre du guide : Notifications, Apparence, Langue, L'appli ; le pied de page donne version et licence.
+            val ordre = listOf("Notifications", "Apparence", "Langue", "L’appli").map { titre ->
+                compose.onNodeWithText(titre, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+            }
+            assertEquals(ordre.sorted(), ordre)
+            compose.onNodeWithText("Padpermi ", substring = true, useUnmergedTree = true).assertExists()
+            assertTrue(compose.onAllNodesWithText("Le plein, c’est pour les autres.", useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
             capture("10-reglages")
 
-            // Quoi de neuf : le journal des changements, en français.
+            // « À propos » : un écran à part, ouvert par la ligne « À propos » des réglages.
+            compose.onNodeWithText("À propos", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Ce que l’appli envoie sur Internet")
+            compose.onNodeWithText("Le plein, c’est pour les autres.", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("AGPL-3.0 ou ultérieure", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("auborddulit", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Au serveur de calcul Transitous", useUnmergedTree = true).assertExists()
+            capture("10a-a-propos")
+            compose.onNodeWithText("Bibliothèques", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Outfit (police)", substring = true)
+            capture("10a2-a-propos-bibliotheques")
+
+            // Quoi de neuf : le journal des changements, en français, depuis « À propos ».
             compose.onNodeWithText("Quoi de neuf", useUnmergedTree = true).performScrollTo().performClick()
             waitForText("Dans cette version (", substring = true)
             // La première version est tout en bas de la liste : on y fait défiler.
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Première version de Padpermi."))
             compose.onNodeWithText("Première version de Padpermi.", useUnmergedTree = true).assertExists()
             capture("10b-quoi-de-neuf")
+            // Retour : on revient à « À propos », puis aux réglages.
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Ce que l’appli envoie sur Internet")
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Rien à régler côté moteur.")
             compose.onNodeWithContentDescription("Vert").performClick()
@@ -338,6 +358,11 @@ class ParcoursTest {
                 app.store.settings.value.let { it.accent == Accent.VERT && it.theme == ModeTheme.SOMBRE }
             }
             capture("11-reglages-sombre-vert")
+            compose.onNodeWithText("À propos", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Ce que l’appli envoie sur Internet")
+            capture("11b-a-propos-sombre-vert")
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Rien à régler côté moteur.")
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Mes favoris")
             capture("12-favoris-sombre-vert")

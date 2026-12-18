@@ -228,21 +228,25 @@
     <string name="settings_notif_note">L’app vérifie elle-même, toutes les 15 minutes environ : une alerte peut arriver avec quelques minutes de décalage.</string>
     <string name="settings_language">Langue</string>
     <string name="language_system">Système</string>
+    <string name="settings_app">L’appli</string>
     <string name="settings_about">À propos</string>
     <string name="about_version">Version</string>
+    <string name="about_net_title">Ce que l’appli envoie sur Internet</string>
+    <string name="about_net_server_title">Au serveur de calcul Transitous</string>
+    <string name="about_net_server_body">Tes recherches (départ, arrivée, heure), les lieux que tu tapes pour les chercher et les arrêts que tu consultes. Ta position seulement quand l’écran le dit.</string>
+    <string name="about_net_map_title">Au fond de carte OpenFreeMap</string>
+    <string name="about_net_map_body">La zone affichée quand tu ouvres une carte.</string>
+    <string name="about_net_nothing_title">Rien d’autre</string>
+    <string name="about_net_nothing_body">Pas de compte, pas de publicité, pas de mesure d’audience. Tes favoris restent sur le téléphone. Comme tout site Internet, les deux serveurs voient l’adresse réseau du téléphone.</string>
     <string name="about_license">Licence</string>
     <string name="about_license_value">AGPL-3.0 ou ultérieure</string>
     <string name="about_author">Auteur</string>
     <string name="about_source">Code source</string>
-    <string name="about_data">Données</string>
-    <string name="about_data_value">liO, SNCF, réseaux urbains (données ouvertes, licence ODbL), via Transitous</string>
-    <string name="about_map">Fond de carte</string>
-    <string name="about_map_value">© les contributeurs d’OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap</string>
-    <string name="about_logo">Logo et mascotte</string>
-    <string name="about_logo_value">Creative Commons BY-SA 4.0</string>
-    <string name="about_libraries">Bibliothèques libres utilisées</string>
-    <string name="about_libraries_show">Afficher la liste</string>
-    <string name="about_libraries_hide">Masquer la liste</string>
+    <string name="about_libraries">Bibliothèques</string>
+    <string name="about_credit_data">Données : liO, SNCF, réseaux urbains (données ouvertes, licence ODbL), via Transitous</string>
+    <string name="about_credit_map">Carte : © les contributeurs d’OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap</string>
+    <string name="about_credit_logo">Logo et mascotte : Creative Commons BY-SA 4.0</string>
+    <string name="about_credit_font">Police : Outfit (licence SIL OFL 1.1)</string>
 
     <!-- Détail d'un trajet : marche, commune, arrêts intermédiaires -->
     <string name="detail_walk_total">%1$s à pied</string>
