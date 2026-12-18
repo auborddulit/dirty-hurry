@@ -237,11 +237,11 @@
     <string name="about_version">Version</string>
     <string name="about_net_title">What the app sends over the Internet</string>
     <string name="about_net_server_title">To the Transitous routing server</string>
-    <string name="about_net_server_body">Your searches (departure, arrival, time) and the stops you look at. Your location only when the screen says so.</string>
+    <string name="about_net_server_body">Your searches (departure, arrival, time), the places you type to look for them and the stops you look at. Your location only when the screen says so.</string>
     <string name="about_net_map_title">To the OpenFreeMap map background</string>
     <string name="about_net_map_body">The area shown when you open a map.</string>
     <string name="about_net_nothing_title">Nothing else</string>
-    <string name="about_net_nothing_body">No account, no ads, no audience measurement. Your favourites stay on the phone.</string>
+    <string name="about_net_nothing_body">No account, no ads, no audience measurement. Your favourites stay on the phone. Like any website, both servers see the phone\'s network address.</string>
     <string name="about_license">Licence</string>
     <string name="about_license_value">AGPL-3.0 or later</string>
     <string name="about_author">Author</string>

@@ -259,6 +259,8 @@ Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Cr
 | --- | --- | --- |
 | Favoris, recherches récentes, réglages | Restent sur le téléphone | Fonctionnement de l'app |
 | Départ, arrivée et heure d'une recherche | Envoyés au serveur de calcul | Calculer l'itinéraire |
+| Texte tapé dans un champ de recherche (lieu ou arrêt), arrêt dont on consulte les départs | Envoyés au serveur de calcul | Proposer des lieux, afficher les prochains passages |
+| Adresse réseau (IP) du téléphone | Vue par le serveur de calcul et par OpenFreeMap, comme pour tout site Internet ; l'app ne l'enregistre pas | Fonctionnement d'Internet |
 | Zone affichée sur une carte | Envoyée à OpenFreeMap, fournisseur du fond de carte (second serveur, distinct du serveur de calcul) : il voit le quartier affiché, pas les coordonnées exactes ; sur « Autour de moi » la carte est centrée sur la position | Afficher la carte |
 | Position du téléphone | Envoyée au serveur de calcul dans deux cas seulement : à l'ouverture de « Autour de moi », et quand « Ma position » est choisie comme départ ou arrivée d'une recherche (y compris en touchant un lieu enregistré à l'accueil, ce que l'écran annonce). Pour un trajet depuis « Ma position », elle est aussi renvoyée au même serveur pour connaître la commune du départ, à l'ouverture du détail et à chaque « Mettre à jour » | Trouver les arrêts proches ; calculer un trajet depuis ou vers l'endroit où l'on est |
 | Position pendant un trajet | Reste sur le téléphone ; lue toutes les vingt secondes, seulement quand le détail ou la carte d'un trajet en cours est à l'écran et que l'autorisation est déjà donnée | Afficher « Tu es ici » sur la frise et sur la carte |

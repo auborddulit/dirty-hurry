@@ -233,11 +233,11 @@
     <string name="about_version">Version</string>
     <string name="about_net_title">Ce que l’appli envoie sur Internet</string>
     <string name="about_net_server_title">Au serveur de calcul Transitous</string>
-    <string name="about_net_server_body">Tes recherches (départ, arrivée, heure) et les arrêts que tu consultes. Ta position seulement quand l’écran le dit.</string>
+    <string name="about_net_server_body">Tes recherches (départ, arrivée, heure), les lieux que tu tapes pour les chercher et les arrêts que tu consultes. Ta position seulement quand l’écran le dit.</string>
     <string name="about_net_map_title">Au fond de carte OpenFreeMap</string>
     <string name="about_net_map_body">La zone affichée quand tu ouvres une carte.</string>
     <string name="about_net_nothing_title">Rien d’autre</string>
-    <string name="about_net_nothing_body">Pas de compte, pas de publicité, pas de mesure d’audience. Tes favoris restent sur le téléphone.</string>
+    <string name="about_net_nothing_body">Pas de compte, pas de publicité, pas de mesure d’audience. Tes favoris restent sur le téléphone. Comme tout site Internet, les deux serveurs voient l’adresse réseau du téléphone.</string>
     <string name="about_license">Licence</string>
     <string name="about_license_value">AGPL-3.0 ou ultérieure</string>
     <string name="about_author">Auteur</string>
