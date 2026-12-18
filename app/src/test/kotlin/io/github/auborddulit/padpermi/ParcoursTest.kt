@@ -244,7 +244,7 @@ class ParcoursTest {
             compose.onNodeWithContentDescription("Ajouter au calendrier").assertExists()
             compose.onNodeWithText("Voir sur la carte", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Mettre à jour", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("tirez vers le bas pour mettre à jour", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("tire vers le bas pour mettre à jour", substring = true, useUnmergedTree = true).assertExists()
             capture("05-detail")
             compose.onNodeWithText("21 arrêts intermédiaires", useUnmergedTree = true).performClick()
             waitForText("Odysseum")
@@ -385,7 +385,7 @@ class ParcoursTest {
             // Le tram de 12:06 arrive à 12:49, trop tard pour le car de 12:49 après deux minutes de marche.
             compose.onNodeWithContentDescription("12:06, Théorique, correspondance suivante manquée").assertExists()
             compose.onNodeWithText("12:06 : correspondance suivante manquée", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("Touchez une heure pour chercher la suite depuis cet arrêt.", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Touche une heure pour chercher la suite depuis cet arrêt.", useUnmergedTree = true).assertExists()
             capture("05c-detail-departs-suivants")
 
             // Toucher un départ : la recherche repart de cet arrêt, à cette heure, vers la même arrivée.
