@@ -2,291 +2,44 @@
 # Copyright (C) 2026 auborddulit
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Fabrique l'APK à chaque demande de fusion et à chaque version publiée.
-# À chaque fusion dans la branche principale qui touche l'app (app/, gradle/,
-# build.gradle.kts, settings.gradle.kts, gradle.properties ou CHANGELOG.md),
-# publie toute seule une version numérotée à trois chiffres (0.1.1, 0.1.2…)
-# avec son APK. Une fusion qui ne change que des documents ne publie rien,
-# mais les essais et la fabrication tournent quand même.
-#
-# Trois travaux, chacun avec le moins de droits possible :
-# - « Tests et APK » : essais et vérification du code, en lecture seule, sans
-#   aucun secret. Sur une demande de fusion, il fabrique aussi l'APK, signé par
-#   une clé de test (nom finissant par -test) : le code d'une branche non relue
-#   n'approche jamais la clé stable.
-# - « APK signé » : seulement sur la branche principale et pour une version
-#   publiée. Il fabrique l'APK avec la clé stable ; les secrets ne sont donnés
-#   qu'aux deux étapes qui signent. Sans secrets, clé de test.
-# - « Publication » : seul à pouvoir écrire dans le dépôt, sans aucun secret
-#   de signature ; il joint l'APK à la version.
-#
-# Le nom de l'APK ne passe pas d'un travail à l'autre : GitHub écarte sans
-# erreur toute sortie de travail qui contient la valeur d'un secret, et un
-# secret peut valoir un mot du nom du fichier. « Publication » retrouve donc
-# lui-même le fichier reçu. Les seules sorties de travail restantes viennent
-# de « Tests et APK », qui ne voit aucun secret de signature.
-#
-# Règles : aucune valeur ${{ … }} venue d'une étiquette ou d'une étape n'est
-# collée dans un « run: » (elle passe par une variable d'environnement), et
-# chaque action est désignée par son empreinte exacte, version en commentaire.
+# Fabrication de Padpermi : la fabrication commune du kit graphisme (guide de style, § 13).
+# - Demande de fusion : essais + APK d'essai (artefact « apk-essai »), sans la vraie clé.
+# - Fusion dans main : APK signé, publié en vX.Y.N et sous « latest ».
+# Le nom de ce fichier ne change pas : le numéro de fabrication (N, et le versionCode) continue.
+# Sans la vraie clé (demandes de fusion), l'APK d'essai est signé par la clé de test d'Android :
+# il ne s'installe pas par-dessus la version publiée.
 name: Fabrication
 
 on:
-  pull_request:
   push:
     branches: [main]
-  release:
-    types: [published]
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: fabrication-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
-concurrency:
-  group: fabrication-${{ github.ref }}
-  # Sur la branche principale, on laisse finir chaque fabrication : chacune publie une version.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
 jobs:
   apk:
-    name: Tests et APK
-    runs-on: ubuntu-latest
     permissions:
-      contents: read
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      publier: ${{ steps.app.outputs.publier }}
-      stable: ${{ steps.stable.outputs.stable }}
-    env:
-      PADPERMI_VERSION_CODE: ${{ github.run_number }}
-    steps:
-      - name: Récupérer le code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-          submodules: true
-
-      - name: Voir si la clé stable est permise
-        id: stable
-        env:
-          EVENEMENT: ${{ github.event_name }}
-          REFERENCE: ${{ github.ref }}
-        run: |
-          # Clé stable seulement pour une version publiée ou pour la branche principale.
-          stable=non
-          if [ "$EVENEMENT" = "release" ]; then
-            stable=oui
-          elif [ "$REFERENCE" = "refs/heads/main" ] \
-            && { [ "$EVENEMENT" = "push" ] || [ "$EVENEMENT" = "workflow_dispatch" ]; }; then
-            stable=oui
-          fi
-          echo "stable=$stable" >> "$GITHUB_OUTPUT"
-
-      - name: Voir si la fusion touche l'app
-        id: app
-        env:
-          EVENEMENT: ${{ github.event_name }}
-          AVANT: ${{ github.event.before }}
-        run: |
-          publier=non
-          if [ "$EVENEMENT" = "push" ]; then
-            publier=oui
-            # Sans point de comparaison connu (premier envoi, historique réécrit), on publie par prudence.
-            if git cat-file -e "${AVANT}^{commit}" 2>/dev/null; then
-              if git diff --name-only "$AVANT" "$GITHUB_SHA" \
-                | grep -qE '^(app/|gradle/|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|CHANGELOG\.md$)'; then
-                publier=oui
-              else
-                publier=non
-                echo "Documents seuls : pas de nouvelle version" >> "$GITHUB_STEP_SUMMARY"
-              fi
-            fi
-          fi
-          echo "publier=$publier" >> "$GITHUB_OUTPUT"
-
-      - name: Choisir le numéro de version
-        id: version
-        env:
-          EVENEMENT: ${{ github.event_name }}
-          ETIQUETTE: ${{ github.event.release.tag_name }}
-        run: |
-          base=$(grep -oP 'versionAffichee = "\K[^"]+' app/build.gradle.kts)
-          version="$base"
-          if [ "$EVENEMENT" = "push" ]; then
-            # Fusion dans la branche principale : numéro suivant après la dernière version v<base>.N publiée.
-            dernier=$(git ls-remote --tags origin "refs/tags/v${base}.*" \
-              | sed -n "s#.*refs/tags/v${base}\.\([0-9][0-9]*\)\$#\1#p" | sort -n | tail -1)
-            version="${base}.$(( ${dernier:-0} + 1 ))"
-          elif [ "$EVENEMENT" = "release" ]; then
-            version="${ETIQUETTE#v}"
-          fi
-          # Le numéro sert de nom de fichier : chiffres, lettres, points, tirets et « + » seulement.
-          if ! printf '%s' "$version" | grep -qE '^[0-9A-Za-z][0-9A-Za-z.+-]*$'; then
-            echo "Numéro de version refusé : caractères inattendus." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "PADPERMI_VERSION_NAME=$version" >> "$GITHUB_ENV"
-          echo "Version : $version" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Installer Java
-        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Préparer Gradle
-        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
-
-      - name: Installer la plateforme Android
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"
-
-      - name: Tests automatiques et vérification du code
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug
-
-      # Branche principale et version publiée : l'APK est fabriqué par le travail « APK signé ».
-      - name: Fabriquer l'APK de test
-        if: steps.stable.outputs.stable != 'oui'
-        run: |
-          ./gradlew --no-daemon assembleRelease
-          echo "Signature : clé de test (demande de fusion : les secrets de signature ne sont pas donnés)." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Nommer l'APK de test
-        id: apk
-        if: steps.stable.outputs.stable != 'oui'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          nom="padpermi-${VERSION}-test.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$nom"
-          echo "nom=$nom" >> "$GITHUB_OUTPUT"
-
-      - name: Déposer l'APK de test sur la page de la fabrication
-        if: steps.stable.outputs.stable != 'oui'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: padpermi-apk
-          path: ${{ steps.apk.outputs.nom }}
-          if-no-files-found: error
-
-  signature:
-    name: APK signé
-    needs: apk
-    if: needs.apk.outputs.stable == 'oui'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    # Aucune sortie de travail ici : ce travail voit les secrets de signature.
-    env:
-      PADPERMI_VERSION_CODE: ${{ github.run_number }}
-      PADPERMI_VERSION_NAME: ${{ needs.apk.outputs.version }}
-    steps:
-      - name: Récupérer le code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          submodules: true
-
-      - name: Installer Java
-        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Préparer Gradle
-        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
-
-      - name: Installer la plateforme Android
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"
-
-      - name: Préparer la clé de signature
-        id: cle
-        env:
-          KEYSTORE_BASE64: ${{ secrets.PADPERMI_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/padpermi.jks"
-            echo "PADPERMI_KEYSTORE_FILE=$RUNNER_TEMP/padpermi.jks" >> "$GITHUB_ENV"
-            echo "suffixe=" >> "$GITHUB_OUTPUT"
-            echo "Signature : clé stable." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "suffixe=-test" >> "$GITHUB_OUTPUT"
-            echo "Signature : clé de test (les secrets de signature n'existent pas encore)." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Fabriquer l'APK
-        env:
-          PADPERMI_KEYSTORE_PASSWORD: ${{ secrets.PADPERMI_KEYSTORE_PASSWORD }}
-          PADPERMI_KEY_ALIAS: ${{ secrets.PADPERMI_KEY_ALIAS }}
-          PADPERMI_KEY_PASSWORD: ${{ secrets.PADPERMI_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease
-
-      - name: Effacer la clé
-        if: always()
-        run: rm -f "$RUNNER_TEMP/padpermi.jks"
-
-      - name: Nommer l'APK
-        id: apk
-        env:
-          VERSION: ${{ needs.apk.outputs.version }}
-          SUFFIXE: ${{ steps.cle.outputs.suffixe }}
-        run: |
-          nom="padpermi-${VERSION}${SUFFIXE}.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$nom"
-          echo "nom=$nom" >> "$GITHUB_OUTPUT"
-
-      - name: Déposer l'APK sur la page de la fabrication
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: padpermi-apk
-          path: ${{ steps.apk.outputs.nom }}
-          if-no-files-found: error
-
-  publication:
-    name: Publication
-    needs: [apk, signature]
-    if: >-
-      github.event_name == 'release'
-      || (github.event_name == 'push' && needs.apk.outputs.publier == 'oui')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      VERSION: ${{ needs.apk.outputs.version }}
-    steps:
-      - name: Récupérer l'APK
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: padpermi-apk
-          path: apk-recu
-
-      # Le fichier garde le nom donné par « APK signé » (padpermi-<version>.apk,
-      # ou -test sans secrets) ; on ne l'écrit pas dans le journal.
-      - name: Vérifier l'APK reçu
-        run: |
-          shopt -s nullglob
-          fichiers=(apk-recu/*.apk)
-          if [ "${#fichiers[@]}" -ne 1 ]; then
-            message="Publication arrêtée : un seul fichier APK attendu, nombre reçu : ${#fichiers[@]}."
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::$message"
-            exit 1
-          fi
-          echo "APK reçu : un seul fichier, comme attendu." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Joindre l'APK à la version publiée
-        if: github.event_name == 'release'
-        env:
-          ETIQUETTE: ${{ github.event.release.tag_name }}
-        run: gh release upload "$ETIQUETTE" apk-recu/*.apk --clobber
-
-      - name: Publier la version
-        if: github.event_name == 'push'
-        run: |
-          gh release create "v$VERSION" apk-recu/*.apk \
-            --target "$GITHUB_SHA" --title "Padpermi $VERSION" --generate-notes
+      contents: write # seul le travail « Publication » écrit, sans voir la clé
+    uses: auborddulit/kit-graphisme-app/.github/workflows/fabriquer-apk.yml@main
+    with:
+      nom: Padpermi
+      fichier: Padpermi.apk
+      java: "21"
+      essais: testDebugUnitTest lintDebug
+      signature: |
+        PADPERMI_KEYSTORE_FILE=fichier
+        PADPERMI_KEYSTORE_PASSWORD=mot-de-passe
+        PADPERMI_KEY_ALIAS=alias
+        PADPERMI_KEY_PASSWORD=mot-de-passe-cle
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.PADPERMI_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.PADPERMI_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.PADPERMI_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.PADPERMI_KEY_PASSWORD }}
