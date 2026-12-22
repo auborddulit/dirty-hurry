@@ -256,4 +256,30 @@ class CorrespondanceTest {
     @Test
     @Config(qualifiers = "fr-w844dp-h390dp-land-xxhdpi")
     fun `cartes en paysage`() = afficherCartes(ModeTheme.CLAIR, "72-cartes-paysage")
+
+    /** Critère 8 : à 12 minutes du départ, le compte à rebours et l'étiquette tiennent sur la même carte. */
+    private fun afficherCarteBientot(theme: ModeTheme, name: String) {
+        compose.setContent {
+            PadpermiTheme(theme = theme) {
+                Surface(color = Kit.couleurs.fond, contentColor = Kit.couleurs.texte) {
+                    TripCard(deuxCourtes(), highlighted = true, now = base - 12 * 60L, onClick = {}, recommendedLabel = "Le plus rapide")
+                }
+            }
+        }
+        compose.waitForIdle()
+        fun noeud(text: String) = compose.onAllNodesWithText(text, useUnmergedTree = true)[0].fetchSemanticsNode().boundsInRoot
+        assertEquals(1, texte("dans\u00A012\u00A0min"))
+        assertEquals(1, texte("Correspondance courte"))
+        val heures = noeud("08:05 → 11:25")
+        val compte = noeud("dans\u00A012\u00A0min")
+        assertTrue("« dans 12 min » est à droite des heures", compte.left > heures.right && compte.top < heures.bottom)
+        assertTrue("l'étiquette est sous les heures", noeud("Correspondance courte").top > heures.bottom)
+        compose.onRoot().captureRoboImage("build/captures/$name.png")
+    }
+
+    @Test
+    fun `carte a 12 minutes du depart, claire`() = afficherCarteBientot(ModeTheme.CLAIR, "72-carte-12-min-clair")
+
+    @Test
+    fun `carte a 12 minutes du depart, sombre`() = afficherCarteBientot(ModeTheme.SOMBRE, "72-carte-12-min-sombre")
 }
