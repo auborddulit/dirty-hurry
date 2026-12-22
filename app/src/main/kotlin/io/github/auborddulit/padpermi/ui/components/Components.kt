@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
+import io.github.auborddulit.padpermi.model.Connections
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Departure
 import io.github.auborddulit.padpermi.model.Formats
@@ -658,10 +659,18 @@ fun TripCard(
             )
             ItineraryStatusLabel(status)
         }
-        if (labels.isNotEmpty() || recommendedLabel != null) {
+        // Une seule étiquette par carte : la correspondance compromise l'emporte sur la courte.
+        val tight = Connections.tight(itinerary.legs)
+        val connectionLabel = when {
+            tight.any { it.compromised } -> stringResource(R.string.connection_compromised)
+            tight.isNotEmpty() -> stringResource(R.string.connection_short)
+            else -> null
+        }
+        if (labels.isNotEmpty() || recommendedLabel != null || connectionLabel != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (recommendedLabel != null) FilledChip(recommendedLabel)
                 labels.forEach { OutlineChip(it) }
+                if (connectionLabel != null) OutlineChip(connectionLabel, icon = PadIcons.Warning)
             }
         }
     }
@@ -722,17 +731,18 @@ fun SideOrBelow(
  * Coins de rayon fixe plutôt qu'en demi-cercle : à grande police, sur deux lignes, le texte garde sa marge.
  */
 @Composable
-fun OutlineChip(text: String, modifier: Modifier = Modifier) {
+fun OutlineChip(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     val c = Kit.couleurs
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
-        color = c.texte,
-        modifier = modifier
+    Row(
+        modifier
             .border(1.5.dp, c.texte, RoundedCornerShape(CHIP_RADIUS))
             .padding(horizontal = 10.dp, vertical = 3.dp),
-    )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = c.texte, modifier = Modifier.size(14.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = c.texte)
+    }
 }
 
 /** Rayon des étiquettes : celui d'une étiquette d'une ligne à taille normale, qui reste ainsi en pastille. */

@@ -94,6 +94,8 @@ internal data class LegDto(
     val routeShortName: String? = null,
     val displayName: String? = null,
     val tripId: String? = null,
+    val tripShortName: String? = null,
+    val interlineWithPreviousLeg: Boolean = false,
     val cancelled: Boolean = false,
     val legGeometry: PolylineDto = PolylineDto(),
     val alerts: List<AlertDto> = emptyList(),
