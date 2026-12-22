@@ -3,6 +3,8 @@
 ## À venir · Unreleased
 
 ### Français
+- Détail d'un trajet : le numéro du train s'affiche sous la ligne (« Train n° 86412 »).
+- Correspondance de moins de 10 minutes : une alerte avec un triangle dans le détail, et une étiquette « Correspondance courte » dans les trajets proposés. Si un retard fait arriver après le départ suivant, elle devient « Correspondance compromise ».
 - Alertes : un retard qui apparaît ou grandit après l'heure prévue est maintenant signalé, comme une suppression annoncée jusqu'à 30 minutes après. Un trajet favori supprimé, ou dont la correspondance ne tient plus, donne aussi une alerte.
 - Alertes : un favori que le serveur n'arrive pas à renseigner ne bloque plus les alertes des autres. Si les notifications sont bloquées dans les réglages du téléphone, l'app n'interroge plus le serveur pour rien.
 - Retards : moins d'une minute de retard s'affiche « À l'heure », et les minutes se comptent en entier (4 min 30 = « +4 min ») ; l'alerte part à partir de 5 minutes pleines.
@@ -58,6 +60,8 @@
 - À propos : « Code source » affiche l'adresse du dépôt (github.com/auborddulit/padpermi) sous le titre ; la mention « © 2026 auborddulit » revient à la ligne « Auteur » ; le lecteur d'écran dit si la liste « Bibliothèques » est ouverte ou fermée.
 
 ### English
+- Trip details: the train number is shown under the line (“Train no. 86412”).
+- Connections under 10 minutes: a warning with a triangle in the trip details, and a “Short connection” tag on suggested trips. If a delay means arriving after the next departure, it reads “Connection at risk”.
 - Alerts: a delay that appears or grows after the planned time is now reported, as is a cancellation announced up to 30 minutes later. A cancelled favourite trip, or one whose connection no longer works, also raises an alert.
 - Alerts: a favourite the server cannot answer for no longer blocks alerts for the others. When notifications are blocked in the phone settings, the app no longer queries the server for nothing.
 - Delays: less than a minute late shows as “On time”, and only full minutes count (4 min 30 = “+4 min”); the alert starts at 5 full minutes.

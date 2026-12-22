@@ -185,6 +185,12 @@ internal object MotisMapper {
         return itinerary.copy(legs = legs)
     }
 
+    /** Numéro d'un train, tel qu'on le donne au guichet. Les autres réseaux y mettent des codes internes : ignorés. */
+    private fun trainNumber(kind: VehicleKind, tripShortName: String?): String? {
+        if (kind != VehicleKind.TRAIN) return null
+        return tripShortName?.trim()?.takeIf { name -> name.isNotEmpty() && name.all { it.isDigit() } }
+    }
+
     private fun leg(dto: LegDto): Leg? {
         val start = time(dto.startTime) ?: return null
         val end = time(dto.endTime) ?: return null
@@ -218,6 +224,8 @@ internal object MotisMapper {
             fromStopId = if (transit) dto.from.stopId?.takeIf { it.isNotBlank() } else null,
             toStopId = if (transit) dto.to.stopId?.takeIf { it.isNotBlank() } else null,
             routeId = if (transit) dto.routeId?.takeIf { it.isNotBlank() } else null,
+            trainNumber = trainNumber(kind, dto.tripShortName),
+            stayOnBoard = transit && dto.interlineWithPreviousLeg,
         )
     }
 }
