@@ -75,6 +75,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.padpermi.R
 import io.github.auborddulit.padpermi.model.CalendarEvent
+import io.github.auborddulit.padpermi.model.Connections
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.Itinerary
@@ -83,6 +84,7 @@ import io.github.auborddulit.padpermi.model.NextDeparture
 import io.github.auborddulit.padpermi.model.NextDepartures
 import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.model.StopPass
+import io.github.auborddulit.padpermi.model.TightConnection
 import io.github.auborddulit.padpermi.model.TripPosition
 import io.github.auborddulit.padpermi.model.TripProgress
 import io.github.auborddulit.padpermi.model.VehicleKind
@@ -152,6 +154,8 @@ fun DetailScreen(
     val noCalendar = stringResource(R.string.detail_calendar_none)
     val status = Delays.itineraryStatus(itinerary.legs)
     val legs = detailLegs(itinerary)
+    // Comme le retard : un trajet passé n'annonce plus rien.
+    val tight = if (past) emptyList() else Connections.tight(legs)
     val communes by viewModel.communes.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val updatedAt by viewModel.updatedAt.collectAsStateWithLifecycle()
@@ -260,17 +264,26 @@ fun DetailScreen(
                 if (!past) when (status.kind) {
                     StatusKind.LATE -> {
                         val lateIndex = itinerary.legs.indexOfFirst { it.line == status.line && it.status?.kind == StatusKind.LATE }
-                        val hasNext = itinerary.legs.drop(lateIndex + 1).any { it.isTransit }
+                        val nextVehicle = itinerary.legs.drop(lateIndex + 1).firstOrNull { it.isTransit }
+                        // « Reste possible » ne doit pas contredire une correspondance compromise juste après.
+                        val hasNext = nextVehicle != null && tight.none { it.compromised && legs[it.legIndex] == nextVehicle }
                         val base = stringResource(R.string.detail_alert_late, lineName(status.line), status.delayMinutes)
                         AlertBox(if (hasNext) base + " " + stringResource(R.string.detail_alert_connection_ok) else base)
                     }
                     StatusKind.CANCELLED -> AlertBox(stringResource(R.string.detail_alert_cancelled, lineName(status.line)))
                     else -> Unit
                 }
+                tight.forEach {
+                    AlertBox(
+                        if (it.compromised) stringResource(R.string.detail_alert_connection_compromised, it.stopName)
+                        else stringResource(R.string.detail_alert_connection_short, it.stopName, it.minutes),
+                    )
+                }
                 itinerary.legs.flatMap { it.alerts }.distinct().take(3).forEach { AlertBox(it) }
 
                 TripTimeline(
                     legs, communes, here,
+                    tight = tight,
                     next = nextDepartures,
                     onLoadNext = if (past) null else viewModel::loadNextDepartures,
                     onPickNext = { index, departure ->
@@ -334,6 +347,8 @@ fun TripTimeline(
     legs: List<Leg>,
     communes: Map<String, String>,
     here: TripPosition?,
+    /** Correspondances serrées, à signaler sur l'étape où l'on monte. */
+    tight: List<TightConnection> = emptyList(),
     /** Départs suivants déjà demandés, par rang d'étape. */
     next: Map<Int, NextState> = emptyMap(),
     /** Demande les départs suivants d'une étape ; nul : la ligne « Départs » n'est pas affichée. */
@@ -347,6 +362,7 @@ fun TripTimeline(
                 leg = leg,
                 previous = legs.getOrNull(index - 1),
                 first = index == 0,
+                connection = tight.firstOrNull { it.legIndex == index },
                 commune = communes[Formats.pointKey(leg.from)],
                 here = here?.takeIf { it.legIndex == index },
                 departures = if (onLoadNext != null && leg.isTransit && leg.fromStopId != null && leg.toStopId != null) {
@@ -410,6 +426,24 @@ private fun HereLabel(text: String) {
     }
 }
 
+/** Pastille d'une étape : le triangle et la phrase, sur le fond doux de l'accent. */
+@Composable
+private fun ConnectionPill(text: String) {
+    val c = Kit.couleurs
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(c.accentDoux)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .semantics(mergeDescendants = true) { },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(PadIcons.Warning, contentDescription = null, tint = c.texte, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = c.texte)
+    }
+}
+
 /** Repère de position sur le trait : un halo, un disque de la couleur d'accent, un cercle sombre. */
 private fun DrawScope.hereDot(center: Offset, accent: Color, ring: Color) {
     drawCircle(accent.copy(alpha = 0.35f), radius = 13.dp.toPx(), center = center)
@@ -425,6 +459,7 @@ private fun TimelineStep(
     commune: String?,
     here: TripPosition? = null,
     departures: (@Composable () -> Unit)? = null,
+    connection: TightConnection? = null,
 ) {
     val c = Kit.couleurs
     val status = leg.status
@@ -456,6 +491,12 @@ private fun TimelineStep(
                 color = c.texteSecondaire,
             )
         }
+        if (connection != null) {
+            ConnectionPill(
+                if (connection.compromised) stringResource(R.string.connection_compromised)
+                else stringResource(R.string.detail_connection_short, connection.minutes),
+            )
+        }
         Row(
             Modifier.semantics(mergeDescendants = true) { },
             verticalAlignment = Alignment.CenterVertically,
@@ -475,9 +516,14 @@ private fun TimelineStep(
             )
         }
         val network = leg.line?.network.orEmpty()
-        if (leg.isTransit && network.isNotBlank()) {
+        val number = leg.trainNumber?.let { stringResource(R.string.detail_train_number, it) }
+        if (leg.isTransit && (number != null || network.isNotBlank())) {
             Text(
-                stringResource(R.string.joined_with_dot, kindName(leg.kind), network),
+                when {
+                    number == null -> stringResource(R.string.joined_with_dot, kindName(leg.kind), network)
+                    network.isBlank() -> number
+                    else -> stringResource(R.string.joined_with_dot, number, network)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.texteSecondaire,
             )

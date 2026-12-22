@@ -133,6 +133,10 @@ data class Leg(
     val fromStopId: String? = null,
     val toStopId: String? = null,
     val routeId: String? = null,
+    /** Numéro du train, quand le serveur le donne (« 876414 »). */
+    val trainNumber: String? = null,
+    /** Vrai quand on reste à bord : le véhicule change seulement de numéro de ligne. */
+    val stayOnBoard: Boolean = false,
 ) {
     val isTransit: Boolean get() = kind != VehicleKind.WALK && kind != VehicleKind.BIKE
     val durationSeconds: Long get() = end - start
