@@ -10,8 +10,11 @@ import io.github.auborddulit.padpermi.model.Leg
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.PlanRequest
+import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.model.TripSignature
 import io.github.auborddulit.padpermi.motis.MotisClient
+import io.github.auborddulit.padpermi.motis.MotisException
 import kotlinx.serialization.Serializable
 
 /**
@@ -135,6 +138,36 @@ object FavoriteTrips {
         return motis.plan(trip.refreshRequest(), longWalk = trip.longWalk).itineraries
             .mapNotNull { savable(it, trip.from.here, trip.to.here) }
             .firstOrNull { TripSignature.of(it) == wanted }
+    }
+
+    /**
+     * Quand le serveur ne propose plus un trajet (véhicule supprimé, ou correspondance devenue impossible), demande
+     * où en est chacun de ses véhicules. Une étape dont le serveur ne dit rien est rendue « théorique » : son ancien
+     * état enregistré ne vaut plus.
+     */
+    suspend fun checkVehicles(motis: MotisClient, trip: FavoriteTrip): Itinerary {
+        val saved = trip.itinerary
+        val legs = saved.legs.map { leg ->
+            if (!leg.isTransit) return@map leg
+            val fresh = try {
+                motis.legState(leg)
+            } catch (e: MotisException.Server) {
+                // Ce véhicule seul est introuvable : les autres sont tout de même demandés.
+                null
+            }
+            fresh ?: leg.copy(
+                start = leg.scheduledStart,
+                end = leg.scheduledEnd,
+                status = RealtimeStatus(StatusKind.THEORETICAL),
+            )
+        }
+        val first = legs.firstOrNull { it.isTransit } ?: return saved
+        val last = legs.last { it.isTransit }
+        return saved.copy(
+            start = saved.scheduledStart + maxOf(0, first.start - first.scheduledStart),
+            end = saved.scheduledEnd + maxOf(0, last.end - last.scheduledEnd),
+            legs = legs,
+        )
     }
 
     /** Ordre de l'accueil : les trajets à venir par ordre de départ, puis les trajets passés. */
