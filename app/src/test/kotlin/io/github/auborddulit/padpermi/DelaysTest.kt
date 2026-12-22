@@ -31,12 +31,15 @@ class DelaysTest {
     )
 
     @Test
-    fun `le retard est arrondi a la minute`() {
+    fun `le retard se compte en minutes pleines`() {
         assertEquals(0, Delays.delayMinutes(t0, t0))
         assertEquals(6, Delays.delayMinutes(t0 + 360, t0))
-        assertEquals(4, Delays.delayMinutes(t0 + 230, t0))
-        assertEquals(0, Delays.delayMinutes(t0 + 29, t0))
-        assertEquals(1, Delays.delayMinutes(t0 + 30, t0))
+        assertEquals(3, Delays.delayMinutes(t0 + 230, t0))
+        assertEquals(0, Delays.delayMinutes(t0 + 30, t0))
+        assertEquals(0, Delays.delayMinutes(t0 + 59, t0))
+        assertEquals(1, Delays.delayMinutes(t0 + 60, t0))
+        assertEquals(4, Delays.delayMinutes(t0 + 299, t0))
+        assertEquals(5, Delays.delayMinutes(t0 + 300, t0))
         assertEquals(-2, Delays.delayMinutes(t0 - 120, t0))
     }
 
