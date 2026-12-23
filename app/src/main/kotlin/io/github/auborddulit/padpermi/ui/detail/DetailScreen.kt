@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -84,6 +85,7 @@ import io.github.auborddulit.padpermi.model.NextDeparture
 import io.github.auborddulit.padpermi.model.NextDepartures
 import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.model.StopPass
+import io.github.auborddulit.padpermi.model.TicketLinks
 import io.github.auborddulit.padpermi.model.TightConnection
 import io.github.auborddulit.padpermi.model.TripPosition
 import io.github.auborddulit.padpermi.model.TripProgress
@@ -178,6 +180,15 @@ fun DetailScreen(
             onDismiss = { calendarEvents = null },
         )
     }
+    // Relu à chaque retour sur l'écran : The French Tchou a pu être installé ou retiré entre-temps.
+    var hasTicketApp by remember { mutableStateOf(TicketApp.canOpen(context)) }
+    LifecycleResumeEffect(Unit) {
+        hasTicketApp = TicketApp.canOpen(context)
+        onPauseOrDispose { }
+    }
+    // Le billet n'est proposé que dans un trajet favori, passé compris, et seulement pour les trains.
+    val tickets = if (isFavorite && hasTicketApp) TicketLinks.forLegs(legs) else emptyMap()
+    val noTicketApp = stringResource(R.string.detail_ticket_failed)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val fromName = request?.from?.name ?: legs.first().fromName
     val toName = request?.to?.name ?: legs.last().toName
@@ -298,6 +309,8 @@ fun DetailScreen(
                         onSearchAgain()
                         viewModel.searchFromLeg(index, departure)
                     },
+                    tickets = tickets,
+                    onTicket = { link -> if (!TicketApp.open(context, link)) onMessage(noTicketApp) },
                 )
 
                 if (past) {
@@ -362,6 +375,9 @@ fun TripTimeline(
     onLoadNext: ((Int) -> Unit)? = null,
     /** Un départ suivant a été touché : chercher la suite depuis cet arrêt. */
     onPickNext: (Int, NextDeparture) -> Unit = { _, _ -> },
+    /** Liens vers le billet, par rang d'étape (voir [TicketLinks.forLegs]) ; vide : aucun bouton. */
+    tickets: Map<Int, String> = emptyMap(),
+    onTicket: (String) -> Unit = {},
 ) {
     Column(Modifier.padding(horizontal = 4.dp)) {
         legs.forEachIndexed { index, leg ->
@@ -385,6 +401,7 @@ fun TripTimeline(
                 } else {
                     null
                 },
+                onTicket = tickets[index]?.let { link -> { onTicket(link) } },
             )
         }
         val last = legs.last()
@@ -467,6 +484,8 @@ private fun TimelineStep(
     here: TripPosition? = null,
     departures: (@Composable () -> Unit)? = null,
     connection: TightConnection? = null,
+    /** Ouvre le billet de ce train ; nul : pas de bouton. */
+    onTicket: (() -> Unit)? = null,
 ) {
     val c = Kit.couleurs
     val status = leg.status
@@ -548,6 +567,14 @@ private fun TimelineStep(
             }
         }
         departures?.invoke()
+        if (onTicket != null) {
+            SecondaryButton(
+                stringResource(R.string.detail_ticket),
+                onClick = onTicket,
+                modifier = Modifier.fillMaxWidth(),
+                icon = PadIcons.Ticket,
+            )
+        }
         if (here != null && !showStops) HereLabel(hereText(here, leg))
         if (leg.intermediateStops.isNotEmpty()) {
             StopsToggle(count = leg.intermediateStops.size, open = stopsOpen, onToggle = { stopsOpen = !stopsOpen })

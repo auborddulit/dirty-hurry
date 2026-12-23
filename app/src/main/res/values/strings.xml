@@ -191,6 +191,8 @@
     <string name="detail_towards">to %1$s · %2$s</string>
     <string name="detail_late_planned">%1$d min late · scheduled %2$s</string>
     <string name="detail_see_map">View on map</string>
+    <string name="detail_ticket">View my ticket</string>
+    <string name="detail_ticket_failed">The French Tchou won’t open.</string>
 
     <!-- Maps -->
     <string name="map_trip_description">Map of the trip: %1$s</string>
