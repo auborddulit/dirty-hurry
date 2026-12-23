@@ -8,11 +8,21 @@ import io.github.auborddulit.padpermi.data.NotifiedEntry
 import io.github.auborddulit.padpermi.model.Delays
 import io.github.auborddulit.padpermi.model.Itinerary
 import io.github.auborddulit.padpermi.model.RealtimeStatus
+import io.github.auborddulit.padpermi.model.StatusKind
 
 /** Décide quelles alertes envoyer. Sans dépendance à Android, pour être testé. */
 object DelayCheck {
     /** On ne surveille que les départs de l'heure à venir. */
     const val WINDOW_SECONDS = 3600L
+    /** Une suppression annoncée après l'heure prévue est encore signalée pendant 30 minutes. */
+    const val CANCELLED_GRACE_SECONDS = 30 * 60L
+    /**
+     * Jusqu'où regarder en avant dans les départs d'un arrêt : un passage très en retard doit rester dans la réponse
+     * du serveur, qui classe les départs à leur heure réelle.
+     */
+    const val LOOK_AHEAD_SECONDS = 2 * 3600L
+    /** Un trajet est encore redemandé une heure après son arrivée connue : son retard a pu grandir depuis. */
+    const val LATE_MARGIN_SECONDS = 3600L
     private const val KEEP_SECONDS = 24 * 3600L
 
     /**
@@ -45,6 +55,54 @@ object DelayCheck {
             }
         }
         return Decision(alerts, remembered)
+    }
+
+    /**
+     * Un passage d'un arrêt favori : surveillé à partir d'une heure avant son heure prévue, et tant qu'il n'est pas
+     * réellement passé (une minute après son heure réelle). Un véhicule supprimé ne passe jamais : il est signalé
+     * jusqu'à 30 minutes après l'heure prévue, ou jusqu'à son dernier retard annoncé s'il est plus tard.
+     */
+    fun <T> departureCandidate(key: String, scheduled: Long, actual: Long, status: RealtimeStatus, payload: T) =
+        Candidate(
+            key = key,
+            departure = scheduled,
+            status = status,
+            payload = payload,
+            windowStart = scheduled - WINDOW_SECONDS,
+            windowEnd = if (status.kind == StatusKind.CANCELLED) {
+                maxOf(scheduled + CANCELLED_GRACE_SECONDS, actual + 60)
+            } else {
+                actual + 60
+            },
+        )
+
+    /**
+     * Un trajet favori : surveillé d'une heure avant son départ jusqu'à son arrivée réelle. [saved] est le trajet
+     * enregistré, [fresh] ce que le serveur en dit maintenant. Une suppression reste signalée au moins 30 minutes
+     * après le départ prévu, même pour un trajet très court.
+     */
+    fun <T> tripCandidate(key: String, saved: Itinerary, fresh: Itinerary, status: RealtimeStatus, payload: T): Candidate<T> {
+        val (start, end) = tripWindow(saved)
+        val (freshStart, freshEnd) = tripWindow(fresh)
+        val lastEnd = maxOf(end, freshEnd)
+        return Candidate(
+            key = key,
+            departure = fresh.scheduledStart,
+            status = status,
+            payload = payload,
+            windowStart = minOf(start, freshStart) - WINDOW_SECONDS,
+            windowEnd = if (status.kind == StatusKind.CANCELLED) {
+                maxOf(lastEnd, saved.scheduledStart + CANCELLED_GRACE_SECONDS)
+            } else {
+                lastEnd
+            },
+        )
+    }
+
+    /** Faut-il interroger le serveur sur ce trajet enregistré ? Seulement autour de ses heures. */
+    fun isTripToCheck(saved: Itinerary, now: Long): Boolean {
+        val (start, end) = tripWindow(saved)
+        return isInTripWindow(start, end + LATE_MARGIN_SECONDS, now)
     }
 
     /**

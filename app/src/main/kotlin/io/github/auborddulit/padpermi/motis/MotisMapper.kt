@@ -152,6 +152,30 @@ internal object MotisMapper {
         )
     }
 
+    /**
+     * Retrouve, dans le parcours complet d'un véhicule, les arrêts de montée et de descente de [leg] (même arrêt,
+     * même heure prévue) et rend l'étape avec ses heures et son état du moment.
+     */
+    fun legState(dto: ItineraryDto, leg: Leg): Leg? {
+        for (run in dto.legs) {
+            val stops = listOf(run.from) + run.intermediateStops + run.to
+            val boarding = stops.firstOrNull {
+                (it.stopId == leg.fromStopId || it.name == leg.fromName) && time(it.scheduledDeparture) == leg.scheduledStart
+            } ?: continue
+            val alighting = stops.firstOrNull {
+                (it.stopId == leg.toStopId || it.name == leg.toName) && time(it.scheduledArrival) == leg.scheduledEnd
+            } ?: continue
+            val start = time(boarding.departure) ?: leg.scheduledStart
+            val cancelled = run.cancelled || boarding.cancelled || alighting.cancelled
+            return leg.copy(
+                start = start,
+                end = time(alighting.arrival) ?: leg.scheduledEnd,
+                status = Delays.status(run.realTime, cancelled, start, leg.scheduledStart),
+            )
+        }
+        return null
+    }
+
     /** Quand le départ ou l'arrivée est une adresse, MOTIS la nomme « START » ou « END » : on remet son vrai nom. */
     fun withEndpointNames(itinerary: Itinerary, fromName: String, toName: String): Itinerary {
         if (itinerary.legs.isEmpty()) return itinerary

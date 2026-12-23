@@ -222,10 +222,13 @@ L'app est écrite en Kotlin avec Jetpack Compose et Material 3, pour Android 8 e
 
 L'app vérifie elle-même l'état des favoris, sans serveur d'envoi. Android n'autorise ces vérifications qu'environ toutes les 15 minutes, et peut les retarder pour économiser la batterie.
 
-- La vérification ne tourne que si les notifications sont activées dans les réglages.
-- Pour un arrêt favori, seules les lignes et directions cochées donnent lieu à une alerte.
-- Pour un trajet favori, elle ne porte que sur ce trajet, le jour prévu, d'une heure avant son départ jusqu'à son arrivée. Il n'y a plus d'« heure habituelle » : un trajet favori ne se répète pas.
-- Une alerte part pour un retard d'au moins 5 minutes ou une suppression, une seule fois par changement. Elle repart si le retard s'aggrave d'au moins 5 minutes.
+- La vérification ne tourne que si les notifications sont activées dans les réglages **et** si Android les laisse passer. Sans l'autorisation de notification du téléphone (ou avec la catégorie « Retards et suppressions » coupée), aucune demande n'est faite au serveur pour les alertes et rien n'est noté comme envoyé.
+- Pour un arrêt favori, seules les lignes et directions cochées donnent lieu à une alerte. Un passage est surveillé à partir d'une heure avant son heure prévue et tant qu'il n'est pas réellement passé : un retard qui apparaît ou grandit après l'heure prévue est signalé.
+- Une suppression est signalée jusqu'à 30 minutes après l'heure prévue (ou jusqu'au dernier retard annoncé, s'il est plus tard).
+- Pour un trajet favori, elle ne porte que sur ce trajet, le jour prévu, d'une heure avant son départ jusqu'à son arrivée réelle. Il n'y a plus d'« heure habituelle » : un trajet favori ne se répète pas. Un trajet qui part juste après minuit est donc surveillé dès la veille au soir.
+- Quand le serveur ne propose plus un trajet favori (véhicule supprimé, correspondance devenue impossible), l'app demande où en est chacun de ses véhicules, et signale la suppression ou le retard.
+- Un favori auquel le serveur ne répond pas n'empêche pas les alertes des autres ; il est redemandé à la vérification suivante.
+- Une alerte part pour un retard d'au moins 5 minutes pleines ou une suppression, une seule fois par changement. Elle repart si le retard s'aggrave d'au moins 5 minutes.
 - Une alerte peut donc arriver avec plusieurs minutes de décalage : l'app le dit dans les réglages.
 
 ### Organisation du code
@@ -259,7 +262,7 @@ Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Cr
 | Donnée | Où elle va | Pourquoi |
 | --- | --- | --- |
 | Favoris, recherches récentes, réglages | Restent sur le téléphone. Un trajet favori y est gardé en entier (étapes, lignes, heures, arrêts, tracé, recherche d'origine), sans jamais la position du téléphone | Fonctionnement de l'app, affichage hors connexion |
-| Trajet favori à venir | Redemandé au serveur de calcul (départ, arrivée, heure, comme une recherche), environ toutes les 2 minutes quand l'accueil est à l'écran, et par la vérification des alertes ; depuis « Ma position », la demande part du premier arrêt du trajet. Plus aucune demande une fois le trajet arrivé | Retards et suppressions du moment |
+| Trajet favori à venir | Redemandé au serveur de calcul (départ, arrivée, heure, comme une recherche), environ toutes les 2 minutes quand l'accueil est à l'écran, et par la vérification des alertes (qui demande aussi l'état de chacun de ses véhicules quand le serveur ne propose plus le trajet) ; depuis « Ma position », la demande part du premier arrêt du trajet. L'accueil ne demande plus rien une fois le trajet arrivé ; la vérification des alertes s'arrête une heure après l'arrivée connue, pour les retards qui grandissent | Retards et suppressions du moment |
 | Départ, arrivée et heure d'une recherche | Envoyés au serveur de calcul | Calculer l'itinéraire |
 | Texte tapé dans un champ de recherche (lieu ou arrêt), arrêt dont on consulte les départs | Envoyés au serveur de calcul | Proposer des lieux, afficher les prochains passages |
 | Adresse réseau (IP) du téléphone | Vue par le serveur de calcul et par OpenFreeMap, comme pour tout site Internet ; l'app ne l'enregistre pas | Fonctionnement d'Internet |
@@ -326,7 +329,7 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Identifiant de l'app | `io.github.auborddulit.padpermi` | Dérivé de l'adresse GitHub du projet ; il ne doit plus changer après la première installation |
 | Heures affichées | Toujours à l'heure de Paris | L'app ne couvre que l'Occitanie ; évite les erreurs si le téléphone est réglé sur un autre fuseau |
 | Passage en avance | Affiché « À l'heure » | Le cahier des charges ne prévoit pas d'état « en avance » |
-| Retard de moins d'une minute | Affiché « À l'heure » | Évite un « +0 min » |
+| Retard de moins d'une minute | Affiché « À l'heure » ; le retard se compte en minutes pleines (4 min 59 s = 4 min) | Évite un « +0 min » ; l'alerte part à 5 minutes pleines |
 | État d'un trajet | Supprimé si une étape l'est ; sinon en retard si une étape l'est (la ligne la plus en retard est nommée) ; sinon théorique si aucune étape n'a de temps réel ; sinon à l'heure | Une seule mention lisible par trajet |
 | Car ou bus | Les lignes du réseau liO sont des « cars », les autres bus sont des « bus » | Les données ne font pas la différence ; le réseau d'origine la donne |
 | Filtre des modes | Les modes décochés sont retirés de la demande, puis les trajets reçus sont refiltrés par l'app | Le serveur ne sait pas séparer car et bus |

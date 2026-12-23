@@ -137,11 +137,22 @@ class MotisClient(
         return MotisMapper.lines(decode<StopDto>(get(url)))
     }
 
-    /** Prochains départs d'un arrêt, avec retards, suppressions et perturbations. */
-    suspend fun departures(stopId: String, stopName: String, count: Int = 30): StopBoard {
+    /**
+     * Prochains départs d'un arrêt, avec retards, suppressions et perturbations. Avec [since] et [windowSeconds],
+     * le serveur rend aussi tous les passages à partir de cette heure-là et pendant cette durée.
+     */
+    suspend fun departures(
+        stopId: String,
+        stopName: String,
+        count: Int = 30,
+        since: Long? = null,
+        windowSeconds: Long? = null,
+    ): StopBoard {
         val url = url("/api/v6/stoptimes") {
             addQueryParameter("stopId", stopId)
             addQueryParameter("n", count.toString())
+            if (since != null) addQueryParameter("time", Instant.ofEpochSecond(since).toString())
+            if (windowSeconds != null) addQueryParameter("window", windowSeconds.toString())
             addQueryParameter("language", language())
         }
         return MotisMapper.stopBoard(decode<StopTimesDto>(get(url)), stopName)
@@ -230,6 +241,20 @@ class MotisClient(
         }
         val dto = decode<PlanDto>(get(url))
         return NextDepartures.pick(leg, dto.itineraries.mapNotNull(MotisMapper::itinerary), count)
+    }
+
+    /**
+     * Où en est le véhicule de [leg] entre ses deux arrêts : heures du moment et suppression. Rien si le véhicule
+     * n'est pas identifié ou ne passe plus par ces arrêts.
+     */
+    suspend fun legState(leg: Leg): Leg? {
+        val tripId = leg.tripId ?: return null
+        val url = url("/api/v6/trip") {
+            addQueryParameter("tripId", tripId)
+            addQueryParameter("detailedLegs", "false")
+            addQueryParameter("language", language())
+        }
+        return MotisMapper.legState(decode<ItineraryDto>(get(url)), leg)
     }
 
     /** Parcours complet d'un véhicule (tous ses arrêts et son tracé). */

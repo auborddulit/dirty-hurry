@@ -4,17 +4,18 @@
 
 package io.github.auborddulit.padpermi.model
 
-import kotlin.math.roundToInt
-
 /** Règles de calcul du temps réel. Tout l'affichage des retards part d'ici. */
 object Delays {
 
     /** Retard à partir duquel une notification est envoyée. */
     const val NOTIFY_THRESHOLD_MINUTES = 5
 
-    /** Retard en minutes entières ; négatif si le véhicule est en avance. */
+    /**
+     * Retard en minutes pleines : moins de 60 secondes comptent pour zéro, 4 min 59 pour 4 minutes.
+     * Négatif si le véhicule est en avance d'au moins une minute.
+     */
     fun delayMinutes(actual: Long, scheduled: Long): Int =
-        ((actual - scheduled) / 60.0).roundToInt()
+        ((actual - scheduled) / 60).toInt()
 
     /**
      * - supprimé : passe avant tout ;

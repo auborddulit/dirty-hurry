@@ -5,6 +5,7 @@
 package io.github.auborddulit.padpermi.notifications
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -67,72 +68,84 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val app = applicationContext as PadpermiApp
         val store = app.store
         if (!store.settings.value.notifications) return Result.success()
+        // Notifications bloquées par le téléphone : rien à demander au serveur, rien à noter comme envoyé.
+        if (!canNotify()) return Result.success()
         val context = LocaleHelper.wrap(applicationContext)
         val now = System.currentTimeMillis() / 1000
         val candidates = ArrayList<DelayCheck.Candidate<AlertText>>()
 
-        try {
-            for (stop in store.favoriteStops.value) {
-                val id = stop.id ?: continue
-                // Seules les lignes et directions cochées pour cet arrêt donnent lieu à une alerte.
-                val hidden = store.hiddenLines.value[stop.key].orEmpty()
-                val board = app.motis.departures(id, stop.name, count = if (hidden.isEmpty()) 10 else 30)
-                for (departure in LineChoices.visible(board.departures, hidden)) {
-                    val line = lineName(context, departure.line)
-                    val text = when (departure.status.kind) {
-                        StatusKind.LATE -> AlertText(
-                            context.getString(R.string.notif_late_title, line, departure.status.delayMinutes),
-                            context.getString(
-                                R.string.notif_stop_late_text, board.stopName,
-                                Formats.hourMinute(departure.time), Formats.hourMinute(departure.scheduledTime),
-                                departure.destination,
-                            ),
-                        )
-                        StatusKind.CANCELLED -> AlertText(
-                            context.getString(R.string.notif_cancelled_title, line),
-                            context.getString(
-                                R.string.notif_stop_cancelled_text, board.stopName,
-                                Formats.hourMinute(departure.scheduledTime), departure.destination,
-                            ),
-                        )
-                        else -> continue
-                    }
-                    candidates += DelayCheck.Candidate(
-                        key = "stop|${stop.key}|${departure.tripId}|${departure.scheduledTime}",
-                        departure = departure.scheduledTime,
-                        status = departure.status,
-                        payload = text,
-                    )
-                }
+        // Une erreur sur un favori n'empêche pas les alertes des autres : chacun est demandé à part, et ce qui n'a pas
+        // répondu sera redemandé à la prochaine vérification.
+        for (stop in store.favoriteStops.value) {
+            val id = stop.id ?: continue
+            // Seules les lignes et directions cochées pour cet arrêt donnent lieu à une alerte.
+            val hidden = store.hiddenLines.value[stop.key].orEmpty()
+            val board = try {
+                // Depuis 30 minutes, pour les suppressions annoncées après l'heure prévue.
+                app.motis.departures(
+                    id, stop.name, count = if (hidden.isEmpty()) 10 else 30,
+                    since = now - DelayCheck.CANCELLED_GRACE_SECONDS,
+                    windowSeconds = DelayCheck.CANCELLED_GRACE_SECONDS + DelayCheck.LOOK_AHEAD_SECONDS,
+                )
+            } catch (e: MotisException) {
+                continue
             }
-
-            for (trip in store.favoriteTrips.value) {
-                // Seulement ce trajet, le jour prévu, d'une heure avant le départ jusqu'à l'arrivée.
-                val (start, end) = DelayCheck.tripWindow(trip.itinerary)
-                if (!DelayCheck.isInTripWindow(start, end, now)) continue
-                val itinerary = FavoriteTrips.findAgain(app.motis, trip) ?: continue
-                val status = Delays.itineraryStatus(itinerary.legs)
-                val line = lineName(context, status.line)
-                val title = context.getString(R.string.route_from_to, trip.fromName, trip.toName)
-                val text = when (status.kind) {
-                    StatusKind.LATE -> context.getString(
-                        R.string.notif_trip_late_text, line, status.delayMinutes, Formats.hourMinute(itinerary.start),
+            for (departure in LineChoices.visible(board.departures, hidden)) {
+                val line = lineName(context, departure.line)
+                val text = when (departure.status.kind) {
+                    StatusKind.LATE -> AlertText(
+                        context.getString(R.string.notif_late_title, line, departure.status.delayMinutes),
+                        context.getString(
+                            R.string.notif_stop_late_text, board.stopName,
+                            Formats.hourMinute(departure.time), Formats.hourMinute(departure.scheduledTime),
+                            departure.destination,
+                        ),
                     )
-                    StatusKind.CANCELLED -> context.getString(R.string.notif_trip_cancelled_text, line)
+                    StatusKind.CANCELLED -> AlertText(
+                        context.getString(R.string.notif_cancelled_title, line),
+                        context.getString(
+                            R.string.notif_stop_cancelled_text, board.stopName,
+                            Formats.hourMinute(departure.scheduledTime), departure.destination,
+                        ),
+                    )
                     else -> continue
                 }
-                val (freshStart, freshEnd) = DelayCheck.tripWindow(itinerary)
-                candidates += DelayCheck.Candidate(
-                    key = "trip|${trip.key}",
-                    departure = itinerary.scheduledStart,
-                    status = RealtimeStatus(status.kind, status.delayMinutes),
-                    payload = AlertText(title, text),
-                    windowStart = minOf(start, freshStart) - DelayCheck.WINDOW_SECONDS,
-                    windowEnd = maxOf(end, freshEnd),
+                candidates += DelayCheck.departureCandidate(
+                    key = "stop|${stop.key}|${departure.tripId}|${departure.scheduledTime}",
+                    scheduled = departure.scheduledTime,
+                    actual = departure.time,
+                    status = departure.status,
+                    payload = text,
                 )
             }
-        } catch (e: MotisException) {
-            // Pas de réseau ou serveur indisponible : on réessaiera à la prochaine vérification.
+        }
+
+        for (trip in store.favoriteTrips.value) {
+            // Seulement ce trajet, le jour prévu, autour de ses heures.
+            if (!DelayCheck.isTripToCheck(trip.itinerary, now)) continue
+            val itinerary = try {
+                // Plus proposé : on demande où en est chacun de ses véhicules.
+                FavoriteTrips.findAgain(app.motis, trip) ?: FavoriteTrips.checkVehicles(app.motis, trip)
+            } catch (e: MotisException) {
+                continue
+            }
+            val status = Delays.itineraryStatus(itinerary.legs)
+            val line = lineName(context, status.line)
+            val title = context.getString(R.string.route_from_to, trip.fromName, trip.toName)
+            val text = when (status.kind) {
+                StatusKind.LATE -> context.getString(
+                    R.string.notif_trip_late_text, line, status.delayMinutes, Formats.hourMinute(itinerary.start),
+                )
+                StatusKind.CANCELLED -> context.getString(R.string.notif_trip_cancelled_text, line)
+                else -> continue
+            }
+            candidates += DelayCheck.tripCandidate(
+                key = "trip|${trip.key}",
+                saved = trip.itinerary,
+                fresh = itinerary,
+                status = RealtimeStatus(status.kind, status.delayMinutes),
+                payload = AlertText(title, text),
+            )
         }
 
         val decision = DelayCheck.decide(candidates, store.notified, now)
@@ -141,14 +154,24 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         return Result.success()
     }
 
-    private fun notify(key: String, alert: AlertText) {
+    /** Vrai si Android laisse passer les alertes : autorisation, réglage du téléphone et catégorie « Retards ». */
+    private fun canNotify(): Boolean {
         val context = applicationContext
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            return
+            return false
         }
+        val manager = NotificationManagerCompat.from(context)
+        return manager.areNotificationsEnabled() &&
+            manager.getNotificationChannelCompat(CHANNEL)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
+
+    // L'autorisation est vérifiée par canNotify() avant tout appel au serveur ; Android ferme l'app si on la retire.
+    @SuppressLint("MissingPermission")
+    private fun notify(key: String, alert: AlertText) {
+        val context = applicationContext
         val localized = LocaleHelper.wrap(context)
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(
