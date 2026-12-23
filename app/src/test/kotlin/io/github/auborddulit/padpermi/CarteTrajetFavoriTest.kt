@@ -52,7 +52,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 /**
  * Carte d'un trajet favori à l'accueil (ticket n° 46, qui reprend le n° 39), affichée seule avec une heure choisie :
@@ -72,11 +71,10 @@ class CarteTrajetFavoriTest {
 
     @Before
     fun setUp() {
-        // La réponse d'exemple (14 décembre 2026) est déplacée à demain.
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(1))
-        val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(javaClass.getResource("/motis/plan_retard_retouche.json")!!.readText()) {
-            LocalDate.parse(it.groupValues[1]).plusDays(shift).toString() + "T"
-        }
+        // La réponse d'exemple (14 décembre 2026) est déplacée à demain, aux mêmes heures à Paris.
+        val body = ReponsesExemple.deplacer(
+            javaClass.getResource("/motis/plan_retard_retouche.json")!!.readText(), LocalDate.now(Formats.ZONE).plusDays(1),
+        )
         server = MockWebServer()
         server.enqueue(MockResponse().setBody(body))
         server.start()

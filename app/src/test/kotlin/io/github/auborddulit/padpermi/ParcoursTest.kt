@@ -65,7 +65,6 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 import java.time.Instant
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 
 /**
@@ -124,16 +123,11 @@ class ParcoursTest {
     }
 
     /**
-     * Les réponses d'exemple datent du 14 décembre 2026. On décale leurs dates à demain,
+     * Les réponses d'exemple datent du 14 décembre 2026. On les déplace à demain,
      * sinon l'app écarte à juste titre des départs déjà passés et l'essai dépend du jour où il tourne.
-     * « Demain » se compte à l'heure de Paris, comme dans l'app.
+     * « Demain » se compte à l'heure de Paris, comme dans l'app, et les heures restent celles de Paris.
      */
-    private fun demain(body: String): String {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(1))
-        return Regex("""(\d{4}-\d{2}-\d{2})T""").replace(body) { match ->
-            LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
-        }
-    }
+    private fun demain(body: String): String = ReponsesExemple.deplacer(body, LocalDate.now(Formats.ZONE).plusDays(1))
 
     @After
     fun tearDown() {
@@ -436,7 +430,9 @@ class ParcoursTest {
                 .map { it.requestUrl!! }.first { it.encodedPath == "/api/v6/plan" && it.queryParameter("maxTransfers") != "0" }
             assertTrue(relance.queryParameter("fromPlace")!!.endsWith("_41269"))
             assertEquals("43.9919626,3.6062857", relance.queryParameter("toPlace"))
-            assertTrue(relance.queryParameter("time")!!.endsWith("T11:06:00Z"))
+            // Le tram de 12:06 à Paris, demain.
+            val demain = LocalDate.now(Formats.ZONE).plusDays(1)
+            assertEquals(ReponsesExemple.heureUniverselle(demain, 12, 6), relance.queryParameter("time"))
             assertEquals("false", relance.queryParameter("arriveBy"))
         }
     }
@@ -514,10 +510,9 @@ class ParcoursTest {
      * [jours] jours après aujourd'hui (négatif : avant), mis à jour pour la dernière fois à [majA].
      */
     private fun trajetFavori(jours: Long, majA: Long): FavoriteTrip {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(jours))
-        val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(javaClass.getResource("/motis/plan_retard_retouche.json")!!.readText()) {
-            LocalDate.parse(it.groupValues[1]).plusDays(shift).toString() + "T"
-        }
+        val body = ReponsesExemple.deplacer(
+            javaClass.getResource("/motis/plan_retard_retouche.json")!!.readText(), LocalDate.now(Formats.ZONE).plusDays(jours),
+        )
         val local = MockWebServer()
         local.enqueue(MockResponse().setBody(body))
         local.start()
@@ -623,8 +618,8 @@ class ParcoursTest {
             val plan = plans().single()
             assertEquals("true", plan.queryParameter("arriveBy"))
             assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
-            // 08:02 à Paris en hiver : 07:02 en temps universel.
-            assertEquals("${jour}T07:02:00Z", plan.queryParameter("time"))
+            // Le serveur reçoit l'heure universelle : 07:02 en hiver, 06:02 en été.
+            assertEquals(ReponsesExemple.heureUniverselle(jour, 8, 2), plan.queryParameter("time"))
         }
     }
 
@@ -653,7 +648,7 @@ class ParcoursTest {
             assertEquals("false", plan.queryParameter("arriveBy"))
             assertTrue(plan.queryParameter("fromPlace").orEmpty().contains("7429fb60"))
             assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
-            assertEquals("${jour}T07:12:00Z", plan.queryParameter("time"))
+            assertEquals(ReponsesExemple.heureUniverselle(jour, 8, 12), plan.queryParameter("time"))
         }
     }
 
@@ -687,7 +682,7 @@ class ParcoursTest {
             // Le départ choisi, la recherche part toute seule.
             compose.onNodeWithText("Nîmes Centre", useUnmergedTree = true).performClick()
             waitForText("Nîmes Centre → Narbonne")
-            assertEquals("${jour}T17:30:00Z", plans().single().queryParameter("time"))
+            assertEquals(ReponsesExemple.heureUniverselle(jour, 18, 30), plans().single().queryParameter("time"))
         }
     }
 
@@ -738,7 +733,7 @@ class ParcoursTest {
             waitForText("Toulouse Matabiau → Chez Mamie")
             val plan = plans().single()
             assertEquals("false", plan.queryParameter("arriveBy"))
-            assertEquals("${hier}T07:12:00Z", plan.queryParameter("time"))
+            assertEquals(ReponsesExemple.heureUniverselle(hier, 8, 12), plan.queryParameter("time"))
         }
     }
 
