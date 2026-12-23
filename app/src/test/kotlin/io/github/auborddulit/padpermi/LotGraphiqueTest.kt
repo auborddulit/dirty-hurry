@@ -84,7 +84,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
 /**
@@ -136,7 +135,7 @@ class LotGraphiqueTest {
 
     /** Réponse d'exemple enregistrée le 14 décembre, décalée à demain : l'app écarte les départs passés. */
     private fun deDemain(name: String): MockResponse {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(1))
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(1))
         val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(resource(name)) { match ->
             LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
         }

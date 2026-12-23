@@ -73,7 +73,6 @@ import org.robolectric.util.ReflectionHelpers
 import java.net.InetAddress
 import java.net.UnknownHostException
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -121,7 +120,7 @@ class AffichageTest {
 
     /** Le trajet Villefranche → Ganges enregistré le 14 décembre, décalé à demain : l'app écarte les départs passés. */
     private fun planDeDemain(): MockResponse {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(1))
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(1))
         val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(resource("plan_villefranche_ganges_arriver.json")) { match ->
             LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
         }

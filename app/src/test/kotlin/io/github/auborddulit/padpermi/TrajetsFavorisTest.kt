@@ -10,6 +10,7 @@ import io.github.auborddulit.padpermi.data.FavoriteTrip
 import io.github.auborddulit.padpermi.data.FavoriteTrips
 import io.github.auborddulit.padpermi.data.Store
 import io.github.auborddulit.padpermi.model.Delays
+import io.github.auborddulit.padpermi.model.Formats
 import io.github.auborddulit.padpermi.model.ModeFilter
 import io.github.auborddulit.padpermi.model.Place
 import io.github.auborddulit.padpermi.model.PlanRequest
@@ -32,7 +33,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -65,7 +65,7 @@ class TrajetsFavorisTest {
 
     /** Les réponses d'exemple datent du 14 décembre 2026 : on les déplace au jour voulu. */
     private fun shifted(body: String): String {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(days))
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(days))
         return Regex("""(\d{4}-\d{2}-\d{2})T""").replace(body) { match ->
             LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
         }
