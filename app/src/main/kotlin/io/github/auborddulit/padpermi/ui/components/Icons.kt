@@ -54,6 +54,13 @@ object PadIcons {
     }.build()
 
     val Star = icon("star", listOf("M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"))
+    val Ticket = icon(
+        "ticket",
+        listOf(
+            "M4 6h16a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a2.5 2.5 0 0 0 0-5V7a1 1 0 0 1 1-1z",
+            "M14.5 9v.5M14.5 11.75v.5M14.5 14.5v.5",
+        ),
+    )
     val Route = icon(
         "route",
         listOf(circle(6f, 18f, 2.5f), circle(18f, 6f, 2.5f), "M8.5 18H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.5"),

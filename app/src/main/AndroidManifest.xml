@@ -11,6 +11,11 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Savoir si The French Tchou est installé, pour proposer « Voir mon billet » (aucune autorisation demandée). -->
+    <queries>
+        <package android:name="io.github.auborddulit.tchou" />
+    </queries>
+
     <application
         android:name=".PadpermiApp"
         android:allowBackup="false"
