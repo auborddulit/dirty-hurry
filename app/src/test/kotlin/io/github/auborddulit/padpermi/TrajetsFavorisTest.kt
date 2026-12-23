@@ -33,7 +33,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -64,12 +63,7 @@ class TrajetsFavorisTest {
     private val emptyPlan = """{"from":{"name":"A","lat":43.2,"lon":3.2,"vertexType":"TRANSIT"},"to":{"name":"B","lat":43.3,"lon":3.3,"vertexType":"TRANSIT"},"direct":[],"itineraries":[]}"""
 
     /** Les réponses d'exemple datent du 14 décembre 2026 : on les déplace au jour voulu. */
-    private fun shifted(body: String): String {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(days))
-        return Regex("""(\d{4}-\d{2}-\d{2})T""").replace(body) { match ->
-            LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
-        }
-    }
+    private fun shifted(body: String): String = ReponsesExemple.deplacer(body, LocalDate.now(Formats.ZONE).plusDays(days))
 
     @Before
     fun setUp() {

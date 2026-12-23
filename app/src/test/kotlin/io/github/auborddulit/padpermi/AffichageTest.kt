@@ -120,10 +120,7 @@ class AffichageTest {
 
     /** Le trajet Villefranche → Ganges enregistré le 14 décembre, décalé à demain : l'app écarte les départs passés. */
     private fun planDeDemain(): MockResponse {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(1))
-        val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(resource("plan_villefranche_ganges_arriver.json")) { match ->
-            LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
-        }
+        val body = ReponsesExemple.deplacer(resource("plan_villefranche_ganges_arriver.json"), LocalDate.now(Formats.ZONE).plusDays(1))
         return MockResponse().setBody(body).setHeader("Content-Type", "application/json")
     }
 
