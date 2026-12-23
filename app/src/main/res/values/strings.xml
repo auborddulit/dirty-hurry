@@ -10,7 +10,7 @@
 
     <!-- Tabs -->
     <string name="tab_favorites">Favourites</string>
-    <string name="tab_itinerary">Route</string>
+    <string name="tab_itinerary">Trip</string>
     <string name="tab_departures">Departures</string>
 
     <!-- Shared -->
@@ -26,6 +26,12 @@
     <string name="error_no_timetable">No timetable known for this date.</string>
     <string name="updated_at">Updated at %1$s</string>
     <string name="joined_with_dot">%1$s · %2$s</string>
+    <!-- Suivi d’un autre texte, écrit à part : l’espace de la fin est voulue. -->
+    <string name="followed_by_dot">%1$s ·\u0020</string>
+    <string name="joined_with_comma">%1$s, %2$s</string>
+    <string name="a11y_labelled">%1$s: %2$s</string>
+    <!-- Entre les pastilles des lignes d’un trajet. -->
+    <string name="badge_separator" translatable="false">›</string>
     <string name="route_from_to">%1$s → %2$s</string>
     <string name="time_range">%1$s → %2$s</string>
     <string name="place_stop">Stop</string>
@@ -68,18 +74,20 @@
     <string name="status_cancelled">Cancelled</string>
     <string name="trip_line_late">%1$s %2$d min late</string>
     <string name="trip_line_cancelled">%1$s cancelled</string>
+    <!-- « feminine » : même phrase en anglais ; le français accorde (« Ligne 5 supprimée »). -->
+    <string name="trip_line_cancelled_feminine">%1$s cancelled</string>
     <string name="a11y_departure">%1$s towards %2$s, %3$s, %4$s</string>
     <string name="a11y_scheduled_at">, scheduled at %1$s</string>
     <string name="a11y_planned">scheduled %1$s</string>
 
     <!-- Favourites (home) -->
     <string name="favorites_title">My favourites</string>
-    <string name="favorites_trips">Routes</string>
+    <string name="favorites_trips">Trips</string>
     <string name="favorites_stops">Stops</string>
-    <string name="favorites_new_itinerary">New route</string>
+    <string name="favorites_new_itinerary">New trip</string>
     <string name="favorites_empty_title">No favourites yet</string>
-    <string name="favorites_empty_text">Your saved routes and stops appear here, with their next departures.</string>
-    <string name="favorites_empty_how">To save one: tap the star at the top of a stop or a route.</string>
+    <string name="favorites_empty_text">Your saved trips and stops appear here, with their next departures.</string>
+    <string name="favorites_empty_how">To save one: tap the star at the top of a stop or a trip.</string>
     <string name="favorites_find_stop">Find a stop</string>
     <string name="favorites_offline">No connection: these are the last known times.</string>
     <string name="favorites_server_error">Server unreachable: these are the last known times.</string>
@@ -91,11 +99,12 @@
     <string name="a11y_route_from_to">From %1$s to %2$s</string>
     <string name="a11y_route_via">%1$s, via %2$s</string>
     <string name="a11y_departure_in_minutes">in\u00A0%1$d\u00A0min, at %2$s</string>
+    <string name="a11y_departure_now">now, at %1$s</string>
     <string name="detail_trip_past">This trip is over: it is no longer updated. Last updated at %1$s.</string>
     <string name="favorite_add">Add to favourites</string>
     <string name="favorite_remove">Remove from favourites</string>
-    <string name="favorite_trip_added">Route added to favourites.</string>
-    <string name="favorite_trip_removed">Route removed from favourites.</string>
+    <string name="favorite_trip_added">Trip added to favourites.</string>
+    <string name="favorite_trip_removed">Trip removed from favourites.</string>
     <string name="favorite_stop_added">Stop added to favourites.</string>
     <string name="favorite_stop_removed">Stop removed from favourites.</string>
     <string name="favorites_options">Options for %1$s</string>
@@ -112,7 +121,7 @@
     <string name="favorites_lines_saved">Line choice saved.</string>
     <string name="action_save">Save</string>
 
-    <!-- Route search -->
+    <!-- Trip search -->
     <string name="search_title">Where to?</string>
     <string name="search_from">From</string>
     <string name="search_to">To</string>
@@ -159,20 +168,21 @@
     <string name="link_unknown_station">Padpermi can\'t find the station “%1$s” requested by The French Tchou. Fix the name in “%2$s” or pick a nearby stop: the time stays filled in.</string>
     <string name="search_no_place">No stop or place found with this name.</string>
 
-    <!-- Suggested routes -->
+    <!-- Suggested trips -->
     <string name="results_depart_after">%1$s, departing after %2$s</string>
     <string name="results_arrive_before">%1$s, arriving before %2$s</string>
-    <string name="results_earlier">Earlier routes</string>
-    <string name="results_later">Later routes</string>
+    <string name="results_earlier">Earlier trips</string>
+    <string name="results_later">Later trips</string>
     <string name="results_from_stop">from %1$s</string>
-    <string name="a11y_recommended">Recommended route</string>
-    <string name="results_empty">No route found. Try another time or other transport modes.</string>
+    <string name="a11y_recommended">Recommended trip</string>
+    <string name="results_empty">No trip found. Try another time or other transport modes.</string>
     <string name="results_no_car">No car was used in the making of this search.</string>
 
-    <!-- Route detail -->
+    <!-- Trip detail -->
     <string name="detail_alert_late">%1$s is about %2$d min late.</string>
     <string name="detail_alert_connection_ok">The connection is still possible.</string>
-    <string name="detail_alert_cancelled">%1$s is cancelled. Look for another route.</string>
+    <string name="detail_alert_cancelled">%1$s is cancelled. Look for another trip.</string>
+    <string name="detail_alert_cancelled_feminine">%1$s is cancelled. Look for another trip.</string>
     <string name="detail_arrival">Arrival</string>
     <string name="detail_arrival_planned">Arrival · scheduled %1$s</string>
     <string name="detail_arrival_at">Arrives %1$s</string>
@@ -183,11 +193,14 @@
     <string name="detail_see_map">View on map</string>
 
     <!-- Maps -->
-    <string name="map_trip_description">Map of the route: %1$s</string>
+    <string name="map_trip_description">Map of the trip: %1$s</string>
     <string name="map_steps_hide">Hide steps</string>
     <string name="map_steps_show">Show steps</string>
     <string name="map_step_shown">Step shown on the map</string>
-    <string name="map_stops_description">Map of the %1$d stops around you. The selected stop is described below the map.</string>
+    <plurals name="map_stops_description">
+        <item quantity="one">Map of the %1$d stop around you. The selected stop is described below the map.</item>
+        <item quantity="other">Map of the %1$d stops around you. The selected stop is described below the map.</item>
+    </plurals>
 
     <!-- Departures -->
     <string name="departures_title">Departures</string>
@@ -196,12 +209,12 @@
     <string name="departures_no_stop">No stop found with this name.</string>
     <string name="nearby_title">Around me</string>
     <string name="nearby_map">Map</string>
-    <string name="nearby_explain">To list the stops around you, Padpermi sends your position to the routing server, only when this screen opens. Nothing is stored. The map loads its background from OpenFreeMap, which sees the area shown.</string>
-    <string name="nearby_enable">Use my position</string>
-    <string name="nearby_denied">Location is not allowed, so you can still search for a stop by name above. To allow it: Android settings &gt; Apps &gt; Padpermi &gt; Permissions &gt; Location.</string>
+    <string name="nearby_explain">To list the stops around you, Padpermi sends your location to the routing server, only when this screen opens. Nothing is stored. The map loads its background from OpenFreeMap, which sees the area shown.</string>
+    <string name="nearby_enable">Use my location</string>
+    <string name="nearby_denied">Location is not allowed: you can still search for a stop by name above. To allow it: Android settings &gt; Apps &gt; Padpermi &gt; Permissions &gt; Location.</string>
     <string name="nearby_open_settings">Open settings</string>
     <string name="nearby_location_off">Location is turned off on this phone. Turn it on in Android\'s quick settings, then try again.</string>
-    <string name="nearby_no_position">The phone could not find its position. Move near a window or outside, then try again.</string>
+    <string name="nearby_no_position">The phone could not find its location. Move near a window or outside, then try again.</string>
     <string name="nearby_locating">Finding stops around you…</string>
     <string name="nearby_empty">No stop found around you.</string>
     <string name="nearby_see_departures">See departures</string>
@@ -214,13 +227,15 @@
 
     <!-- Notifications -->
     <string name="notif_channel_name">Delays and cancellations</string>
-    <string name="notif_channel_description">Alerts for your favourite routes and stops</string>
+    <string name="notif_channel_description">Alerts for your favourite trips and stops</string>
     <string name="notif_late_title">%1$s %2$d min late</string>
     <string name="notif_cancelled_title">%1$s cancelled</string>
+    <string name="notif_cancelled_title_feminine">%1$s cancelled</string>
     <string name="notif_stop_late_text">%1$s · departs %2$s instead of %3$s · towards %4$s</string>
     <string name="notif_stop_cancelled_text">%1$s · %2$s departure · towards %3$s</string>
     <string name="notif_trip_late_text">%1$s %2$d min late · departs %3$s</string>
     <string name="notif_trip_cancelled_text">%1$s cancelled</string>
+    <string name="notif_trip_cancelled_text_feminine">%1$s cancelled</string>
     <string name="notif_enabled_message">You will be told about delays on your favourites.</string>
     <string name="notif_disabled_message">Notifications turned off.</string>
     <string name="notif_permission_refused">Android is blocking notifications for Padpermi. Allow them in the phone\'s settings.</string>
@@ -230,7 +245,7 @@
     <string name="settings_tagline">Nothing to tune under the hood.</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notif_title">Delays and cancellations</string>
-    <string name="settings_notif_subtitle">For my favourite routes and stops</string>
+    <string name="settings_notif_subtitle">For my favourite trips and stops</string>
     <string name="settings_notif_note">The app checks by itself about every 15 minutes: an alert may arrive a few minutes late.</string>
     <string name="settings_language">Language</string>
     <string name="language_system">System</string>
@@ -290,6 +305,7 @@
     <string name="label_least_walking">Least walking</string>
     <string name="a11y_with_track">%1$s, %2$s</string>
     <string name="departure_in_minutes">in\u00A0%1$d\u00A0min</string>
+    <string name="departure_now">now</string>
     <string name="place_name_field">Name</string>
     <string name="place_name_hint">Any name you like: Home, Office, Grandma’s…</string>
     <string name="options_preference">Preference</string>
@@ -299,10 +315,10 @@
     <string name="options_preference_note">Trips stay sorted by time. The one that best matches your preference is highlighted, and the best trips carry a label.</string>
     <string name="results_via">via %1$s</string>
     <string name="results_return">Return trip</string>
-    <string name="results_no_position">Your position could not be found. Check that location is turned on on your phone, then try again.</string>
-    <string name="place_my_position">My position</string>
-    <string name="place_my_position_note">Sent to the route server for this search</string>
-    <string name="position_denied">Without the location permission, “My position” cannot be used.</string>
+    <string name="results_no_position">Your location could not be found. Check that location is turned on on your phone, then try again.</string>
+    <string name="place_my_position">My location</string>
+    <string name="place_my_position_note">Sent to the routing server for this search</string>
+    <string name="position_denied">Without the location permission, “My location” cannot be used.</string>
     <string name="place_save_help">Type an address or a stop, then tap the star next to it.</string>
     <string name="place_saved">Place saved</string>
     <string name="place_saved_as">Saved as %1$s. Rename</string>
@@ -313,7 +329,7 @@
     <string name="place_removed">Place removed</string>
     <string name="search_via">Via</string>
     <string name="search_via_hint">A stop or a station, optional</string>
-    <string name="search_from_position">Start from my position</string>
+    <string name="search_from_position">Start from my location</string>
     <string name="search_clear_from">Clear the starting point</string>
     <string name="search_clear_to">Clear the destination</string>
     <string name="search_via_add">Go via a stop</string>
@@ -343,7 +359,7 @@
     <string name="calendar_event_title">%1$s · %2$s → %3$s</string>
     <string name="favorites_places">Places</string>
     <string name="favorites_places_note">Tap a place to plan a trip to it.</string>
-    <string name="favorites_places_note_position">Tap a place to search for a trip from your position, which is sent to the route server.</string>
+    <string name="favorites_places_note_position">Tap a place to search for a trip from your location, which is sent to the routing server.</string>
     <string name="favorites_rename">Rename</string>
     <string name="whats_new_title">What’s new</string>
     <string name="whats_new_version">Version %1$s</string>

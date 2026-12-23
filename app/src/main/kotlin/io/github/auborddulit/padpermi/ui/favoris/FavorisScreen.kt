@@ -96,6 +96,8 @@ import io.github.auborddulit.padpermi.ui.components.TonalButton
 import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
 import io.github.auborddulit.padpermi.ui.components.tripDaySpoken
 import io.github.auborddulit.padpermi.ui.components.tripDayText
+import io.github.auborddulit.padpermi.ui.components.countdownSpoken
+import io.github.auborddulit.padpermi.ui.components.countdownText
 import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.errorText
 import io.github.auborddulit.padpermi.ui.components.itineraryStatusText
@@ -420,7 +422,7 @@ fun FavoriteTripCard(
         R.string.a11y_favorite_trip,
         tripDaySpoken(itinerary.start, now),
         if (via == null) spokenRoute else stringResource(R.string.a11y_route_via, spokenRoute, via.name),
-        if (minutes != null) stringResource(R.string.a11y_departure_in_minutes, minutes, Formats.hourMinute(itinerary.start))
+        if (minutes != null) countdownSpoken(minutes, itinerary.start)
         else Formats.hourMinute(itinerary.start),
         Formats.hourMinute(itinerary.end),
         duration,
@@ -456,7 +458,7 @@ fun FavoriteTripCard(
                     Box(contentAlignment = Alignment.CenterEnd) {
                         if (minutes != null) {
                             Text(
-                                stringResource(R.string.departure_in_minutes, minutes),
+                                countdownText(minutes),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = main,

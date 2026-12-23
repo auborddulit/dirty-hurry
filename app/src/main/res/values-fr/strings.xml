@@ -25,6 +25,10 @@
     <string name="error_no_timetable">Aucun horaire connu pour cette date.</string>
     <string name="updated_at">Mis à jour à %1$s</string>
     <string name="joined_with_dot">%1$s · %2$s</string>
+    <!-- Suivi d’un autre texte, écrit à part : l’espace de la fin est voulue. -->
+    <string name="followed_by_dot">%1$s ·\u0020</string>
+    <string name="joined_with_comma">%1$s, %2$s</string>
+    <string name="a11y_labelled">%1$s\u00A0: %2$s</string>
     <string name="route_from_to">%1$s → %2$s</string>
     <string name="time_range">%1$s → %2$s</string>
     <string name="place_stop">Arrêt</string>
@@ -56,18 +60,20 @@
     <string name="day_yesterday">Hier</string>
     <string name="distance_m">%1$d\u00A0m</string>
     <string name="distance_km">%1$s\u00A0km</string>
-    <string name="approach_walk">%1$d min à pied</string>
-    <string name="approach_bike">%1$d min à vélo</string>
+    <string name="approach_walk">%1$d\u00A0min à pied</string>
+    <string name="approach_bike">%1$d\u00A0min à vélo</string>
 
     <!-- États du temps réel -->
     <string name="status_on_time">À l’heure</string>
-    <string name="status_late_short">+%1$d min</string>
-    <string name="status_late_spoken">en retard de %1$d min</string>
+    <string name="status_late_short">+%1$d\u00A0min</string>
+    <string name="status_late_spoken">en retard de %1$d\u00A0min</string>
     <string name="status_theoretical">Théorique</string>
     <string name="status_theoretical_long">Horaire théorique</string>
     <string name="status_cancelled">Supprimé</string>
-    <string name="trip_line_late">%1$s en retard de %2$d min</string>
+    <string name="trip_line_late">%1$s en retard de %2$d\u00A0min</string>
     <string name="trip_line_cancelled">%1$s supprimé</string>
+    <!-- « feminine » : pour un véhicule au nom féminin, « Ligne 5 supprimée » (les autres : « Car 608 supprimé »). -->
+    <string name="trip_line_cancelled_feminine">%1$s supprimée</string>
     <string name="a11y_departure">%1$s direction %2$s, %3$s, %4$s</string>
     <string name="a11y_scheduled_at">, prévu à %1$s</string>
     <string name="a11y_planned">prévu %1$s</string>
@@ -79,10 +85,10 @@
     <string name="favorites_new_itinerary">Nouvel itinéraire</string>
     <string name="favorites_empty_title">Aucun favori pour l’instant</string>
     <string name="favorites_empty_text">Tes trajets et arrêts enregistrés s’affichent ici, avec leurs prochains départs.</string>
-    <string name="favorites_empty_how">Pour enregistrer : touche l’étoile en haut d’un arrêt ou d’un trajet.</string>
+    <string name="favorites_empty_how">Pour enregistrer\u00A0: touche l’étoile en haut d’un arrêt ou d’un trajet.</string>
     <string name="favorites_find_stop">Trouver un arrêt</string>
-    <string name="favorites_offline">Pas de connexion : voici les derniers horaires connus.</string>
-    <string name="favorites_server_error">Serveur injoignable : voici les derniers horaires connus.</string>
+    <string name="favorites_offline">Pas de connexion\u00A0: voici les derniers horaires connus.</string>
+    <string name="favorites_server_error">Serveur injoignable\u00A0: voici les derniers horaires connus.</string>
     <string name="favorites_trip_past">Trajet passé</string>
     <string name="favorites_trip_search_again">Chercher à nouveau</string>
     <string name="favorites_trip_gone">Ce trajet n’est plus proposé</string>
@@ -91,6 +97,7 @@
     <string name="a11y_route_from_to">De %1$s à %2$s</string>
     <string name="a11y_route_via">%1$s, via %2$s</string>
     <string name="a11y_departure_in_minutes">dans\u00A0%1$d\u00A0min, à %2$s</string>
+    <string name="a11y_departure_now">maintenant, à %1$s</string>
     <string name="detail_trip_past">Ce trajet est passé\u00A0: il n’est plus mis à jour. Dernière mise à jour à %1$s.</string>
     <string name="favorite_add">Ajouter aux favoris</string>
     <string name="favorite_remove">Retirer des favoris</string>
@@ -106,14 +113,14 @@
     <string name="favorites_lines_towards">vers %1$s</string>
     <string name="favorites_lines_none_checked">Coche au moins une ligne.</string>
     <string name="favorites_lines_error">Impossible de charger les lignes.</string>
-    <string name="favorites_lines_empty">Aucun passage à venir à cet arrêt : rien à choisir pour l’instant.</string>
+    <string name="favorites_lines_empty">Aucun passage à venir à cet arrêt\u00A0: rien à choisir pour l’instant.</string>
     <string name="favorites_lines_filtered">Certaines lignes sont masquées</string>
     <string name="favorites_lines_no_departures">Aucun passage des lignes choisies pour l’instant</string>
     <string name="favorites_lines_saved">Choix des lignes enregistré.</string>
     <string name="action_save">Enregistrer</string>
 
     <!-- Recherche d'itinéraire -->
-    <string name="search_title">Où vas-tu ?</string>
+    <string name="search_title">Où vas-tu\u00A0?</string>
     <string name="search_from">Départ</string>
     <string name="search_to">Arrivée</string>
     <string name="search_swap">Inverser départ et arrivée</string>
@@ -150,14 +157,14 @@
     <string name="mode_bus">Bus</string>
     <string name="mode_bus_examples">Bus de ville, navettes, funiculaires, bateaux</string>
     <string name="mode_bike_examples">Avec ton propre vélo, pour rejoindre un arrêt ou faire tout le trajet</string>
-    <string name="results_long_walk">Aucun arrêt près de cette adresse : ces trajets comptent une marche plus longue que d’habitude, jusqu’à une heure.</string>
-    <string name="search_no_car">Voiture : option indisponible. C’est voulu.</string>
+    <string name="results_long_walk">Aucun arrêt près de cette adresse\u00A0: ces trajets comptent une marche plus longue que d’habitude, jusqu’à une heure.</string>
+    <string name="search_no_car">Voiture\u00A0: option indisponible. C’est voulu.</string>
     <string name="search_action">Chercher</string>
     <string name="search_recents">Recherches récentes</string>
     <string name="search_missing_places">Indique un départ et une arrivée.</string>
-    <string name="link_past">Cette heure est déjà passée : il est %1$s. Rien n\'a encore été cherché.</string>
+    <string name="link_past">Cette heure est déjà passée\u00A0: il est %1$s. Rien n\'a encore été cherché.</string>
     <string name="link_past_now">Partir maintenant</string>
-    <string name="link_unknown_station">Padpermi ne trouve pas la gare « %1$s » demandée par The French Tchou. Corrige le nom dans « %2$s » ou choisis un arrêt proche : l\'heure reste remplie.</string>
+    <string name="link_unknown_station">Padpermi ne trouve pas la gare «\u00A0%1$s\u00A0» demandée par The French Tchou. Corrige le nom dans «\u00A0%2$s\u00A0» ou choisis un arrêt proche\u00A0: l\'heure reste remplie.</string>
     <string name="search_no_place">Aucun arrêt ni lieu trouvé à ce nom.</string>
 
     <!-- Trajets proposés -->
@@ -171,24 +178,29 @@
     <string name="results_no_car">Aucune voiture n’a été utilisée pour cette recherche.</string>
 
     <!-- Détail d'un trajet -->
-    <string name="detail_alert_late">%1$s a environ %2$d min de retard.</string>
+    <string name="detail_alert_late">%1$s a environ %2$d\u00A0min de retard.</string>
     <string name="detail_alert_connection_ok">La correspondance reste possible.</string>
     <string name="detail_alert_cancelled">%1$s est supprimé. Cherche un autre trajet.</string>
+    <string name="detail_alert_cancelled_feminine">%1$s est supprimée. Cherche un autre trajet.</string>
     <string name="detail_arrival">Arrivée</string>
     <string name="detail_arrival_planned">Arrivée · prévue %1$s</string>
     <string name="detail_arrival_at">Arrivée %1$s</string>
-    <string name="detail_arrival_wait">Arrivée %1$s · %2$d min d’attente</string>
+    <string name="detail_arrival_wait">Arrivée %1$s · %2$d\u00A0min d’attente</string>
     <string name="detail_direction">direction %1$s · %2$s</string>
     <string name="detail_towards">vers %1$s · %2$s</string>
-    <string name="detail_late_planned">Retard de %1$d min · prévu %2$s</string>
+    <string name="detail_late_planned">Retard de %1$d\u00A0min · prévu %2$s</string>
     <string name="detail_see_map">Voir sur la carte</string>
 
     <!-- Cartes -->
-    <string name="map_trip_description">Tracé du trajet : %1$s</string>
+    <string name="map_trip_description">Tracé du trajet\u00A0: %1$s</string>
     <string name="map_steps_hide">Réduire les étapes</string>
     <string name="map_steps_show">Afficher les étapes</string>
     <string name="map_step_shown">Étape montrée sur la carte</string>
-    <string name="map_stops_description">Carte des %1$d arrêts autour de toi. L’arrêt sélectionné est décrit sous la carte.</string>
+    <plurals name="map_stops_description">
+        <item quantity="one">Carte de %1$d arrêt autour de toi. L’arrêt sélectionné est décrit sous la carte.</item>
+        <item quantity="many">Carte des %1$d arrêts autour de toi. L’arrêt sélectionné est décrit sous la carte.</item>
+        <item quantity="other">Carte des %1$d arrêts autour de toi. L’arrêt sélectionné est décrit sous la carte.</item>
+    </plurals>
 
     <!-- Départs -->
     <string name="departures_title">Départs</string>
@@ -199,7 +211,7 @@
     <string name="nearby_map">Carte</string>
     <string name="nearby_explain">Pour lister les arrêts proches, Padpermi envoie ta position au serveur de calcul, uniquement à l’ouverture de cet écran. Rien n’est conservé. La carte charge son fond chez OpenFreeMap, qui voit la zone affichée.</string>
     <string name="nearby_enable">Utiliser ma position</string>
-    <string name="nearby_denied">La position n’est pas autorisée : tu peux toujours chercher un arrêt par son nom ci-dessus. Pour l’autoriser : réglages d’Android &gt; Applications &gt; Padpermi &gt; Autorisations &gt; Position.</string>
+    <string name="nearby_denied">La position n’est pas autorisée\u00A0: tu peux toujours chercher un arrêt par son nom ci-dessus. Pour l’autoriser\u00A0: réglages d’Android &gt; Applications &gt; Padpermi &gt; Autorisations &gt; Position.</string>
     <string name="nearby_open_settings">Ouvrir les réglages</string>
     <string name="nearby_location_off">La localisation est éteinte sur ce téléphone. Active-la dans les réglages rapides d’Android, puis réessaie.</string>
     <string name="nearby_no_position">Le téléphone n’a pas trouvé sa position. Approche-toi d’une fenêtre ou sors, puis réessaie.</string>
@@ -216,12 +228,14 @@
     <!-- Notifications -->
     <string name="notif_channel_name">Retards et suppressions</string>
     <string name="notif_channel_description">Alertes pour tes trajets et arrêts favoris</string>
-    <string name="notif_late_title">%1$s en retard de %2$d min</string>
+    <string name="notif_late_title">%1$s en retard de %2$d\u00A0min</string>
     <string name="notif_cancelled_title">%1$s supprimé</string>
+    <string name="notif_cancelled_title_feminine">%1$s supprimée</string>
     <string name="notif_stop_late_text">%1$s · départ %2$s au lieu de %3$s · direction %4$s</string>
     <string name="notif_stop_cancelled_text">%1$s · départ de %2$s · direction %3$s</string>
-    <string name="notif_trip_late_text">%1$s en retard de %2$d min · départ %3$s</string>
+    <string name="notif_trip_late_text">%1$s en retard de %2$d\u00A0min · départ %3$s</string>
     <string name="notif_trip_cancelled_text">%1$s supprimé</string>
+    <string name="notif_trip_cancelled_text_feminine">%1$s supprimée</string>
     <string name="notif_enabled_message">Padpermi te préviendra des retards de tes favoris.</string>
     <string name="notif_disabled_message">Notifications désactivées.</string>
     <string name="notif_permission_refused">Android bloque les notifications de Padpermi. Autorise-les dans les réglages du téléphone.</string>
@@ -232,7 +246,7 @@
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notif_title">Retards et suppressions</string>
     <string name="settings_notif_subtitle">Pour mes trajets et arrêts favoris</string>
-    <string name="settings_notif_note">L’app vérifie elle-même, toutes les 15 minutes environ : une alerte peut arriver avec quelques minutes de décalage.</string>
+    <string name="settings_notif_note">L’app vérifie elle-même, toutes les 15 minutes environ\u00A0: une alerte peut arriver avec quelques minutes de décalage.</string>
     <string name="settings_language">Langue</string>
     <string name="language_system">Système</string>
     <string name="settings_app">L’appli</string>
@@ -252,10 +266,10 @@
     <string name="about_libraries">Bibliothèques</string>
     <string name="about_libraries_open">Ouverte</string>
     <string name="about_libraries_closed">Fermée</string>
-    <string name="about_credit_data">Données : liO, SNCF, réseaux urbains (données ouvertes, licence ODbL), via Transitous</string>
-    <string name="about_credit_map">Carte : © les contributeurs d’OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap</string>
-    <string name="about_credit_logo">Logo et mascotte : Creative Commons BY-SA 4.0</string>
-    <string name="about_credit_font">Police : Outfit (licence SIL OFL 1.1)</string>
+    <string name="about_credit_data">Données\u00A0: liO, SNCF, réseaux urbains (données ouvertes, licence ODbL), via Transitous</string>
+    <string name="about_credit_map">Carte\u00A0: © les contributeurs d’OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap</string>
+    <string name="about_credit_logo">Logo et mascotte\u00A0: Creative Commons BY-SA 4.0</string>
+    <string name="about_credit_font">Police\u00A0: Outfit (licence SIL OFL 1.1)</string>
 
     <!-- Détail d'un trajet : marche, commune, arrêts intermédiaires -->
     <string name="detail_walk_total">%1$s à pied</string>
@@ -277,8 +291,9 @@
     <string name="label_least_walking">Moins de marche</string>
     <string name="a11y_with_track">%1$s, %2$s</string>
     <string name="departure_in_minutes">dans\u00A0%1$d\u00A0min</string>
+    <string name="departure_now">maintenant</string>
     <string name="place_name_field">Nom</string>
-    <string name="place_name_hint">Le nom que tu veux : Maison, Bureau, Chez Mamie…</string>
+    <string name="place_name_hint">Le nom que tu veux\u00A0: Maison, Bureau, Chez Mamie…</string>
     <string name="options_preference">Préférence</string>
     <string name="preference_fastest">Le plus rapide</string>
     <string name="preference_fewest_transfers">Le moins de correspondances</string>
@@ -289,7 +304,7 @@
     <string name="results_no_position">Ta position est introuvable. Vérifie que la localisation du téléphone est activée, puis réessaie.</string>
     <string name="place_my_position">Ma position</string>
     <string name="place_my_position_note">Envoyée au serveur de calcul pour cette recherche</string>
-    <string name="position_denied">Sans l’autorisation de position, « Ma position » ne peut pas servir.</string>
+    <string name="position_denied">Sans l’autorisation de position, «\u00A0Ma position\u00A0» ne peut pas servir.</string>
     <string name="place_save_help">Tape une adresse ou un arrêt, puis touche l’étoile à côté.</string>
     <string name="place_saved">Lieu enregistré</string>
     <string name="place_saved_as">Enregistré sous le nom %1$s. Renommer</string>
@@ -317,14 +332,14 @@
     <string name="here_after">Tu es ici, après %1$s</string>
     <string name="export_leg">%1$s · %2$s %3$s → %4$s %5$s</string>
     <string name="export_stop_track">%1$s (%2$s)</string>
-    <string name="export_transfer">Correspondance à %1$s : %2$d\u00A0min</string>
+    <string name="export_transfer">Correspondance à %1$s\u00A0: %2$d\u00A0min</string>
     <string name="export_when">%1$s, %2$s → %3$s (%4$s)</string>
     <string name="export_times_note">Horaires au moment du partage, retards compris.</string>
     <string name="export_sent_from">Envoyé depuis Padpermi</string>
     <string name="calendar_your_trip">Ton voyage</string>
     <string name="calendar_departure">Départ le %1$s, %2$s</string>
     <string name="calendar_arrival">Arrivée à %1$s</string>
-    <string name="calendar_duration">Durée : %1$s</string>
+    <string name="calendar_duration">Durée\u00A0: %1$s</string>
     <string name="calendar_step">Étape %1$d sur %2$d</string>
     <string name="calendar_direction">Direction %1$s</string>
     <string name="calendar_event_title">%1$s · %2$s → %3$s</string>
@@ -341,27 +356,27 @@
     <string name="map_fit_route">Voir tout le trajet</string>
     <string name="map_unavailable">Le fond de carte n’a pas pu se charger.</string>
     <string name="action_done">Terminé</string>
-    <string name="calendar_dialog_hint">Un rendez-vous par véhicule. « Ajouter » ouvre ton agenda sur un rendez-vous déjà rempli : il reste à l’enregistrer, puis à revenir ici pour le suivant.</string>
+    <string name="calendar_dialog_hint">Un rendez-vous par véhicule. «\u00A0Ajouter\u00A0» ouvre ton agenda sur un rendez-vous déjà rempli\u00A0: il reste à l’enregistrer, puis à revenir ici pour le suivant.</string>
     <string name="calendar_dialog_item">%1$d. %2$s</string>
     <string name="calendar_dialog_add">Ajouter le rendez-vous %1$d</string>
     <string name="calendar_dialog_sent">Ouvert dans l’agenda</string>
     <string name="calendar_dialog_again">Ouvrir à nouveau</string>
-    <string name="next_label">Départs :</string>
+    <string name="next_label">Départs\u00A0:</string>
     <string name="next_planned">Départ prévu à %1$s</string>
     <string name="next_more">Suivants</string>
     <string name="next_more_spoken">Voir les départs suivants</string>
     <string name="next_live">temps réel</string>
     <string name="next_cancelled">%1$s supprimé</string>
-    <string name="next_missed">%1$s : correspondance suivante manquée</string>
+    <string name="next_missed">%1$s\u00A0: correspondance suivante manquée</string>
     <string name="next_missed_spoken">correspondance suivante manquée</string>
     <string name="next_none">Pas d’autre départ aujourd’hui.</string>
     <string name="next_failed">Départs suivants indisponibles pour le moment.</string>
     <string name="next_live_legend">= temps réel</string>
     <string name="next_pick_hint">Touche une heure pour chercher la suite depuis cet arrêt.</string>
     <string name="detail_train_number">Train n°\u00A0%1$s</string>
-    <string name="detail_alert_connection_short">Correspondance courte à %1$s : %2$d\u00A0min</string>
+    <string name="detail_alert_connection_short">Correspondance courte à %1$s\u00A0: %2$d\u00A0min</string>
     <string name="detail_alert_connection_compromised">Correspondance compromise à %1$s</string>
-    <string name="detail_connection_short">Correspondance courte : %1$d\u00A0min</string>
+    <string name="detail_connection_short">Correspondance courte\u00A0: %1$d\u00A0min</string>
     <string name="connection_short">Correspondance courte</string>
     <string name="connection_compromised">Correspondance compromise</string>
 </resources>

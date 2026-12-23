@@ -177,10 +177,10 @@ class CorrespondanceTest {
     }
 
     private fun verifierDetail() {
-        assertEquals(1, texte("Correspondance courte à Belleville : 7\u00A0min"))
-        assertEquals(1, texte("Correspondance courte à Gare du Pont : 4\u00A0min"))
-        assertEquals(1, texte("Correspondance courte : 7\u00A0min"))
-        assertEquals(1, texte("Correspondance courte : 4\u00A0min"))
+        assertEquals(1, texte("Correspondance courte à Belleville\u00A0: 7\u00A0min"))
+        assertEquals(1, texte("Correspondance courte à Gare du Pont\u00A0: 4\u00A0min"))
+        assertEquals(1, texte("Correspondance courte\u00A0: 7\u00A0min"))
+        assertEquals(1, texte("Correspondance courte\u00A0: 4\u00A0min"))
         assertEquals(1, texte("Train n°\u00A086412 · Réseau régional"))
         assertEquals(1, texte("Train n°\u00A04311 · Réseau régional"))
         // Sans numéro, l'ancienne ligne.

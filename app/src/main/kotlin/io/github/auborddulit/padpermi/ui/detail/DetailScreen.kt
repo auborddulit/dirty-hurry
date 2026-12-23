@@ -97,6 +97,8 @@ import io.github.auborddulit.padpermi.ui.components.ScreenHeader
 import io.github.auborddulit.padpermi.ui.components.SecondaryButton
 import io.github.auborddulit.padpermi.ui.components.StatusLabel
 import io.github.auborddulit.padpermi.ui.components.UnderlinedLink
+import io.github.auborddulit.padpermi.ui.components.cancelledRes
+import io.github.auborddulit.padpermi.ui.components.commaList
 import io.github.auborddulit.padpermi.ui.components.distanceText
 import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.kindIcon
@@ -270,7 +272,12 @@ fun DetailScreen(
                         val base = stringResource(R.string.detail_alert_late, lineName(status.line), status.delayMinutes)
                         AlertBox(if (hasNext) base + " " + stringResource(R.string.detail_alert_connection_ok) else base)
                     }
-                    StatusKind.CANCELLED -> AlertBox(stringResource(R.string.detail_alert_cancelled, lineName(status.line)))
+                    StatusKind.CANCELLED -> AlertBox(
+                        stringResource(
+                            cancelledRes(status.line, R.string.detail_alert_cancelled, R.string.detail_alert_cancelled_feminine),
+                            lineName(status.line),
+                        ),
+                    )
                     else -> Unit
                 }
                 tight.forEach {
@@ -855,17 +862,19 @@ fun DeparturesLine(
                     val cancelled = departure.status.kind == StatusKind.CANCELLED
                     val live = departure.status.kind == StatusKind.ON_TIME || departure.status.kind == StatusKind.LATE
                     val missed = misses(departure)
-                    val spoken = listOfNotNull(
-                        time,
-                        stringResource(
-                            when {
-                                cancelled -> R.string.status_cancelled
-                                live -> R.string.next_live
-                                else -> R.string.status_theoretical
-                            },
+                    val spoken = commaList(
+                        listOfNotNull(
+                            time,
+                            stringResource(
+                                when {
+                                    cancelled -> R.string.status_cancelled
+                                    live -> R.string.next_live
+                                    else -> R.string.status_theoretical
+                                },
+                            ),
+                            if (missed && !cancelled) stringResource(R.string.next_missed_spoken) else null,
                         ),
-                        if (missed && !cancelled) stringResource(R.string.next_missed_spoken) else null,
-                    ).joinToString(", ")
+                    )
                     TimeChip(
                         if (cancelled) stringResource(R.string.next_cancelled, time) else time,
                         leading = if (live) PadIcons.Live else null,

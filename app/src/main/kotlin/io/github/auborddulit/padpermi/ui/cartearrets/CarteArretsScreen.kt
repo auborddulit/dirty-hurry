@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -66,7 +67,7 @@ fun CarteArretsScreen(viewModel: NearbyViewModel, onBack: () -> Unit, onOpenStop
             lines = emptyList(),
             markers = markers,
             fitTo = fit,
-            description = stringResource(R.string.map_stops_description, state.stops.size),
+            description = pluralStringResource(R.plurals.map_stops_description, state.stops.size, state.stops.size),
             onMarkerClick = viewModel::select,
             modifier = Modifier.fillMaxWidth().weight(1f),
         )
