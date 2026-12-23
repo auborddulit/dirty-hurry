@@ -3,6 +3,7 @@
 ## À venir · Unreleased
 
 ### Français
+- Billet de train : dans le détail d'un trajet favori, « Voir mon billet » ouvre The French Tchou (version 0.9.2 ou plus récente) sur le billet de ce train. Le bouton n'apparaît que si elle est installée.
 - Textes : une durée ou un signe ne se coupe plus en fin de ligne (« +4 min », « Où vas-tu ? »). Un départ à moins d'une minute affiche « maintenant » au lieu de « dans 0 min ». « Ligne 5 supprimée » s'accorde.
 - Détail d'un trajet : le numéro du train s'affiche sous la ligne (« Train n° 86412 »).
 - Correspondance de moins de 10 minutes : une alerte avec un triangle dans le détail, et une étiquette « Correspondance courte » dans les trajets proposés. Si un retard fait arriver après le départ suivant, elle devient « Correspondance compromise ».
@@ -61,6 +62,7 @@
 - À propos : « Code source » affiche l'adresse du dépôt (github.com/auborddulit/padpermi) sous le titre ; la mention « © 2026 auborddulit » revient à la ligne « Auteur » ; le lecteur d'écran dit si la liste « Bibliothèques » est ouverte ou fermée.
 
 ### English
+- Train ticket: in the details of a favourite trip, “View my ticket” opens The French Tchou (version 0.9.2 or later) on the ticket for that train. The button only appears if that app is installed.
 - Wording: a departure less than a minute away reads “now” instead of “in 0 min”. The app now always says “trip” (no longer “route”), “location” (no longer “position”) and “routing server”. The message shown when location is not allowed is clearer.
 - Trip details: the train number is shown under the line (“Train no. 86412”).
 - Connections under 10 minutes: a warning with a triangle in the trip details, and a “Short connection” tag on suggested trips. If a delay means arriving after the next departure, it reads “Connection at risk”.
