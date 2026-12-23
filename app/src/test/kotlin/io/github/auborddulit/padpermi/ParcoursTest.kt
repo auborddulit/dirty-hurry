@@ -44,6 +44,7 @@ import io.github.auborddulit.padpermi.model.TripPreference
 import io.github.auborddulit.padpermi.motis.MotisClient
 import kotlinx.coroutines.runBlocking
 import okhttp3.Dns
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
@@ -51,6 +52,7 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -61,8 +63,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.net.InetAddress
 import java.net.UnknownHostException
+import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 
@@ -124,9 +126,10 @@ class ParcoursTest {
     /**
      * Les réponses d'exemple datent du 14 décembre 2026. On décale leurs dates à demain,
      * sinon l'app écarte à juste titre des départs déjà passés et l'essai dépend du jour où il tourne.
+     * « Demain » se compte à l'heure de Paris, comme dans l'app.
      */
     private fun demain(body: String): String {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(1))
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(1))
         return Regex("""(\d{4}-\d{2}-\d{2})T""").replace(body) { match ->
             LocalDate.parse(match.groupValues[1]).plusDays(shift).toString() + "T"
         }
@@ -511,7 +514,7 @@ class ParcoursTest {
      * [jours] jours après aujourd'hui (négatif : avant), mis à jour pour la dernière fois à [majA].
      */
     private fun trajetFavori(jours: Long, majA: Long): FavoriteTrip {
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(jours))
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(jours))
         val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(javaClass.getResource("/motis/plan_retard_retouche.json")!!.readText()) {
             LocalDate.parse(it.groupValues[1]).plusDays(shift).toString() + "T"
         }
@@ -595,10 +598,14 @@ class ParcoursTest {
     private fun plans() = (1..server.requestCount).mapNotNull { server.takeRequest(1, TimeUnit.SECONDS) }
         .mapNotNull { it.requestUrl }.filter { it.encodedPath == "/api/v6/plan" }
 
+    /** Le jour demandé au serveur, à l'heure de Paris : l'heure envoyée est universelle, encore à la veille juste après minuit. */
+    private fun jourDemande(plan: HttpUrl): LocalDate =
+        Formats.localDate(Instant.parse(plan.queryParameter("time")).epochSecond)
+
     @Test
     fun `un lien de The French Tchou remplit la gare et l'heure, et ne cherche qu'apres le choix du depart`() {
         app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
-        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${jour}T08:02&sens=arriver"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             // La gare du billet (« St Roch ») est retrouvée sous le nom du serveur, et mise en arrivée.
@@ -623,7 +630,7 @@ class ParcoursTest {
 
     @Test
     fun `une gare au nom incertain laisse le choix a l'utilisateur`() {
-        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Où vas-tu ?")
@@ -637,7 +644,7 @@ class ParcoursTest {
 
     @Test
     fun `un lien a deux gares connues affiche directement les trajets`() {
-        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20St%20Roch&heure=${jour}T08:12&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Toulouse Matabiau → Montpellier Saint-Roch")
@@ -652,7 +659,7 @@ class ParcoursTest {
 
     @Test
     fun `un lien a deux fois la meme gare ne remplit que le depart et ne cherche rien`() {
-        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?de=Narbonne&a=NARBONNE&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Où vas-tu ?")
@@ -667,7 +674,7 @@ class ParcoursTest {
 
     @Test
     fun `avec deux gares dont une incertaine, la recherche attend le choix`() {
-        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?de=Gare%20de%20N%C3%AEmes&a=Narbonne&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Où vas-tu ?")
@@ -687,7 +694,7 @@ class ParcoursTest {
     @Test
     fun `lien a une gare avec une heure passee, rien n'est cherche avant Partir maintenant`() {
         app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
-        val hier = LocalDate.now(ZoneOffset.UTC).minusDays(1)
+        val hier = LocalDate.now(Formats.ZONE).minusDays(1)
         val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${hier}T08:02&sens=arriver"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Où vas-tu ?")
@@ -711,14 +718,14 @@ class ParcoursTest {
             assertEquals("false", plan.queryParameter("arriveBy"))
             assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
             // « Maintenant » : l'heure n'est pas celle du lien (hier).
-            assertTrue(!plan.queryParameter("time").orEmpty().startsWith(hier.toString()))
+            assertNotEquals(hier, jourDemande(plan))
         }
     }
 
     @Test
     fun `lien a une gare avec une heure passee, Chercher cherche a l'heure affichee`() {
         app.store.savePlace("Chez Mamie", Place("12 rue des Lilas", null, 43.9919626, 3.6062857, area = "Le Vigan", isStop = false))
-        val hier = LocalDate.now(ZoneOffset.UTC).minusDays(1)
+        val hier = LocalDate.now(Formats.ZONE).minusDays(1)
         val uri = "padpermi://itineraire?gare=Toulouse%20Matabiau&heure=${hier}T08:12&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Cette heure est déjà passée", substring = true)
@@ -737,7 +744,7 @@ class ParcoursTest {
 
     @Test
     fun `lien a deux gares avec une heure passee, rien n'est cherche avant Partir maintenant`() {
-        val hier = LocalDate.now(ZoneOffset.UTC).minusDays(1)
+        val hier = LocalDate.now(Formats.ZONE).minusDays(1)
         val uri = "padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20St%20Roch&heure=${hier}T08:12&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Cette heure est déjà passée", substring = true)
@@ -753,13 +760,13 @@ class ParcoursTest {
             waitForText("Toulouse Matabiau → Montpellier Saint-Roch")
             val plan = plans().single()
             assertEquals("false", plan.queryParameter("arriveBy"))
-            assertTrue(!plan.queryParameter("time").orEmpty().startsWith(hier.toString()))
+            assertNotEquals(hier, jourDemande(plan))
         }
     }
 
     @Test
     fun `une gare inconnue du serveur est dite, le nom reste et rien n'est cherche`() {
-        val jour = LocalDate.now(ZoneOffset.UTC).plusDays(1)
+        val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?de=Zzyzx%20Centrale&a=Narbonne&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             waitForText("Padpermi ne trouve pas la gare", substring = true)

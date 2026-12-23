@@ -52,7 +52,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
 /**
@@ -74,7 +73,7 @@ class CarteTrajetFavoriTest {
     @Before
     fun setUp() {
         // La réponse d'exemple (14 décembre 2026) est déplacée à demain.
-        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(ZoneOffset.UTC).plusDays(1))
+        val shift = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 14), LocalDate.now(Formats.ZONE).plusDays(1))
         val body = Regex("""(\d{4}-\d{2}-\d{2})T""").replace(javaClass.getResource("/motis/plan_retard_retouche.json")!!.readText()) {
             LocalDate.parse(it.groupValues[1]).plusDays(shift).toString() + "T"
         }

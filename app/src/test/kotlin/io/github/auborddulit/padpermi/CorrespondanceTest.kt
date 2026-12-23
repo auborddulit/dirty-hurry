@@ -60,7 +60,7 @@ class CorrespondanceTest {
     }
 
     /** Demain à 08:05, pour que le trajet ne soit jamais passé. */
-    private val base = Formats.epochSeconds(java.time.LocalDate.now().plusDays(1).atTime(8, 5))
+    private val base = Formats.epochSeconds(java.time.LocalDate.now(Formats.ZONE).plusDays(1).atTime(8, 5))
 
     private fun etape(
         kind: VehicleKind,
