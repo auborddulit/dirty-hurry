@@ -40,6 +40,13 @@ fun lineName(context: Context, line: Line?): String {
     return if (line.label.isBlank()) kind else context.getString(R.string.line_named, kind, line.label)
 }
 
+/**
+ * L'accord de « supprimé » avec le nom du véhicule : seule « Ligne », le nom donné à un mode inconnu, est féminin.
+ * [masculine] et [feminine] sont les deux formes de la même phrase.
+ */
+fun cancelledRes(line: Line?, masculine: Int, feminine: Int): Int =
+    if (line?.kind == VehicleKind.OTHER) feminine else masculine
+
 @Composable
 fun kindName(kind: VehicleKind): String = stringResource(kindNameRes(kind))
 
@@ -48,6 +55,27 @@ fun lineName(line: Line?): String {
     if (line == null) return ""
     val kind = kindName(line.kind)
     return if (line.label.isBlank()) kind else stringResource(R.string.line_named, kind, line.label)
+}
+
+/** « Car 608, Train TER, À pied » : une énumération, surtout pour le lecteur d'écran. */
+@Composable
+fun commaList(parts: List<String>): String {
+    var text = parts.firstOrNull().orEmpty()
+    for (part in parts.drop(1)) text = stringResource(R.string.joined_with_comma, text, part)
+    return text
+}
+
+/** Compte à rebours d'un départ : « dans 12 min », ou « maintenant » à moins d'une minute. */
+@Composable
+fun countdownText(minutes: Int): String =
+    if (minutes <= 0) stringResource(R.string.departure_now) else stringResource(R.string.departure_in_minutes, minutes)
+
+/** Le même, avec l'heure, pour le lecteur d'écran : « dans 12 min, à 11:51 » ou « maintenant, à 11:51 ». */
+@Composable
+fun countdownSpoken(minutes: Int, epochSeconds: Long): String {
+    val time = Formats.hourMinute(epochSeconds)
+    return if (minutes <= 0) stringResource(R.string.a11y_departure_now, time)
+    else stringResource(R.string.a11y_departure_in_minutes, minutes, time)
 }
 
 @Composable
@@ -82,7 +110,9 @@ fun itineraryStatusText(status: ItineraryStatus): String = when (status.kind) {
     StatusKind.ON_TIME -> stringResource(R.string.status_on_time)
     StatusKind.THEORETICAL -> stringResource(R.string.status_theoretical_long)
     StatusKind.LATE -> stringResource(R.string.trip_line_late, lineName(status.line), status.delayMinutes)
-    StatusKind.CANCELLED -> stringResource(R.string.trip_line_cancelled, lineName(status.line))
+    StatusKind.CANCELLED -> stringResource(
+        cancelledRes(status.line, R.string.trip_line_cancelled, R.string.trip_line_cancelled_feminine), lineName(status.line),
+    )
 }
 
 @Composable

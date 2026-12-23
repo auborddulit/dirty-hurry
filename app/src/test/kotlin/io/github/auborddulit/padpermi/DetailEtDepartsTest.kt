@@ -155,7 +155,7 @@ class DetailEtDepartsTest {
         // L'heure reste à gauche, « dans 4 min » à droite, et l'état dessous.
         val heure = noeud("06:43")
         val compte = noeud("dans\u00A04\u00A0min")
-        val etat = noeud("+6 min")
+        val etat = noeud("+6\u00A0min")
         assertTrue("le compte à rebours est à droite de l'heure", compte.left > heure.right)
         assertTrue("l'état est sous le compte à rebours", etat.top >= compte.bottom - 1f && etat.right == compte.right)
         // Le départ supprimé n'a pas de compte à rebours ; au-delà d'une heure, l'état seul.

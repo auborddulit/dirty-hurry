@@ -34,6 +34,7 @@ import io.github.auborddulit.padpermi.model.LineChoices
 import io.github.auborddulit.padpermi.model.RealtimeStatus
 import io.github.auborddulit.padpermi.model.StatusKind
 import io.github.auborddulit.padpermi.motis.MotisException
+import io.github.auborddulit.padpermi.ui.components.cancelledRes
 import io.github.auborddulit.padpermi.ui.components.lineName
 import java.util.concurrent.TimeUnit
 
@@ -102,7 +103,9 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
                         ),
                     )
                     StatusKind.CANCELLED -> AlertText(
-                        context.getString(R.string.notif_cancelled_title, line),
+                        context.getString(
+                            cancelledRes(departure.line, R.string.notif_cancelled_title, R.string.notif_cancelled_title_feminine), line,
+                        ),
                         context.getString(
                             R.string.notif_stop_cancelled_text, board.stopName,
                             Formats.hourMinute(departure.scheduledTime), departure.destination,
@@ -136,7 +139,9 @@ class DelayWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
                 StatusKind.LATE -> context.getString(
                     R.string.notif_trip_late_text, line, status.delayMinutes, Formats.hourMinute(itinerary.start),
                 )
-                StatusKind.CANCELLED -> context.getString(R.string.notif_trip_cancelled_text, line)
+                StatusKind.CANCELLED -> context.getString(
+                    cancelledRes(status.line, R.string.notif_trip_cancelled_text, R.string.notif_trip_cancelled_text_feminine), line,
+                )
                 else -> continue
             }
             candidates += DelayCheck.tripCandidate(

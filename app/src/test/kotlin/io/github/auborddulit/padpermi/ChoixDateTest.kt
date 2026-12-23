@@ -64,7 +64,7 @@ class ChoixDateTest {
         ).forEach { far ->
             model.setDateTime(far)
             compose.waitForIdle()
-            compose.onNode(hasContentDescription("Date :", substring = true)).performClick()
+            compose.onNode(hasContentDescription("Date\u00A0:", substring = true)).performClick()
             // Le calendrier s'ouvre sur aujourd'hui ; « OK » garde l'heure et prend ce jour.
             compose.onNodeWithText("OK", useUnmergedTree = true).performClick()
             compose.waitForIdle()

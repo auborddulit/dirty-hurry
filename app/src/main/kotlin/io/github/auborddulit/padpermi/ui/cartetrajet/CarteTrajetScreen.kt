@@ -84,6 +84,7 @@ import io.github.auborddulit.padpermi.model.VehicleKind
 import io.github.auborddulit.padpermi.ui.components.LineBadge
 import io.github.auborddulit.padpermi.ui.components.PadIcons
 import io.github.auborddulit.padpermi.ui.components.ScreenHeader
+import io.github.auborddulit.padpermi.ui.components.commaList
 import io.github.auborddulit.padpermi.ui.components.distanceText
 import io.github.auborddulit.padpermi.ui.components.durationText
 import io.github.auborddulit.padpermi.ui.components.itineraryStatusText
@@ -140,7 +141,7 @@ fun CarteTrajetScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
         }
     }
     val fit = remember(itinerary) { lines.flatMap { it.points } }
-    val legNames = legs.map { if (it.line != null) lineName(it.line) else kindName(it.kind) }.joinToString(", ")
+    val legNames = commaList(legs.map { if (it.line != null) lineName(it.line) else kindName(it.kind) })
     /** Étape montrée par la carte ; nul : le trajet entier. */
     var shownLeg by rememberSaveable(itinerary.id) { mutableStateOf<Int?>(null) }
     var panelOpen by rememberSaveable { mutableStateOf(true) }
@@ -263,8 +264,9 @@ fun TripStepsPanel(
             ) {
                 Text(
                     stringResource(
-                        R.string.joined_with_dot, durationText(itinerary.durationSeconds), transfersText(itinerary.transfers),
-                    ) + " · ",
+                        R.string.followed_by_dot,
+                        stringResource(R.string.joined_with_dot, durationText(itinerary.durationSeconds), transfersText(itinerary.transfers)),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.texteSecondaire,
                 )

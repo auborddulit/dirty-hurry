@@ -161,7 +161,7 @@ class ParcoursTest {
 
             // Recherche d'itinéraire, avec suggestions.
             compose.onNodeWithText("Nouvel itinéraire", useUnmergedTree = true).performClick()
-            waitForText("Où vas-tu ?")
+            waitForText("Où vas-tu\u00A0?")
             // Le résumé des options dit les modes, puis la préférence.
             compose.onNodeWithText("Tous les transports · le plus rapide", useUnmergedTree = true).assertIsDisplayed()
             capture("02-itineraire")
@@ -170,7 +170,7 @@ class ParcoursTest {
             compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
             waitForText("Train à grande vitesse")
             compose.onNodeWithText("Train régional", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("Voiture : option indisponible. C’est voulu.", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Voiture\u00A0: option indisponible. C’est voulu.", useUnmergedTree = true).assertExists()
             capture("02b-options")
             compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performClick()
             waitForText("6 transports sur 7")
@@ -179,7 +179,7 @@ class ParcoursTest {
             compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performClick()
             waitForText("Tous les transports")
             compose.onNodeWithContentDescription("Retour").performClick()
-            waitForText("Où vas-tu ?")
+            waitForText("Où vas-tu\u00A0?")
             // Préférence de trajet : elle se choisit dans les options et se lit sur l'écran de recherche.
             compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
             waitForText("Le moins de marche")
@@ -226,7 +226,7 @@ class ParcoursTest {
             compose.onNodeWithText("Chercher", useUnmergedTree = true).performScrollTo().performClick()
 
             // Trajets proposés : le retard nomme la ligne.
-            waitForText("Car 608 en retard de 4 min")
+            waitForText("Car 608 en retard de 4\u00A0min")
             compose.onNodeWithText("Aucune voiture n’a été utilisée pour cette recherche.", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Trajet retour", useUnmergedTree = true).assertExists()
             capture("04-trajets")
@@ -241,12 +241,12 @@ class ParcoursTest {
             compose.onNodeWithText("LE VIGAN - Gaujac", useUnmergedTree = true).assertExists()
             capture("04b-modifier-recherche")
             compose.onNodeWithText("Chercher", useUnmergedTree = true).performScrollTo().performClick()
-            waitForText("Car 608 en retard de 4 min")
+            waitForText("Car 608 en retard de 4\u00A0min")
 
             // Détail du trajet, puis ajout aux favoris.
-            compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
-            waitForText("Retard de 4 min", substring = true)
-            compose.onNodeWithText("608 a environ 4 min de retard", substring = true, ignoreCase = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Car 608 en retard de 4\u00A0min", useUnmergedTree = true).performClick()
+            waitForText("Retard de 4\u00A0min", substring = true)
+            compose.onNodeWithText("608 a environ 4\u00A0min de retard", substring = true, ignoreCase = true, useUnmergedTree = true).assertExists()
             // Total à pied, distance, réseau, commune et arrêts intermédiaires.
             compose.onNodeWithText("à pied", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("vers Gare Sud de France · 310", substring = true, useUnmergedTree = true).assertExists()
@@ -281,7 +281,7 @@ class ParcoursTest {
             compose.onNodeWithText("GANGES - MAIRIE", useUnmergedTree = true).performClick()
 
             // Prochains départs : retard, à l'heure, supprimé, théorique, perturbation.
-            waitForText("+6 min")
+            waitForText("+6\u00A0min")
             compose.onNodeWithText("Supprimé", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Théorique", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("À l’heure", useUnmergedTree = true).assertExists()
@@ -293,7 +293,7 @@ class ParcoursTest {
             // Retour à l'accueil : le trajet et l'arrêt favoris y sont, avec leur état.
             compose.onNodeWithText("Favoris", useUnmergedTree = true).performClick()
             waitForText("Trajets")
-            waitForText("+6 min")
+            waitForText("+6\u00A0min")
             // Le lieu enregistré pendant la recherche a sa section.
             compose.onNodeWithText("Lieux", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Maison", useUnmergedTree = true).assertExists()
@@ -402,8 +402,8 @@ class ParcoursTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             waitForText("Lieux")
             compose.onNodeWithText("Chez Mamie", useUnmergedTree = true).performClick()
-            waitForText("Car 608 en retard de 4 min")
-            compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
+            waitForText("Car 608 en retard de 4\u00A0min")
+            compose.onNodeWithText("Car 608 en retard de 4\u00A0min", useUnmergedTree = true).performClick()
             waitForText("Voir sur la carte")
             compose.waitForIdle()
 
@@ -425,7 +425,7 @@ class ParcoursTest {
             assertTrue(appels[0].queryParameter("toPlace")!!.endsWith("_41241"))
             // Le tram de 12:06 arrive à 12:49, trop tard pour le car de 12:49 après deux minutes de marche.
             compose.onNodeWithContentDescription("12:06, Théorique, correspondance suivante manquée").assertExists()
-            compose.onNodeWithText("12:06 : correspondance suivante manquée", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("12:06\u00A0: correspondance suivante manquée", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Touche une heure pour chercher la suite depuis cet arrêt.", useUnmergedTree = true).assertExists()
             capture("05c-detail-departs-suivants")
 
@@ -471,7 +471,7 @@ class ParcoursTest {
             // Toucher le lieu : départ « Ma position », arrivée le lieu, sous le nom donné.
             compose.onNodeWithText("Chez Mamie", useUnmergedTree = true).performClick()
             waitForText("Ma position → Chez Mamie")
-            waitForText("Car 608 en retard de 4 min")
+            waitForText("Car 608 en retard de 4\u00A0min")
             val plan = generateSequence { server.takeRequest(1, TimeUnit.SECONDS) }
                 .first { it.requestUrl!!.encodedPath == "/api/v6/plan" }.requestUrl!!
             assertEquals("43.9341,3.7092", plan.queryParameter("fromPlace"))
@@ -486,8 +486,8 @@ class ParcoursTest {
             val retour = generateSequence { server.takeRequest(1, TimeUnit.SECONDS) }
                 .first { it.requestUrl!!.encodedPath == "/api/v6/plan" }.requestUrl!!
             assertEquals("43.9341,3.7092", retour.queryParameter("toPlace"))
-            waitForText("Car 608 en retard de 4 min")
-            compose.onNodeWithText("Car 608 en retard de 4 min", useUnmergedTree = true).performClick()
+            waitForText("Car 608 en retard de 4\u00A0min")
+            compose.onNodeWithText("Car 608 en retard de 4\u00A0min", useUnmergedTree = true).performClick()
             waitForText("Voir sur la carte")
             compose.onNodeWithText("Ajouter aux favoris", useUnmergedTree = true).assertDoesNotExist()
 
@@ -577,7 +577,7 @@ class ParcoursTest {
             compose.onNodeWithText("Mis à jour à $majA", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText(dayOnCard(aVenir), useUnmergedTree = true).assertExists()
             // Le retard connu à la dernière mise à jour reste affiché.
-            compose.onNodeWithText("Retard de 4 min", substring = true, useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Retard de 4\u00A0min", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithContentDescription("Retirer des favoris").assertExists()
             capture("16-detail-favori-sans-connexion")
 
@@ -609,7 +609,7 @@ class ParcoursTest {
         val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${jour}T08:02&sens=arriver"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
             // La gare du billet (« St Roch ») est retrouvée sous le nom du serveur, et mise en arrivée.
-            waitForText("Où vas-tu ?")
+            waitForText("Où vas-tu\u00A0?")
             waitForText("Montpellier Saint-Roch")
             compose.onNodeWithText("08:02", substring = true, useUnmergedTree = true).assertIsDisplayed()
             // Le champ Départ attend : ses propositions sont déjà là, et rien n'a été cherché.
@@ -633,7 +633,7 @@ class ParcoursTest {
         val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?gare=Gare%20de%20N%C3%AEmes&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où vas-tu ?")
+            waitForText("Où vas-tu\u00A0?")
             // Aucun arrêt ne porte exactement ce nom : la liste s'affiche, Padpermi ne choisit pas seul.
             waitForText("Nîmes Centre")
             compose.onNodeWithText("Nîmes Pont du Gard", useUnmergedTree = true).assertExists()
@@ -662,7 +662,7 @@ class ParcoursTest {
         val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?de=Narbonne&a=NARBONNE&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où vas-tu ?")
+            waitForText("Où vas-tu\u00A0?")
             // Le départ est trouvé ; l'arrivée reste vide, avec « Ma position » proposée.
             waitForText("Ma position")
             compose.onNodeWithText("Narbonne", useUnmergedTree = true).assertExists()
@@ -677,7 +677,7 @@ class ParcoursTest {
         val jour = LocalDate.now(Formats.ZONE).plusDays(1)
         val uri = "padpermi://itineraire?de=Gare%20de%20N%C3%AEmes&a=Narbonne&heure=${jour}T18:30&sens=partir"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où vas-tu ?")
+            waitForText("Où vas-tu\u00A0?")
             // Narbonne est trouvée ; pour le départ, la liste s'affiche et rien n'est cherché.
             waitForText("Nîmes Centre")
             compose.onNodeWithText("Narbonne", useUnmergedTree = true).assertExists()
@@ -697,7 +697,7 @@ class ParcoursTest {
         val hier = LocalDate.now(Formats.ZONE).minusDays(1)
         val uri = "padpermi://itineraire?gare=Montpellier%20St%20Roch&heure=${hier}T08:02&sens=arriver"
         ActivityScenario.launch<MainActivity>(lien(uri)).use {
-            waitForText("Où vas-tu ?")
+            waitForText("Où vas-tu\u00A0?")
             waitForText("Cette heure est déjà passée", substring = true)
             compose.onNodeWithText("Rien n'a encore été cherché", substring = true, useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Partir maintenant", useUnmergedTree = true).assertExists()

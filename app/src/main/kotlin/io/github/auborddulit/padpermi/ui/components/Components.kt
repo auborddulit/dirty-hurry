@@ -326,7 +326,7 @@ fun departureSpoken(departure: Departure, now: Long = System.currentTimeMillis()
         R.string.a11y_departure,
         lineName(departure.line),
         departure.destination,
-        if (minutes != null) stringResource(R.string.a11y_departure_in_minutes, minutes, Formats.hourMinute(departure.time))
+        if (minutes != null) countdownSpoken(minutes, departure.time)
         else Formats.hourMinute(departure.time),
         statusSpoken(departure.status),
     )
@@ -402,7 +402,7 @@ private fun DepartureCountdown(
     Column(modifier, horizontalAlignment = horizontalAlignment) {
         if (minutes != null) {
             Text(
-                stringResource(R.string.departure_in_minutes, minutes),
+                countdownText(minutes),
                 style = countdownStyle(),
                 color = if (departure.status.kind == StatusKind.LATE) c.erreur else c.texte,
                 maxLines = 1,
@@ -435,7 +435,7 @@ private enum class DepartureShape {
 
 /**
  * Forme d'une ligne de départ pour la largeur [maxWidth]. La largeur de la partie droite est celle du plus long
- * (« dans 59 min », « Supprimé », « +59 min »…), pour que toutes les lignes d'une liste prennent la même forme.
+ * (« dans 59 min », « maintenant », « Supprimé », « +59 min »…), pour que toutes les lignes d'une liste prennent la même forme.
  */
 @Composable
 private fun departureShape(maxWidth: Dp, timeWidth: Dp): DepartureShape {
@@ -443,7 +443,7 @@ private fun departureShape(maxWidth: Dp, timeWidth: Dp): DepartureShape {
     val density = LocalDensity.current
     val statusStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
     val countdown = countdownStyle()
-    val countdownText = stringResource(R.string.departure_in_minutes, 59)
+    val countdowns = listOf(countdownText(59), countdownText(0))
     val badgeStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold)
     val statuses = listOf(
         statusText(RealtimeStatus(StatusKind.ON_TIME)),
@@ -451,10 +451,10 @@ private fun departureShape(maxWidth: Dp, timeWidth: Dp): DepartureShape {
         statusText(RealtimeStatus(StatusKind.THEORETICAL)),
         statusText(RealtimeStatus(StatusKind.CANCELLED)),
     )
-    val (status, badge) = remember(measurer, density, statuses, countdown, countdownText) {
+    val (status, badge) = remember(measurer, density, statuses, countdown, countdowns) {
         fun width(text: String, style: TextStyle) =
             with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
-        maxOf(statuses.maxOf { width(it, statusStyle) }, width(countdownText, countdown)) to
+        maxOf(statuses.maxOf { width(it, statusStyle) }, countdowns.maxOf { width(it, countdown) }) to
             maxOf(40.dp, width("000", badgeStyle) + 16.dp)
     }
     // Écarts de 12 entre les colonnes ; au moins 72 pour lire la destination à côté.
@@ -578,7 +578,7 @@ fun LegBadges(legs: List<Leg>, modifier: Modifier = Modifier) {
         legs.forEachIndexed { index, leg ->
             if (index > 0) {
                 Text(
-                    "›",
+                    stringResource(R.string.badge_separator),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Kit.couleurs.texteSecondaire,
                     modifier = Modifier.clearAndSetSemantics { },
@@ -639,7 +639,7 @@ fun TripCard(
                 Box(contentAlignment = Alignment.CenterEnd) {
                     if (minutes != null) {
                         Text(
-                            stringResource(R.string.departure_in_minutes, minutes),
+                            countdownText(minutes),
                             style = countdownStyle(),
                             textAlign = TextAlign.End,
                         )
@@ -1096,7 +1096,8 @@ fun ShortcutRow(icon: ImageVector, title: String, subtitle: String?, onClick: ()
 }
 
 /** Adresse d'un lieu sur une ligne : « 12 rue des Lilas, Ganges ». */
-fun placeAddress(place: Place): String = listOfNotNull(place.name, place.area?.takeIf { it.isNotBlank() }).joinToString(", ")
+@Composable
+fun placeAddress(place: Place): String = commaList(listOfNotNull(place.name, place.area?.takeIf { it.isNotBlank() }))
 
 /** Fenêtre qui demande le nom à donner à un lieu (« Maison », « Chez Mamie »). */
 @Composable

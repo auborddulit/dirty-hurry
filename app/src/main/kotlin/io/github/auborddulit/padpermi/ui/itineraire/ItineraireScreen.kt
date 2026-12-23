@@ -505,17 +505,19 @@ private fun WhenPanel(dateTime: LocalDateTime?, onChange: (LocalDateTime?) -> Un
     val timeText = current.format(DateTimeFormatter.ofPattern("HH:mm"))
     val dateLabel = stringResource(R.string.search_date)
     val timeLabel = stringResource(R.string.search_time)
+    val dateSpoken = stringResource(R.string.a11y_labelled, dateLabel, dateText)
+    val timeSpoken = stringResource(R.string.a11y_labelled, timeLabel, timeText)
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         SecondaryButton(
             dateText,
             onClick = { pickDate = true },
-            modifier = Modifier.weight(1f).semantics { contentDescription = "$dateLabel : $dateText" },
+            modifier = Modifier.weight(1f).semantics { contentDescription = dateSpoken },
         )
         SecondaryButton(
             timeText,
             onClick = { pickTime = true },
-            modifier = Modifier.weight(1f).semantics { contentDescription = "$timeLabel : $timeText" },
+            modifier = Modifier.weight(1f).semantics { contentDescription = timeSpoken },
         )
         TextButton(onClick = { onChange(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(R.string.search_now), color = Kit.couleurs.texte)
