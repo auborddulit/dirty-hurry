@@ -13,7 +13,7 @@ import java.time.format.DateTimeParseException
 /**
  * Recherche demandée par une autre application (The French Tchou), avec une gare
  * (`dirtyhurry://itineraire?gare=…&heure=…&sens=…`) ou deux (`…?de=…&a=…&heure=…&sens=…`).
- * Ce format est convenu avec l'autre application.
+ * Ce format est convenu avec l'autre application. L'ancien lien, `padpermi://itineraire…`, est lu de la même façon.
  */
 data class SearchLink(
     /** Nom de la gare de départ, tel que l'autre application le connaît. Rien : à choisir par l'utilisateur. */
@@ -31,9 +31,12 @@ data class StationCandidate(val place: Place, val rail: Boolean)
 
 object SearchLinks {
     const val SCHEME = "dirtyhurry"
+
+    /** Ancien nom de l'app, accepté le temps de la transition (ticket n° 84). Le manifeste le déclare aussi. */
+    const val OLD_SCHEME = "padpermi"
     const val HOST = "itineraire"
 
-    private const val PREFIX = "$SCHEME://$HOST"
+    private val PREFIXES = listOf("$SCHEME://$HOST", "$OLD_SCHEME://$HOST")
     private const val MAX_NAME = 120
 
     /** Distance sous laquelle deux arrêts de même nom sont la même gare, vue par deux sources de données. */
@@ -48,8 +51,9 @@ object SearchLinks {
      * le départ : l'arrivée reste à choisir.
      */
     fun parse(uri: String?, today: LocalDate = LocalDate.now(Formats.ZONE)): SearchLink? {
-        if (uri == null || !uri.startsWith(PREFIX, ignoreCase = true)) return null
-        val rest = uri.substring(PREFIX.length)
+        if (uri == null) return null
+        val prefix = PREFIXES.firstOrNull { uri.startsWith(it, ignoreCase = true) } ?: return null
+        val rest = uri.substring(prefix.length)
         if (rest.isNotEmpty() && rest[0] != '?' && !rest.startsWith("/?")) return null
         val query = rest.substringAfter('?', "").substringBefore('#')
         val params = query.split('&').mapNotNull { part ->

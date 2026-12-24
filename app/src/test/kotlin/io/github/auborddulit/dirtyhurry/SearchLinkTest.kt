@@ -14,6 +14,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
@@ -54,6 +55,22 @@ class SearchLinkTest {
             SearchLink("Sète", "Narbonne", LocalDateTime.of(2026, 12, 20, 8, 12), arriveBy = true),
             parse("dirtyhurry://itineraire?a=Narbonne&de=S%C3%A8te&heure=2026-12-20T08:12&sens=arriver"),
         )
+    }
+
+    @Test
+    fun `l'ancien lien padpermi se lit comme le nouveau`() {
+        assertEquals("dirtyhurry", SearchLinks.SCHEME)
+        listOf(
+            "gare=Montpellier%20Saint-Roch&heure=2026-12-20T08:02&sens=arriver",
+            "gare=B%C3%A9ziers+Gare&heure=2026-12-20T18%3A45&sens=partir",
+            "de=Toulouse%20Matabiau&a=Montpellier%20Saint-Roch&heure=2026-12-20T08:12&sens=partir",
+        ).forEach { params ->
+            val nouveau = parse("dirtyhurry://itineraire?$params")
+            assertNotNull(params, nouveau)
+            assertEquals(params, nouveau, parse("padpermi://itineraire?$params"))
+        }
+        assertNull(parse("padpermi://autre?gare=Narbonne&heure=2026-12-20T08:02&sens=partir"))
+        assertNull(parse("padpermi://itineraire?gare=Narbonne&heure=demain&sens=partir"))
     }
 
     @Test

@@ -39,6 +39,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="dirtyhurry" android:host="itineraire" />
+                <!-- Ancien lien, du temps où l'app s'appelait Padpermi : accepté le temps de la transition (ticket n° 84). -->
+                <data android:scheme="padpermi" android:host="itineraire" />
             </intent-filter>
         </activity>
 

@@ -6,6 +6,7 @@ package io.github.auborddulit.dirtyhurry
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import android.net.Uri
@@ -53,6 +54,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -650,6 +652,34 @@ class ParcoursTest {
             assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
             assertEquals(ReponsesExemple.heureUniverselle(jour, 8, 12), plan.queryParameter("time"))
         }
+    }
+
+    @Test
+    fun `l'ancien lien padpermi affiche les memes trajets que le nouveau`() {
+        val jour = LocalDate.now(Formats.ZONE).plusDays(1)
+        val uri = "padpermi://itineraire?de=Toulouse%20Matabiau&a=Montpellier%20St%20Roch&heure=${jour}T08:12&sens=partir"
+        ActivityScenario.launch<MainActivity>(lien(uri)).use {
+            waitForText("Toulouse Matabiau → Montpellier Saint-Roch")
+            val plan = plans().single()
+            assertEquals("false", plan.queryParameter("arriveBy"))
+            assertTrue(plan.queryParameter("fromPlace").orEmpty().contains("7429fb60"))
+            assertTrue(plan.queryParameter("toPlace").orEmpty().endsWith("_87173"))
+            assertEquals(ReponsesExemple.heureUniverselle(jour, 8, 12), plan.queryParameter("time"))
+        }
+    }
+
+    @Test
+    fun `Android confie a l'app le nouveau lien et l'ancien`() {
+        // Sans nommer l'app, comme le fait un lien touché ailleurs : c'est le manifeste qui répond.
+        fun ouvre(uri: String) = app.packageManager.resolveActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addCategory(Intent.CATEGORY_BROWSABLE),
+            PackageManager.MATCH_DEFAULT_ONLY,
+        )?.activityInfo?.name
+        val params = "gare=Narbonne&heure=2026-12-20T08:02&sens=partir"
+        assertEquals(MainActivity::class.java.name, ouvre("dirtyhurry://itineraire?$params"))
+        assertEquals(MainActivity::class.java.name, ouvre("padpermi://itineraire?$params"))
+        assertNull(ouvre("dirtyhurry://autre?$params"))
+        assertNull(ouvre("padpermi://autre?$params"))
     }
 
     @Test
