@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Padpermi — itinéraires sans voiture
+  Dirty Hurry — itinéraires sans voiture
   Copyright (C) 2026 auborddulit
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Padpermi</string>
-    <string name="signature">Filling up is for other people.</string>
+    <string name="app_name" translatable="false">Dirty Hurry</string>
+    <string name="signature">Go ahead, make my way.</string>
 
     <!-- Tabs -->
     <string name="tab_favorites">Favourites</string>
@@ -165,7 +165,7 @@
     <string name="search_missing_places">Enter an origin and a destination.</string>
     <string name="link_past">This time has already passed: it is %1$s. Nothing has been searched yet.</string>
     <string name="link_past_now">Depart now</string>
-    <string name="link_unknown_station">Padpermi can\'t find the station “%1$s” requested by The French Tchou. Fix the name in “%2$s” or pick a nearby stop: the time stays filled in.</string>
+    <string name="link_unknown_station">Dirty Hurry can\'t find the station “%1$s” requested by The French Tchou. Fix the name in “%2$s” or pick a nearby stop: the time stays filled in.</string>
     <string name="search_no_place">No stop or place found with this name.</string>
 
     <!-- Suggested trips -->
@@ -211,9 +211,9 @@
     <string name="departures_no_stop">No stop found with this name.</string>
     <string name="nearby_title">Around me</string>
     <string name="nearby_map">Map</string>
-    <string name="nearby_explain">To list the stops around you, Padpermi sends your location to the routing server, only when this screen opens. Nothing is stored. The map loads its background from OpenFreeMap, which sees the area shown.</string>
+    <string name="nearby_explain">To list the stops around you, Dirty Hurry sends your location to the routing server, only when this screen opens. Nothing is stored. The map loads its background from OpenFreeMap, which sees the area shown.</string>
     <string name="nearby_enable">Use my location</string>
-    <string name="nearby_denied">Location is not allowed: you can still search for a stop by name above. To allow it: Android settings &gt; Apps &gt; Padpermi &gt; Permissions &gt; Location.</string>
+    <string name="nearby_denied">Location is not allowed: you can still search for a stop by name above. To allow it: Android settings &gt; Apps &gt; Dirty Hurry &gt; Permissions &gt; Location.</string>
     <string name="nearby_open_settings">Open settings</string>
     <string name="nearby_location_off">Location is turned off on this phone. Turn it on in Android\'s quick settings, then try again.</string>
     <string name="nearby_no_position">The phone could not find its location. Move near a window or outside, then try again.</string>
@@ -240,7 +240,7 @@
     <string name="notif_trip_cancelled_text_feminine">%1$s cancelled</string>
     <string name="notif_enabled_message">You will be told about delays on your favourites.</string>
     <string name="notif_disabled_message">Notifications turned off.</string>
-    <string name="notif_permission_refused">Android is blocking notifications for Padpermi. Allow them in the phone\'s settings.</string>
+    <string name="notif_permission_refused">Android is blocking notifications for Dirty Hurry. Allow them in the phone\'s settings.</string>
 
     <!-- Settings and About -->
     <string name="settings_title">Settings</string>
@@ -254,10 +254,10 @@
     <string name="language_french" translatable="false">Français</string>
     <string name="language_english" translatable="false">English</string>
     <string name="settings_app">The app</string>
-    <string name="settings_footer" translatable="false">Padpermi %1$s · AGPL-3.0</string>
+    <string name="settings_footer" translatable="false">Dirty Hurry %1$s · AGPL-3.0</string>
     <string name="settings_about">About</string>
-    <string name="about_name_start" translatable="false">Pad</string>
-    <string name="about_name_end" translatable="false">permi</string>
+    <string name="about_name_start" translatable="false">Dirty\u0020</string>
+    <string name="about_name_end" translatable="false">Hurry</string>
     <string name="about_version">Version</string>
     <string name="about_net_title">What the app sends over the Internet</string>
     <string name="about_net_server_title">To the Transitous routing server</string>
@@ -351,7 +351,7 @@
     <string name="export_transfer">Connection at %1$s: %2$d\u00A0min</string>
     <string name="export_when">%1$s, %2$s → %3$s (%4$s)</string>
     <string name="export_times_note">Times when shared, delays included.</string>
-    <string name="export_sent_from">Sent from Padpermi</string>
+    <string name="export_sent_from">Sent from Dirty Hurry</string>
     <string name="calendar_your_trip">Your trip</string>
     <string name="calendar_departure">Departure on %1$s, %2$s</string>
     <string name="calendar_arrival">Arrival at %1$s</string>

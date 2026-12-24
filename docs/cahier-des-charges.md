@@ -66,7 +66,9 @@ L'app compte douze écrans, organisés autour de trois onglets en bas : Favoris,
 
 ### Recherche demandée par une autre application
 
-Lien convenu avec The French Tchou, avec une gare (`padpermi://itineraire?gare=…&heure=…&sens=…`) ou deux (`padpermi://itineraire?de=…&a=…&heure=…&sens=…`, tickets n° 13 et 16). Si ce format change ici, il doit changer aussi dans l'autre application.
+Lien convenu avec The French Tchou, avec une gare (`dirtyhurry://itineraire?gare=…&heure=…&sens=…`) ou deux (`dirtyhurry://itineraire?de=…&a=…&heure=…&sens=…`, tickets n° 13 et 16). Si ce format change ici, il doit changer aussi dans l'autre application.
+
+L'ancien lien, `padpermi://itineraire…`, reste accepté le temps de la transition, avec les mêmes paramètres et le même comportement (ticket n° 84).
 
 | Élément | Valeur |
 | --- | --- |
@@ -261,7 +263,7 @@ L'app vérifie elle-même l'état des favoris, sans serveur d'envoi. Android n'a
 Chaque fichier de code commence par cet en-tête :
 
 ```
-Padpermi — itinéraires sans voiture
+Dirty Hurry — itinéraires sans voiture
 Copyright (C) 2026 auborddulit
 SPDX-License-Identifier: AGPL-3.0-or-later
 ```
@@ -347,7 +349,7 @@ Ces points n'étaient pas tranchés dans ce document. Le choix le plus simple a 
 | Sujet | Décision | Raison |
 | --- | --- | --- |
 | Fond de carte | OpenFreeMap, styles « positron » (clair) et « dark » (sombre) | Gratuit, sans clé ni compte, sans pistage, usage libre y compris pour une app ; données OpenStreetMap. Mention « © OpenStreetMap, OpenFreeMap » affichée sur les cartes et dans « À propos » |
-| Identifiant de l'app | `io.github.auborddulit.padpermi` | Dérivé de l'adresse GitHub du projet ; il ne doit plus changer après la première installation |
+| Identifiant de l'app | `io.github.auborddulit.dirtyhurry` | Compte GitHub du propriétaire, puis nom de l'app. C'était `io.github.auborddulit.padpermi` avant le renommage (ticket n° 84) : pour Android, c'est une autre app, et les favoris et réglages ne sont pas repris (décision du propriétaire, 24 décembre 2026). Il ne doit plus changer |
 | Heures affichées | Toujours à l'heure de Paris | L'app ne couvre que l'Occitanie ; évite les erreurs si le téléphone est réglé sur un autre fuseau |
 | Passage en avance | Affiché « À l'heure » | Le cahier des charges ne prévoit pas d'état « en avance » |
 | Retard de moins d'une minute | Affiché « À l'heure » ; le retard se compte en minutes pleines (4 min 59 s = 4 min) | Évite un « +0 min » ; l'alerte part à 5 minutes pleines |

@@ -1,4 +1,4 @@
-// Padpermi — itinéraires sans voiture
+// Dirty Hurry — itinéraires sans voiture
 // Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: AGPL-3.0-or-later
 

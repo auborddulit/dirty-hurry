@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Padpermi — itinéraires sans voiture
+  Dirty Hurry — itinéraires sans voiture
   Copyright (C) 2026 auborddulit
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <resources>
-    <style name="Theme.Padpermi" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.DirtyHurry" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

@@ -1,4 +1,4 @@
-// Padpermi — itinéraires sans voiture
+// Dirty Hurry — itinéraires sans voiture
 // Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -21,7 +21,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "padpermi"
+rootProject.name = "dirty-hurry"
 include(":app")
 
 // Kit graphisme commun aux apps d'auborddulit (sous-module Git, voir kit-graphisme-app/BRANCHER-LE-KIT.md).

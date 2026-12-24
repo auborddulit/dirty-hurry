@@ -1,4 +1,4 @@
-// Padpermi — itinéraires sans voiture
+// Dirty Hurry — itinéraires sans voiture
 // Copyright (C) 2026 auborddulit
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -19,14 +19,14 @@ val numeroFabrication = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 val cheminCle: String? = System.getenv("PADPERMI_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 
 android {
-    namespace = "io.github.auborddulit.padpermi"
+    namespace = "io.github.auborddulit.dirtyhurry"
     // Les bibliothèques demandent de compiler avec Android 37.1 ou plus ; l'app cible Android 16 (API 36).
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "io.github.auborddulit.padpermi"
+        applicationId = "io.github.auborddulit.dirtyhurry"
         minSdk = 26
         targetSdk = 36
         // Version commune à toutes les apps (guide du kit, § 13) : versionAffichee + numéro de fabrication.
