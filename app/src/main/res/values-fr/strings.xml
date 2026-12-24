@@ -270,7 +270,7 @@
     <string name="about_libraries_closed">Fermée</string>
     <string name="about_credit_data">Données\u00A0: liO, SNCF, réseaux urbains (données ouvertes, licence ODbL), via Transitous</string>
     <string name="about_credit_map">Carte\u00A0: © les contributeurs d’OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap</string>
-    <string name="about_credit_logo">Logo et mascotte\u00A0: Creative Commons BY-SA 4.0</string>
+    <string name="about_credit_logo">Logo\u00A0: Creative Commons BY-SA 4.0</string>
     <string name="about_credit_font">Police\u00A0: Outfit (licence SIL OFL 1.1)</string>
 
     <!-- Détail d'un trajet : marche, commune, arrêts intermédiaires -->

@@ -94,11 +94,12 @@ import io.github.auborddulit.dirtyhurry.model.VehicleKind
 import io.github.auborddulit.dirtyhurry.motis.ErrorCause
 import kotlinx.coroutines.delay
 
-// ----- Mascotte
+// ----- Insigne
 
+/** L'insigne complet, décoratif : le lecteur d'écran ne l'annonce pas. */
 @Composable
-fun Mascot(size: Dp, modifier: Modifier = Modifier, tint: Color = Kit.couleurs.texte) {
-    Icon(AppIcons.Mascot, contentDescription = null, tint = tint, modifier = modifier.size(size))
+fun Insignia(size: Dp, modifier: Modifier = Modifier, tint: Color = Kit.couleurs.texte) {
+    Icon(AppIcons.Insignia, contentDescription = null, tint = tint, modifier = modifier.size(size))
 }
 
 // ----- Titres
@@ -781,7 +782,7 @@ fun AlertBox(text: String, modifier: Modifier = Modifier, actionText: String? = 
 
 // ----- États : chargement, vide, erreur
 
-/** Bandeau « Recherche en cours… », avec la mascotte qui marche, de la couleur du texte du bandeau. */
+/** Bandeau « Recherche en cours… », avec l'insigne dont l'aiguille tourne, sur le fond d'accent doux. */
 @Composable
 fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
     val c = Kit.couleurs
@@ -789,15 +790,15 @@ fun LoadingBanner(message: String, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(c.texte)
+            .clip(RoundedCornerShape(16.dp))
+            .background(c.accentDoux)
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        WalkingMascot(36.dp, tint = c.fond)
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = c.fond)
+        TickingInsignia(32.dp, tint = c.texte)
+        Text(message, style = MaterialTheme.typography.labelLarge, color = c.texte)
     }
 }
 
@@ -815,7 +816,7 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Mascot(72.dp, tint = Kit.couleurs.texteSecondaire)
+        Insignia(72.dp, tint = Kit.couleurs.texteSecondaire)
         if (title != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(

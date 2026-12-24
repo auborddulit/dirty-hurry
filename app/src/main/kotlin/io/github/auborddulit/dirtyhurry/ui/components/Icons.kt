@@ -117,19 +117,48 @@ object AppIcons {
         translate = 1.2f,
     )
 
-    private val mascotStrokes = listOf(
-        "M128 184C110 160 64 144 64 104a64 64 0 0 1 128 0c0 40-46 56-64 80z",
-        "M104 162l-8 54h22",
-        "M152 162l8 54h22",
+    // ----- L'insigne d'inspecteur, logo de Dirty Hurry, dans le repère de 48 du dessin de référence
+    // (branding/arcticons/dirty_hurry.svg).
+
+    const val INSIGNIA_SIZE = 48f
+
+    /** Plaque. */
+    const val INSIGNIA_PLATE =
+        "M24 4.5C21 7.5 16 8.5 10.5 7c-1 2.5-2.5 4-4 5 1.8 3 2.2 6.5 2 10-.5 9.5 5.5 16.5 15.5 21.5 " +
+            "10-5 16-12 15.5-21.5-.2-3.5.2-7 2-10-1.5-1-3-2.5-4-5-5.5 1.5-10.5.5-13.5-2.5z"
+
+    /** Cadran de l'horloge. */
+    const val INSIGNIA_CLOCK_X = 24f
+    const val INSIGNIA_CLOCK_Y = 20.5f
+    const val INSIGNIA_CLOCK_RADIUS = 8.5f
+
+    /** Trait de l'insigne simplifié : plus épais, pour rester lisible en petit. */
+    const val INSIGNIA_SIMPLE_STROKE = 2.4f
+
+    private val insigniaSimple = listOf(
+        INSIGNIA_PLATE,
+        circle(INSIGNIA_CLOCK_X, INSIGNIA_CLOCK_Y, INSIGNIA_CLOCK_RADIUS),
+        "M24 20.5v-4.5M24 20.5l3.4 2",
     )
 
-    /** Mascotte : l'épingle de carte qui marche. Trait de 17, comme dans le prototype. */
-    val Mascot = icon(
-        "mascot",
-        mascotStrokes,
-        fills = listOf(circle(110f, 102f, 9.5f), circle(146f, 102f, 9.5f)),
-        viewportWidth = 256f,
-        viewportHeight = 256f,
-        strokeWidth = 17f,
+    /** Insigne simplifié (plaque, horloge et aiguilles) : en-tête d'accueil et bandeau d'attente. */
+    val InsigniaSimple = icon(
+        "insignia-simple",
+        insigniaSimple,
+        viewportWidth = INSIGNIA_SIZE,
+        viewportHeight = INSIGNIA_SIZE,
+        strokeWidth = INSIGNIA_SIMPLE_STROKE,
+    )
+
+    /** Insigne complet, avec les quatre repères de l'horloge et l'étoile : « À propos » et listes vides. */
+    val Insignia = icon(
+        "insignia",
+        insigniaSimple + listOf(
+            "M24 13.6v1.4M24 26v1.4M17.1 20.5h1.4M29.5 20.5h1.4",
+            "M24 31.1L24.94 33.71L27.71 33.79L25.52 35.49L26.29 38.16L24 36.6L21.71 38.16L22.48 35.49L20.29 33.79L23.06 33.71z",
+        ),
+        viewportWidth = INSIGNIA_SIZE,
+        viewportHeight = INSIGNIA_SIZE,
+        strokeWidth = 1.8f,
     )
 }

@@ -365,6 +365,8 @@ class AffichageTest {
             }
         }
         compose.waitForIdle()
+        compose.onNodeWithContentDescription("Dirty Hurry").assertIsDisplayed()
+        capture("58c-a-propos-haut-200")
         compose.onNodeWithText("Au serveur de calcul Transitous", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rien d’autre", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("github.com/auborddulit/padpermi", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
@@ -376,6 +378,30 @@ class AffichageTest {
         compose.onNodeWithText("Police", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         capture("58b-a-propos-bibliotheques-200")
     }
+
+    private fun capturerAPropos(theme: ModeTheme, nom: String) {
+        compose.setContent {
+            DirtyHurryTheme(theme = theme) {
+                Surface(color = Kit.couleurs.fond, contentColor = Kit.couleurs.texte) {
+                    AProposScreen(onBack = {}, onChangelog = {})
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Dirty Hurry").assertIsDisplayed()
+        compose.onNodeWithText("Vas-y, fais-moi voyager.", useUnmergedTree = true).assertIsDisplayed()
+        capture(nom)
+    }
+
+    @Test
+    fun `a propos montre l'insigne, le nom et la signature`() = capturerAPropos(ModeTheme.CLAIR, "59-a-propos-clair")
+
+    @Test
+    fun `a propos en theme sombre`() = capturerAPropos(ModeTheme.SOMBRE, "59b-a-propos-sombre")
+
+    @Test
+    @Config(qualifiers = "fr-w844dp-h390dp-land-xxhdpi")
+    fun `a propos en paysage`() = capturerAPropos(ModeTheme.CLAIR, "59c-a-propos-paysage")
 
     @Test
     fun `a propos, le lecteur d'ecran annonce Bibliotheques fermee puis ouverte`() {

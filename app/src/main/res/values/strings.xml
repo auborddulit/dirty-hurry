@@ -277,7 +277,7 @@
     <string name="about_libraries_closed">Closed</string>
     <string name="about_credit_data">Data: liO, SNCF, urban networks (ODbL open data), via Transitous</string>
     <string name="about_credit_map">Map: © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap</string>
-    <string name="about_credit_logo">Logo and mascot: Creative Commons BY-SA 4.0</string>
+    <string name="about_credit_logo">Logo: Creative Commons BY-SA 4.0</string>
     <string name="about_credit_font">Font: Outfit (SIL Open Font License 1.1)</string>
     <string-array name="libraries" translatable="false">
         <item>Kotlin, kotlinx.coroutines, kotlinx.serialization — Apache-2.0</item>

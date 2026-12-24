@@ -159,7 +159,7 @@ fun FavorisScreen(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             EnTeteAccueil(
-                icone = rememberVectorPainter(AppIcons.Mascot),
+                icone = rememberVectorPainter(AppIcons.InsigniaSimple),
                 debutNom = stringResource(R.string.about_name_start),
                 finNom = stringResource(R.string.about_name_end),
                 onReglages = onSettings,

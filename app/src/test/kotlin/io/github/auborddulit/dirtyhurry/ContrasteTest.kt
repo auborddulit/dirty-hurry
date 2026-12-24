@@ -64,8 +64,8 @@ class ContrasteTest {
                 "retard sur fond" to (c.erreur to c.fond),
                 "retard sur carte" to (c.erreur to c.carte),
                 "texte secondaire sur carte" to (c.texteSecondaire to c.carte),
-                // Bandeau « Recherche en cours… » : mascotte et texte de la couleur du fond, sur la couleur du texte.
-                "bandeau" to (c.fond to c.texte),
+                // Bandeau « Recherche en cours… » : insigne et texte de la couleur du texte, sur l'accent doux.
+                "bandeau" to (c.texte to c.accentDoux),
             )
             paires.forEach { (nom, paire) ->
                 val valeur = contraste(paire.first, paire.second)

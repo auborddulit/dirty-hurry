@@ -37,77 +37,62 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.auborddulit.kit.Kit
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.max
-import kotlin.math.sin
 
-// Animations de chargement. Elles restent discrètes : un pas de mascotte, un battement lent
+// Animations de chargement. Elles restent discrètes : une aiguille qui tourne, un battement lent
 // des formes d'attente, un fondu court à l'arrivée des données. Quand le téléphone est réglé
 // sur « Supprimer les animations », Compose les fige de lui-même.
 
-private const val WALK_MILLIS = 760
+/** Un tour de la grande aiguille. */
+private const val TURN_MILLIS = 2_000
 private const val PULSE_MILLIS = 900
 private const val FADE_IN_MILLIS = 220
 private const val FADE_OUT_MILLIS = 120
 
-/** Corps de la mascotte, dans le même repère de 256 que l'icône du kit d'identité. */
-private const val MASCOT_BODY = "M128 184C110 160 64 144 64 104a64 64 0 0 1 128 0c0 40-46 56-64 80z"
+/** Aiguilles de l'insigne animé, dans le repère de 48 de l'insigne. */
+private const val STILL_HAND_LENGTH = 4.25f
+private const val TURNING_HAND_LENGTH = 5.2f
+
+/** Départ de la grande aiguille (4 heures) : immobile, l'insigne ressemble à celui de l'en-tête d'accueil. */
+private const val TURNING_HAND_START = 120f
 
 /**
- * La mascotte qui marche sur place : le corps se soulève à peine, les pieds avancent l'un après l'autre.
- * Purement décorative, elle n'est pas annoncée par le lecteur d'écran.
+ * L'insigne simplifié dont la grande aiguille tourne ; la plaque et l'autre aiguille ne bougent pas.
+ * Purement décoratif, il n'est pas annoncé par le lecteur d'écran.
  */
 @Composable
-fun WalkingMascot(size: Dp, modifier: Modifier = Modifier, tint: Color = Kit.couleurs.texte) {
-    val transition = rememberInfiniteTransition(label = "mascotte")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(WALK_MILLIS, easing = LinearEasing), RepeatMode.Restart),
-        label = "pas",
+fun TickingInsignia(size: Dp, modifier: Modifier = Modifier, tint: Color = Kit.couleurs.texte) {
+    val transition = rememberInfiniteTransition(label = "insigne")
+    val angle = transition.animateFloat(
+        initialValue = TURNING_HAND_START,
+        targetValue = TURNING_HAND_START + 360f,
+        animationSpec = infiniteRepeatable(tween(TURN_MILLIS, easing = LinearEasing), RepeatMode.Restart),
+        label = "aiguille",
     )
-    val body = remember { PathParser().parsePathString(MASCOT_BODY).toPath() }
+    val plate = remember { PathParser().parsePathString(AppIcons.INSIGNIA_PLATE).toPath() }
     Canvas(modifier.size(size).clearAndSetSemantics { }) {
-        val angle = phase * 2f * PI.toFloat()
-        val bob = 3f * abs(sin(angle))
-        val stroke = Stroke(width = 17f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        scale(this.size.minDimension / 256f, pivot = Offset.Zero) {
-            translate(top = -bob) {
-                drawPath(body, tint, style = stroke)
-                drawCircle(tint, radius = 9.5f, center = Offset(110f, 102f))
-                drawCircle(tint, radius = 9.5f, center = Offset(146f, 102f))
+        val center = Offset(AppIcons.INSIGNIA_CLOCK_X, AppIcons.INSIGNIA_CLOCK_Y)
+        val width = AppIcons.INSIGNIA_SIMPLE_STROKE
+        val stroke = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        scale(this.size.minDimension / AppIcons.INSIGNIA_SIZE, pivot = Offset.Zero) {
+            drawPath(plate, tint, style = stroke)
+            drawCircle(tint, radius = AppIcons.INSIGNIA_CLOCK_RADIUS, center = center, style = stroke)
+            drawLine(tint, center, center - Offset(0f, STILL_HAND_LENGTH), strokeWidth = width, cap = StrokeCap.Round)
+            rotate(angle.value, pivot = center) {
+                drawLine(tint, center, center - Offset(0f, TURNING_HAND_LENGTH), strokeWidth = width, cap = StrokeCap.Round)
             }
-            // Un pied se lève quand il avance, l'autre reste au sol.
-            drawLeg(hip = Offset(104f, 162f - bob), restX = 96f, swing = sin(angle), lift = max(0f, cos(angle)), color = tint, stroke = stroke)
-            drawLeg(hip = Offset(152f, 162f - bob), restX = 160f, swing = -sin(angle), lift = max(0f, -cos(angle)), color = tint, stroke = stroke)
         }
     }
-}
-
-private fun DrawScope.drawLeg(hip: Offset, restX: Float, swing: Float, lift: Float, color: Color, stroke: Stroke) {
-    val footX = restX + 9f * swing
-    val footY = 216f - 6f * lift
-    val leg = Path().apply {
-        moveTo(hip.x, hip.y)
-        lineTo(footX, footY)
-        lineTo(footX + 22f, footY)
-    }
-    drawPath(leg, color, style = stroke)
 }
 
 /** Fondu court entre l'attente et le contenu : le contenu arrive pendant que l'attente s'efface. */
