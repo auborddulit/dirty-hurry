@@ -3,6 +3,8 @@
 ## À venir · Unreleased
 
 ### Français
+- Padpermi s'appelle maintenant Dirty Hurry : « Vas-y, fais-moi voyager. » L'icône et la mascotte ne changent pas encore. Pour Android, c'est une autre app : elle s'installe à côté de Padpermi, et les favoris et les réglages sont à refaire.
+- Lien d'une autre application : il commence maintenant par « dirtyhurry:// » ; l'ancien, « padpermi:// », marche encore le temps de la transition.
 - Billet de train : dans le détail d'un trajet favori, « Voir mon billet » ouvre The French Tchou (version 0.9.2 ou plus récente) sur le billet de ce train. Le bouton n'apparaît que si elle est installée.
 - Textes : une durée ou un signe ne se coupe plus en fin de ligne (« +4 min », « Où vas-tu ? »). Un départ à moins d'une minute affiche « maintenant » au lieu de « dans 0 min ». « Ligne 5 supprimée » s'accorde.
 - Détail d'un trajet : le numéro du train s'affiche sous la ligne (« Train n° 86412 »).
@@ -62,6 +64,8 @@
 - À propos : « Code source » affiche l'adresse du dépôt (github.com/auborddulit/padpermi) sous le titre ; la mention « © 2026 auborddulit » revient à la ligne « Auteur » ; le lecteur d'écran dit si la liste « Bibliothèques » est ouverte ou fermée.
 
 ### English
+- Padpermi is now called Dirty Hurry: “Go ahead, make my way.” The icon and the mascot stay the same for now. For Android it is a different app: it installs next to Padpermi, and favourites and settings have to be set up again.
+- Link from another app: it now starts with “dirtyhurry://”; the old one, “padpermi://”, still works during the transition.
 - Train ticket: in the details of a favourite trip, “View my ticket” opens The French Tchou (version 0.9.2 or later) on the ticket for that train. The button only appears if that app is installed.
 - Wording: a departure less than a minute away reads “now” instead of “in 0 min”. The app now always says “trip” (no longer “route”), “location” (no longer “position”) and “routing server”. The message shown when location is not allowed is clearer.
 - Trip details: the train number is shown under the line (“Train no. 86412”).
