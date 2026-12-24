@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Padpermi — itinéraires sans voiture
+  Dirty Hurry — itinéraires sans voiture
   Copyright (C) 2026 auborddulit
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <resources>
-    <string name="signature">Le plein, c’est pour les autres.</string>
+    <string name="signature">Vas-y, fais-moi voyager.</string>
 
     <!-- Onglets -->
     <string name="tab_favorites">Favoris</string>
@@ -164,7 +164,7 @@
     <string name="search_missing_places">Indique un départ et une arrivée.</string>
     <string name="link_past">Cette heure est déjà passée\u00A0: il est %1$s. Rien n\'a encore été cherché.</string>
     <string name="link_past_now">Partir maintenant</string>
-    <string name="link_unknown_station">Padpermi ne trouve pas la gare «\u00A0%1$s\u00A0» demandée par The French Tchou. Corrige le nom dans «\u00A0%2$s\u00A0» ou choisis un arrêt proche\u00A0: l\'heure reste remplie.</string>
+    <string name="link_unknown_station">Dirty Hurry ne trouve pas la gare «\u00A0%1$s\u00A0» demandée par The French Tchou. Corrige le nom dans «\u00A0%2$s\u00A0» ou choisis un arrêt proche\u00A0: l\'heure reste remplie.</string>
     <string name="search_no_place">Aucun arrêt ni lieu trouvé à ce nom.</string>
 
     <!-- Trajets proposés -->
@@ -211,9 +211,9 @@
     <string name="departures_no_stop">Aucun arrêt trouvé à ce nom.</string>
     <string name="nearby_title">Autour de moi</string>
     <string name="nearby_map">Carte</string>
-    <string name="nearby_explain">Pour lister les arrêts proches, Padpermi envoie ta position au serveur de calcul, uniquement à l’ouverture de cet écran. Rien n’est conservé. La carte charge son fond chez OpenFreeMap, qui voit la zone affichée.</string>
+    <string name="nearby_explain">Pour lister les arrêts proches, Dirty Hurry envoie ta position au serveur de calcul, uniquement à l’ouverture de cet écran. Rien n’est conservé. La carte charge son fond chez OpenFreeMap, qui voit la zone affichée.</string>
     <string name="nearby_enable">Utiliser ma position</string>
-    <string name="nearby_denied">La position n’est pas autorisée\u00A0: tu peux toujours chercher un arrêt par son nom ci-dessus. Pour l’autoriser\u00A0: réglages d’Android &gt; Applications &gt; Padpermi &gt; Autorisations &gt; Position.</string>
+    <string name="nearby_denied">La position n’est pas autorisée\u00A0: tu peux toujours chercher un arrêt par son nom ci-dessus. Pour l’autoriser\u00A0: réglages d’Android &gt; Applications &gt; Dirty Hurry &gt; Autorisations &gt; Position.</string>
     <string name="nearby_open_settings">Ouvrir les réglages</string>
     <string name="nearby_location_off">La localisation est éteinte sur ce téléphone. Active-la dans les réglages rapides d’Android, puis réessaie.</string>
     <string name="nearby_no_position">Le téléphone n’a pas trouvé sa position. Approche-toi d’une fenêtre ou sors, puis réessaie.</string>
@@ -238,9 +238,9 @@
     <string name="notif_trip_late_text">%1$s en retard de %2$d\u00A0min · départ %3$s</string>
     <string name="notif_trip_cancelled_text">%1$s supprimé</string>
     <string name="notif_trip_cancelled_text_feminine">%1$s supprimée</string>
-    <string name="notif_enabled_message">Padpermi te préviendra des retards de tes favoris.</string>
+    <string name="notif_enabled_message">Dirty Hurry te préviendra des retards de tes favoris.</string>
     <string name="notif_disabled_message">Notifications désactivées.</string>
-    <string name="notif_permission_refused">Android bloque les notifications de Padpermi. Autorise-les dans les réglages du téléphone.</string>
+    <string name="notif_permission_refused">Android bloque les notifications de Dirty Hurry. Autorise-les dans les réglages du téléphone.</string>
 
     <!-- Réglages et À propos -->
     <string name="settings_title">Réglages</string>
@@ -337,7 +337,7 @@
     <string name="export_transfer">Correspondance à %1$s\u00A0: %2$d\u00A0min</string>
     <string name="export_when">%1$s, %2$s → %3$s (%4$s)</string>
     <string name="export_times_note">Horaires au moment du partage, retards compris.</string>
-    <string name="export_sent_from">Envoyé depuis Padpermi</string>
+    <string name="export_sent_from">Envoyé depuis Dirty Hurry</string>
     <string name="calendar_your_trip">Ton voyage</string>
     <string name="calendar_departure">Départ le %1$s, %2$s</string>
     <string name="calendar_arrival">Arrivée à %1$s</string>

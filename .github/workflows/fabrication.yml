@@ -1,8 +1,8 @@
-# Padpermi — itinéraires sans voiture
+# Dirty Hurry — itinéraires sans voiture
 # Copyright (C) 2026 auborddulit
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Fabrication de Padpermi : la fabrication commune du kit graphisme (guide de style, § 13).
+# Fabrication de Dirty Hurry : la fabrication commune du kit graphisme (guide de style, § 13).
 # - Demande de fusion : essais + APK d'essai (artefact « apk-essai »), sans la vraie clé.
 # - Fusion dans main : APK signé, publié en vX.Y.N et sous « latest ».
 # La fabrication commune est désignée par son empreinte : un changement du kit n'arrive ici que par
@@ -31,8 +31,8 @@ jobs:
       contents: write # seul le travail « Publication » écrit, sans voir la clé
     uses: auborddulit/kit-graphisme-app/.github/workflows/fabriquer-apk.yml@eac2185ef9452ce5194568e952e6937c8c34c135 # kit, main du 18 décembre 2026
     with:
-      nom: Padpermi
-      fichier: Padpermi.apk
+      nom: Dirty Hurry
+      fichier: DirtyHurry.apk
       java: "21"
       essais: testDebugUnitTest lintDebug
       signature: |

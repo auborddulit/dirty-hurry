@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Padpermi — itinéraires sans voiture
+  Dirty Hurry — itinéraires sans voiture
   Copyright (C) 2026 auborddulit
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
@@ -17,13 +17,13 @@
     </queries>
 
     <application
-        android:name=".PadpermiApp"
+        android:name=".DirtyHurryApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Padpermi">
+        android:theme="@style/Theme.DirtyHurry">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -33,12 +33,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Recherche demandée par une autre application : padpermi://itineraire?gare=…&heure=…&sens=… -->
+            <!-- Recherche demandée par une autre application : dirtyhurry://itineraire?gare=…&heure=…&sens=… -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="padpermi" android:host="itineraire" />
+                <data android:scheme="dirtyhurry" android:host="itineraire" />
             </intent-filter>
         </activity>
 
