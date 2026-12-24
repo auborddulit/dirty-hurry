@@ -51,7 +51,7 @@ import io.github.auborddulit.kit.TitreSection
 import io.github.auborddulit.dirtyhurry.BuildConfig
 import io.github.auborddulit.dirtyhurry.R
 import io.github.auborddulit.dirtyhurry.motis.MotisConfig
-import io.github.auborddulit.dirtyhurry.ui.components.Mascot
+import io.github.auborddulit.dirtyhurry.ui.components.Insignia
 
 /** Écran « À propos », ouvert depuis les réglages (guide de style du kit, § 8). */
 @Composable
@@ -68,9 +68,9 @@ fun AProposScreen(onBack: () -> Unit, onChangelog: () -> Unit) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
         ) {
-            // 1. Mascotte, nom (façon guide : « Dirty » fin et gris, « Hurry » gras et en couleur d'accent) et signature.
+            // 1. Insigne, nom (façon guide : « Dirty » fin et gris, « Hurry » gras et en couleur d'accent) et signature.
             Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Mascot(64.dp)
+                Insignia(64.dp)
                 val start = stringResource(R.string.about_name_start)
                 val end = stringResource(R.string.about_name_end)
                 Text(

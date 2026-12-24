@@ -29,6 +29,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -567,5 +568,23 @@ class LotGraphiqueTest {
         afficherAccueilVide(ModeTheme.SOMBRE)
         compose.onNodeWithText("Aucun favori pour l’instant", useUnmergedTree = true).assertIsDisplayed()
         capture("81-accueil-vide-sombre")
+    }
+
+    @Test
+    fun `l'accueil vide a police 200 % garde son en-tete et mene aux arrets`() {
+        RuntimeEnvironment.setFontScale(2f)
+        afficherAccueilVide(ModeTheme.CLAIR)
+        compose.onNodeWithContentDescription("Dirty Hurry").assertIsDisplayed()
+        capture("82-accueil-vide-200")
+        compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
+        compose.onNode(hasText("Trouver un arrêt") and hasClickAction()).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w844dp-h390dp-land-xxhdpi")
+    fun `l'accueil vide en paysage garde son en-tete`() {
+        afficherAccueilVide(ModeTheme.CLAIR)
+        compose.onNodeWithContentDescription("Dirty Hurry").assertIsDisplayed()
+        capture("83-accueil-vide-paysage")
     }
 }

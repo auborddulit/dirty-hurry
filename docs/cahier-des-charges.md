@@ -13,7 +13,7 @@ Signature : « Le plein, c'est pour les autres. »
 | Nom | Padpermi, en un mot |
 | Public | Usage personnel d'abord, publication ensuite |
 | Plateforme | Android uniquement |
-| Mascotte | Épingle de carte qui marche, dessinée au trait |
+| Logo | Insigne d'inspecteur, dessiné au trait : une plaque, une horloge et une étoile |
 | Licence du code | AGPL-3.0 ou ultérieure |
 | Licence du logo | Creative Commons BY-SA 4.0 |
 | Titulaire des droits | auborddulit |
@@ -61,7 +61,7 @@ L'app compte douze écrans, organisés autour de trois onglets en bas : Favoris,
 | Prochains départs d'un arrêt | Passages à venir (l'heure toujours à gauche, avec l'heure prévue barrée dessous en cas de retard ; à droite, « dans 22 min » en gras à moins d'une heure, puis l'état dessous ; au-delà d'une heure, l'état seul), voie ou quai quand le réseau l'annonce, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris ou le retirer par l'étoile de l'en-tête (pleine si l'arrêt est en favori, en contour sinon) |
 | Carte des arrêts proches | Position de l'utilisateur, arrêts alentour, fiche de l'arrêt sélectionné | Sélectionner un arrêt ; voir ses départs |
 | Réglages | Dans l'ordre du guide de style du kit : notifications, apparence (thème, puis couleur d'accent), langue, « L'appli » (une seule ligne « À propos »), puis en petit « Padpermi version · AGPL-3.0 » | Changer chaque réglage ; ouvrir « À propos » |
-| À propos | Écran à part, qui défile : mascotte, nom (« Pad » fin et gris, « permi » gras en couleur d'accent, police Outfit) et signature ; version et « Quoi de neuf » ; « Ce que l'appli envoie sur Internet » (serveur de calcul Transitous, fond de carte OpenFreeMap, « Rien d'autre ») ; licence, code source (avec l'adresse `github.com/auborddulit/padpermi` en petit sous le titre, puisque la touche ne fait rien sans navigateur), auteur (« © 2026 auborddulit »), bibliothèques avec leur licence (liste dépliable, annoncée « ouverte » ou « fermée » par le lecteur d'écran) ; crédits (données, carte, logo et mascotte, police Outfit) | Ouvrir « Quoi de neuf » ; ouvrir le code source ; déplier les bibliothèques ; retour aux réglages |
+| À propos | Écran à part, qui défile : insigne complet, nom (« Dirty » fin et gris, « Hurry » gras en couleur d'accent, police Outfit) et signature ; version et « Quoi de neuf » ; « Ce que l'appli envoie sur Internet » (serveur de calcul Transitous, fond de carte OpenFreeMap, « Rien d'autre ») ; licence, code source (avec l'adresse `github.com/auborddulit/padpermi` en petit sous le titre, puisque la touche ne fait rien sans navigateur), auteur (« © 2026 auborddulit »), bibliothèques avec leur licence (liste dépliable, annoncée « ouverte » ou « fermée » par le lecteur d'écran) ; crédits (données, carte, logo, police Outfit) | Ouvrir « Quoi de neuf » ; ouvrir le code source ; déplier les bibliothèques ; retour aux réglages |
 | Quoi de neuf | Le journal des changements, version par version, dans la langue de l'app | Retour à « À propos » |
 
 ### Recherche demandée par une autre application
@@ -115,8 +115,8 @@ Le lien n'est envoyé qu'à The French Tchou, qui ouvre le billet ou, à défaut
 
 ### États à prévoir sur chaque écran
 
-- Chargement : un bandeau « Recherche en cours… » où la mascotte marche sur place, suivi de silhouettes grises de la liste attendue qui battent lentement. Les données arrivent par un fondu court. Ces animations restent discrètes et se figent quand le téléphone est réglé pour supprimer les animations.
-- Liste vide, avec une phrase et la mascotte. L'accueil sans aucun favori en dit plus : sous la mascotte, le titre « Aucun favori pour l'instant », une phrase qui dit ce que l'accueil montrera (« Tes trajets et arrêts enregistrés s'affichent ici, avec leurs prochains départs. »), une ligne avec une étoile qui dit comment enregistrer (l'étoile en haut d'un arrêt ou d'un trajet), et un bouton tonal « Trouver un arrêt » qui ouvre l'onglet Départs. Le bouton flottant « Nouvel itinéraire » reste le seul bouton plein.
+- Chargement : un bandeau « Recherche en cours… » où la grande aiguille de l'insigne simplifié tourne (un tour en deux secondes ; l'insigne ne bouge pas), suivi de silhouettes grises de la liste attendue qui battent lentement. Les données arrivent par un fondu court. Ces animations restent discrètes et se figent quand le téléphone est réglé pour supprimer les animations.
+- Liste vide, avec une phrase et l'insigne complet, en gris. L'accueil sans aucun favori en dit plus : sous l'insigne, le titre « Aucun favori pour l'instant », une phrase qui dit ce que l'accueil montrera (« Tes trajets et arrêts enregistrés s'affichent ici, avec leurs prochains départs. »), une ligne avec une étoile qui dit comment enregistrer (l'étoile en haut d'un arrêt ou d'un trajet), et un bouton tonal « Trouver un arrêt » qui ouvre l'onglet Départs. Le bouton flottant « Nouvel itinéraire » reste le seul bouton plein.
 - Erreur, avec un message qui en dit la cause et un bouton « Réessayer » : « Pas de connexion » quand le téléphone n'a pas de réseau, « Le serveur d'horaires ne répond pas » quand il en a mais que le serveur ne répond pas (ou répond par une erreur). Une date hors des horaires connus du serveur (par exemple dans un an) affiche « Aucun horaire connu pour cette date. », avec « Modifier cette recherche » à la place de « Réessayer », qui ne changerait rien.
 - Fond de carte qui ne se charge pas : un encadré « Le fond de carte n'a pas pu se charger. » sur la carte.
 - Police agrandie (réglage du téléphone, jusqu'à 200 %) et paysage : aucun texte rogné ; les cases grandissent avec le texte, et chaque message d'erreur défile pour que son bouton reste atteignable. À taille normale, l'apparence ne change pas.
@@ -195,7 +195,7 @@ Anciens accents (avant le ticket n° 55) : Ocre et Prune sont gardés, dans leur
 - **Accent plein** : réservé à l'action principale de l'écran (bouton « Chercher », bouton flottant) et aux éléments actifs (interrupteurs, choix des réglages).
 - **Fond doux de l'accent** (`accentDoux` du kit) : éléments sélectionnés, onglet actif, encadrés d'alerte, trajet conseillé. Le texte y garde la couleur du texte de l'écran, plus contrastée que le texte assorti du kit.
 - **États** : seul le rouge d'erreur du kit (`#B3261E` en clair, `#F2B8B5` en sombre) a un sens, pour le retard, la suppression et l'alerte. « À l'heure » s'écrit dans la couleur du texte, « Théorique » en gris (texte secondaire). L'état est toujours écrit en toutes lettres.
-- **Bandeau « Recherche en cours… »** : fond de la couleur du texte ; la mascotte et le texte y prennent la couleur du fond.
+- **Bandeau « Recherche en cours… »** : fond d'accent doux, coins de 16 dp ; l'insigne et le texte y prennent la couleur du texte (décision du propriétaire, 24 décembre 2026, ticket n° 85 ; avant, bandeau foncé).
 - **Thème** : Système, Clair ou Sombre, dans cet ordre, dans les réglages.
 
 ### Réglages « Apparence »
@@ -211,7 +211,7 @@ Une carte « Apparence » en tête des réglages, par le composant commun du kit
 - Numéro de ligne dans une pastille foncée à coins de 6 ; modes sans numéro (navette, tram) dans une pastille à contour.
 - Zones tactiles d'au moins 48 sur 48, même quand l'élément visible est plus petit, comme un lien souligné.
 - Étiquettes (« Le plus rapide », « Voie 2 ») à coins arrondis de rayon fixe : à grande police, sur deux lignes, le texte garde sa marge.
-- Police du téléphone pour les textes, aux tailles Material 3 d'origine (pas encore celles du kit) ; Outfit (venue avec le kit) sert au nom « Padpermi » de l'en-tête d'accueil et de « À propos » : « Pad » fin et gris, « permi » gras et en couleur d'accent. En-tête d'accueil : mascotte à l'encre, nom (annoncé « Padpermi », comme titre), roue des réglages dans un rond gris de 48 dp.
+- Police du téléphone pour les textes, aux tailles Material 3 d'origine (pas encore celles du kit) ; Outfit (venue avec le kit) sert au nom « Dirty Hurry » de l'en-tête d'accueil et de « À propos » : « Dirty » fin et gris, « Hurry » gras et en couleur d'accent. En-tête d'accueil : insigne simplifié à l'encre, nom (annoncé « Dirty Hurry », comme titre), roue des réglages dans un rond gris de 48 dp.
 
 ### Ton
 
@@ -221,7 +221,9 @@ L'humour est discret : une phrase par écran au plus, jamais dans un message d'e
 
 ### Icône
 
-Mascotte foncée sur fond ocre `#E8B02E` pour l'icône publiée, avec un calque monochrome pour les icônes à thème d'Android. L'icône ne change pas avec l'accent choisi dans l'app.
+Insigne complet foncé sur fond ocre `#E8B02E` pour l'icône publiée, avec un calque monochrome pour les icônes à thème d'Android. L'icône ne change pas avec l'accent choisi dans l'app.
+
+L'insigne a deux dessins (maquettes dans `docs/maquettes/dirty-hurry/`, règles dans `docs/identite/`) : **complet** (plaque, horloge à quatre repères, deux aiguilles, étoile) pour l'icône, « À propos » et les listes vides ; **simplifié** (plaque, horloge et aiguilles) pour l'en-tête d'accueil, l'icône de notification et le bandeau d'attente.
 
 ## Choix techniques
 
@@ -270,11 +272,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Licence, mentions et vie privée
 
-Le code est publié sous AGPL-3.0 ou ultérieure, le logo et la mascotte sous Creative Commons BY-SA 4.0, au nom de auborddulit.
+Le code est publié sous AGPL-3.0 ou ultérieure, le logo sous Creative Commons BY-SA 4.0, au nom de auborddulit.
 
 - Le dépôt contient un fichier `LICENSE` avec le texte officiel de l'AGPL-3.0.
 - Toute bibliothèque ajoutée doit avoir une licence compatible avec l'AGPL-3.0 ; la liste figure dans l'écran « À propos », avec la licence de chacune.
-- L'écran « À propos » affiche la version (et « Quoi de neuf »), ce que l'app envoie sur Internet (en trois blocs, d'après le tableau ci-dessous), la licence, l'auteur, un lien vers le code source, les bibliothèques et les crédits (données avec leur licence, fond de carte, logo et mascotte, police Outfit).
+- L'écran « À propos » affiche la version (et « Quoi de neuf »), ce que l'app envoie sur Internet (en trois blocs, d'après le tableau ci-dessous), la licence, l'auteur, un lien vers le code source, les bibliothèques et les crédits (données avec leur licence, fond de carte, logo, police Outfit).
 - Les marques liO, SNCF et celles des réseaux urbains n'apparaissent ni dans le nom, ni dans l'icône, ni dans les visuels de présentation. Elles ne servent qu'à désigner les réseaux dans les résultats.
 - Le nom Padpermi n'a fait l'objet d'aucune recherche de marque professionnelle ; une vérification sur la base de l'INPI reste à faire avant publication.
 

@@ -150,7 +150,7 @@ class ParcoursTest {
     @Test
     fun `parcours complet, de la recherche aux favoris`() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            // Accueil vide : la mascotte et une phrase guident l'utilisateur.
+            // Accueil vide : l'insigne et une phrase guident l'utilisateur.
             waitForText("Mes favoris")
             compose.onNodeWithText("Aucun favori", substring = true, useUnmergedTree = true).assertIsDisplayed()
             capture("01-favoris-vide")
