@@ -345,7 +345,7 @@ class ParcoursTest {
             compose.onNodeWithText("Vas-y, fais-moi voyager.", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("AGPL-3.0 ou ultérieure", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("© 2026 auborddulit", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("github.com/auborddulit/padpermi", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("github.com/auborddulit/dirty-hurry", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Au serveur de calcul Transitous", useUnmergedTree = true).assertExists()
             capture("10a-a-propos")
             compose.onNodeWithText("Bibliothèques", useUnmergedTree = true).performScrollTo().performClick()
