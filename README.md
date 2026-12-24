@@ -16,7 +16,7 @@ La liste des changements est dans [CHANGELOG.md](CHANGELOG.md).
 |---|---|
 | [Cahier des charges](docs/cahier-des-charges.md) | Périmètre, écrans, données, choix techniques, critères d'acceptation |
 | [Prototype](docs/prototype/index.html) | Les neuf écrans cliquables, avec des données d'exemple |
-| [Identité visuelle](docs/identite/) | Logo, mascotte, icônes et règles d'usage |
+| [Identité visuelle](docs/identite/) | Logo, icônes et règles d'usage |
 | [Prompt initial](docs/PROMPT-INITIAL.md) | La demande de construction de la version 1, pour Claude Code |
 | [Prompts de maintenance](docs/PROMPTS-MAINTENANCE.md) | Les demandes types pour faire vivre l'app, par tickets |
 | [Contribuer](CONTRIBUTING.md) | L'esprit du projet, sa direction et les règles de contribution |
@@ -30,5 +30,5 @@ Padpermi est un projet indépendant, sans lien avec la Région Occitanie, liO ou
 
 ## Licence
 
-Code : AGPL-3.0 ou ultérieure. Logo et mascotte : Creative Commons BY-SA 4.0.
+Code : AGPL-3.0 ou ultérieure. Logo : Creative Commons BY-SA 4.0.
 Copyright (C) 2026 auborddulit.
