@@ -1,16 +1,16 @@
-# Padpermi — cahier des charges
+# Dirty Hurry — cahier des charges
 
 13 décembre 2026 · auborddulit
 
 ## Présentation
 
-Padpermi est une application Android libre qui calcule des itinéraires sans voiture en Occitanie et affiche les prochains départs en temps réel. Elle réunit les cars liO, les trains SNCF et les réseaux urbains dans une seule interface, sans publicité, sans compte et sans pistage.
+Dirty Hurry est une application Android libre qui calcule des itinéraires sans voiture en Occitanie et affiche les prochains départs en temps réel. Elle réunit les cars liO, les trains SNCF et les réseaux urbains dans une seule interface, sans publicité, sans compte et sans pistage.
 
-Signature : « Le plein, c'est pour les autres. »
+Signature : « Vas-y, fais-moi voyager. »
 
 | Décision | Choix arrêté |
 | --- | --- |
-| Nom | Padpermi, en un mot |
+| Nom | Dirty Hurry, en deux mots |
 | Public | Usage personnel d'abord, publication ensuite |
 | Plateforme | Android uniquement |
 | Logo | Insigne d'inspecteur, dessiné au trait : une plaque, une horloge et une étoile |
@@ -35,13 +35,13 @@ La version 1 couvre six fonctions ; d'autres sont remises à plus tard.
 | Arrêts autour de moi | Oui | Liste des arrêts proches par géolocalisation, et carte de ces arrêts. |
 | Carte d'un trajet | Oui | Tracé du trajet et de ses correspondances sur une carte. |
 | Notifications | Oui | Alerte en cas de retard ou de suppression sur un favori. |
-| Recherche demandée par une autre application | Oui | The French Tchou (billets de train) ouvre Padpermi sur une recherche déjà remplie avec une gare et une heure. Les deux applications se parlent par un lien, sur le téléphone ; aucun serveur, aucun compte (ticket n° 13). |
-| Voir son billet de train | Oui | Dans le détail d'un trajet favori, « Voir mon billet » ouvre The French Tchou sur le billet du train. Lien sur le téléphone ; Padpermi ne lit aucun billet (ticket n° 14, décision du propriétaire). |
+| Recherche demandée par une autre application | Oui | The French Tchou (billets de train) ouvre Dirty Hurry sur une recherche déjà remplie avec une gare et une heure. Les deux applications se parlent par un lien, sur le téléphone ; aucun serveur, aucun compte (ticket n° 13). |
+| Voir son billet de train | Oui | Dans le détail d'un trajet favori, « Voir mon billet » ouvre The French Tchou sur le billet du train. Lien sur le téléphone ; Dirty Hurry ne lit aucun billet (ticket n° 14, décision du propriétaire). |
 | Carte des cars en direct | Plus tard | Position des véhicules liO. Le flux existe, mais le serveur de calcul ne le traite pas. |
 | Widget d'écran d'accueil | Plus tard | Prochains départs d'un arrêt favori. |
 | Choisir un lieu sur la carte | Plus tard | Appui long : « Partir d'ici », « Aller ici » (ticket n° 10). |
 | Trajet en cours sur l'écran verrouillé | Plus tard | Prochaine étape visible sans déverrouiller (ticket n° 11). |
-| Achat de billets | Hors projet | Padpermi informe, il ne vend rien. |
+| Achat de billets | Hors projet | Dirty Hurry informe, il ne vend rien. |
 
 Réseaux couverts : cars liO, trains SNCF (TER, Intercités, TGV) et réseaux urbains des villes de correspondance, à commencer par Montpellier (TaM). La voiture n'est proposée dans aucun itinéraire.
 
@@ -60,8 +60,8 @@ L'app compte douze écrans, organisés autour de trois onglets en bas : Favoris,
 | Départs | Champ « Arrêt ou gare », arrêts autour de moi avec distance et lignes | Chercher un arrêt ; ouvrir la carte ; ouvrir un arrêt |
 | Prochains départs d'un arrêt | Passages à venir (l'heure toujours à gauche, avec l'heure prévue barrée dessous en cas de retard ; à droite, « dans 22 min » en gras à moins d'une heure, puis l'état dessous ; au-delà d'une heure, l'état seul), voie ou quai quand le réseau l'annonce, filtre par ligne, perturbations | Filtrer par ligne ; ajouter l'arrêt aux favoris ou le retirer par l'étoile de l'en-tête (pleine si l'arrêt est en favori, en contour sinon) |
 | Carte des arrêts proches | Position de l'utilisateur, arrêts alentour, fiche de l'arrêt sélectionné | Sélectionner un arrêt ; voir ses départs |
-| Réglages | Dans l'ordre du guide de style du kit : notifications, apparence (thème, puis couleur d'accent), langue, « L'appli » (une seule ligne « À propos »), puis en petit « Padpermi version · AGPL-3.0 » | Changer chaque réglage ; ouvrir « À propos » |
-| À propos | Écran à part, qui défile : insigne complet, nom (« Dirty » fin et gris, « Hurry » gras en couleur d'accent, police Outfit) et signature ; version et « Quoi de neuf » ; « Ce que l'appli envoie sur Internet » (serveur de calcul Transitous, fond de carte OpenFreeMap, « Rien d'autre ») ; licence, code source (avec l'adresse `github.com/auborddulit/padpermi` en petit sous le titre, puisque la touche ne fait rien sans navigateur), auteur (« © 2026 auborddulit »), bibliothèques avec leur licence (liste dépliable, annoncée « ouverte » ou « fermée » par le lecteur d'écran) ; crédits (données, carte, logo, police Outfit) | Ouvrir « Quoi de neuf » ; ouvrir le code source ; déplier les bibliothèques ; retour aux réglages |
+| Réglages | Dans l'ordre du guide de style du kit : notifications, apparence (thème, puis couleur d'accent), langue, « L'appli » (une seule ligne « À propos »), puis en petit « Dirty Hurry version · AGPL-3.0 » | Changer chaque réglage ; ouvrir « À propos » |
+| À propos | Écran à part, qui défile : insigne complet, nom (« Dirty » fin et gris, « Hurry » gras en couleur d'accent, police Outfit) et signature ; version et « Quoi de neuf » ; « Ce que l'appli envoie sur Internet » (serveur de calcul Transitous, fond de carte OpenFreeMap, « Rien d'autre ») ; licence, code source (avec l'adresse `github.com/auborddulit/dirty-hurry` en petit sous le titre, puisque la touche ne fait rien sans navigateur), auteur (« © 2026 auborddulit »), bibliothèques avec leur licence (liste dépliable, annoncée « ouverte » ou « fermée » par le lecteur d'écran) ; crédits (données, carte, logo, police Outfit) | Ouvrir « Quoi de neuf » ; ouvrir le code source ; déplier les bibliothèques ; retour aux réglages |
 | Quoi de neuf | Le journal des changements, version par version, dans la langue de l'app | Retour à « À propos » |
 
 ### Recherche demandée par une autre application
@@ -84,7 +84,7 @@ L'ancien lien, `padpermi://itineraire…`, reste accepté le temps de la transit
 - **Deux fois la même gare** : quand `de` et `a` portent le même nom (comparés comme pour reconnaître une gare : sans majuscules, accents, tirets, ni « St » pour « Saint »), seul le départ est rempli. L'arrivée reste à choisir, le curseur y est placé, et rien n'est cherché avant ce choix (ticket n° 30).
 - **Choix de la date** : le calendrier s'ouvre sur le jour affiché. Si ce jour sort des années que le calendrier connaît, il s'ouvre sur aujourd'hui au lieu de faire planter l'app (ticket n° 30).
 - **Heure déjà passée** (avant l'heure actuelle à Paris, même d'une minute) : l'écran s'ouvre rempli comme d'habitude, mais un encadré dit « Cette heure est déjà passée : il est 08:47. Rien n'a encore été cherché. » avec un bouton « Partir maintenant ». La recherche ne part jamais seule tant que l'heure est passée, même si les deux lieux sont choisis (une ou deux gares). « Partir maintenant » met « Partir » et « Maintenant », fait disparaître l'encadré, et la recherche part dès que les deux lieux sont choisis. « Chercher » reste utilisable et cherche à l'heure affichée. Si l'heure est changée à la main pour une heure à venir, l'encadré disparaît et la recherche ne part pas seule : c'est « Chercher » qui la lance (ticket n° 24).
-- **Gare inconnue** : quand le serveur ne renvoie aucun arrêt pour le nom d'une gare du lien, un encadré dit « Padpermi ne trouve pas la gare « … » demandée par The French Tchou. Corrigez le nom dans « Départ » (ou « Arrivée ») ou choisissez un arrêt proche : l'heure reste remplie. » Le nom reçu reste dans le champ, où le curseur est placé ; rien n'est cherché tant que la gare n'est pas choisie. Dès que le nom est modifié, les propositions habituelles reviennent et l'encadré disparaît (ticket n° 24).
+- **Gare inconnue** : quand le serveur ne renvoie aucun arrêt pour le nom d'une gare du lien, un encadré dit « Dirty Hurry ne trouve pas la gare « … » demandée par The French Tchou. Corrigez le nom dans « Départ » (ou « Arrivée ») ou choisissez un arrêt proche : l'heure reste remplie. » Le nom reçu reste dans le champ, où le curseur est placé ; rien n'est cherché tant que la gare n'est pas choisie. Dès que le nom est modifié, les propositions habituelles reviennent et l'encadré disparaît (ticket n° 24).
 
 ### Billet dans The French Tchou
 
@@ -99,10 +99,10 @@ Le lien est `tchou://billet?date=…&de=…&a=…&heure=…`, convenu avec l'aut
 | Élément | Valeur |
 | --- | --- |
 | `date` | Jour du départ du train, à l'heure de Paris (`2026-12-20`) |
-| `de`, `a` | Noms des gares de montée et de descente, tels que Padpermi les affiche. C'est The French Tchou qui les rapproche de ceux du billet |
+| `de`, `a` | Noms des gares de montée et de descente, tels que Dirty Hurry les affiche. C'est The French Tchou qui les rapproche de ceux du billet |
 | `heure` | Heure de départ **prévue** (pas l'heure retardée), à l'heure de Paris (`08:12`) |
 
-Le lien n'est envoyé qu'à The French Tchou, qui ouvre le billet ou, à défaut, sa liste de voyages. Padpermi ne reçoit rien en retour.
+Le lien n'est envoyé qu'à The French Tchou, qui ouvre le billet ou, à défaut, sa liste de voyages. Dirty Hurry ne reçoit rien en retour.
 
 ### Règles d'affichage du temps réel
 
@@ -183,7 +183,7 @@ La couleur d'accent est choisie par l'utilisateur : « Système » (la couleur d
 | Ocre (par défaut) | `#8A6400` | `#E8B02E` |
 | Vert | `#2E7D32` | `#8FD694` |
 
-**Accent par défaut : Ocre**, et non « Système » comme le veut le guide du kit : c'est la couleur de l'identité de Padpermi et de son icône (décision du propriétaire, 18 décembre 2026).
+**Accent par défaut : Ocre**, et non « Système » comme le veut le guide du kit : c'est la couleur de l'identité de Dirty Hurry et de son icône (décision du propriétaire, 18 décembre 2026).
 
 Anciens accents (avant le ticket n° 55) : Ocre et Prune sont gardés, dans leur nouvelle teinte ; Sauge, Terracotta, Ardoise et Argile deviennent « Système ». Le thème et l'accent déjà choisis sont convertis au premier lancement, sans rien perdre des autres réglages ni des favoris.
 
@@ -200,7 +200,7 @@ Anciens accents (avant le ticket n° 55) : Ocre et Prune sont gardés, dans leur
 
 ### Réglages « Apparence »
 
-Une carte « Apparence » en tête des réglages, par le composant commun du kit (`SectionApparence`) : le thème (Système · Clair · Sombre), puis la couleur d'accent (« Système » puis les six accents). Un choix s'applique tout de suite. Les réglages suivent l'ordre du guide : notifications, apparence, langue, « L'appli » (ligne « À propos » qui ouvre l'écran à part), pied de page « Padpermi version · AGPL-3.0 ».
+Une carte « Apparence » en tête des réglages, par le composant commun du kit (`SectionApparence`) : le thème (Système · Clair · Sombre), puis la couleur d'accent (« Système » puis les six accents). Un choix s'applique tout de suite. Les réglages suivent l'ordre du guide : notifications, apparence, langue, « L'appli » (ligne « À propos » qui ouvre l'écran à part), pied de page « Dirty Hurry version · AGPL-3.0 ».
 
 ### Composants
 
@@ -215,7 +215,7 @@ Une carte « Apparence » en tête des réglages, par le composant commun du kit
 
 ### Ton
 
-Les textes français tutoient l'utilisateur, partout (règle commune du kit graphisme, § 9) : « Où vas-tu ? », « Vérifie ton réseau ». Quand une phrase aurait obligé à choisir un accord (« prévenu »), elle est tournée autrement (« Padpermi te préviendra… »). Les textes communs du kit tutoient déjà.
+Les textes français tutoient l'utilisateur, partout (règle commune du kit graphisme, § 9) : « Où vas-tu ? », « Vérifie ton réseau ». Quand une phrase aurait obligé à choisir un accord (« prévenu »), elle est tournée autrement (« Dirty Hurry te préviendra… »). Les textes communs du kit tutoient déjà.
 
 L'humour est discret : une phrase par écran au plus, jamais dans un message d'erreur ni une alerte. Phrases validées : « Voiture : option indisponible. C'est voulu. », « Aucune voiture n'a été utilisée pour cette recherche. », « Rien à régler côté moteur. »
 
@@ -278,7 +278,7 @@ Le code est publié sous AGPL-3.0 ou ultérieure, le logo sous Creative Commons 
 - Toute bibliothèque ajoutée doit avoir une licence compatible avec l'AGPL-3.0 ; la liste figure dans l'écran « À propos », avec la licence de chacune.
 - L'écran « À propos » affiche la version (et « Quoi de neuf »), ce que l'app envoie sur Internet (en trois blocs, d'après le tableau ci-dessous), la licence, l'auteur, un lien vers le code source, les bibliothèques et les crédits (données avec leur licence, fond de carte, logo, police Outfit).
 - Les marques liO, SNCF et celles des réseaux urbains n'apparaissent ni dans le nom, ni dans l'icône, ni dans les visuels de présentation. Elles ne servent qu'à désigner les réseaux dans les résultats.
-- Le nom Padpermi n'a fait l'objet d'aucune recherche de marque professionnelle ; une vérification sur la base de l'INPI reste à faire avant publication.
+- Le nom Dirty Hurry n'a fait l'objet d'aucune recherche de marque professionnelle ; une vérification sur la base de l'INPI reste à faire avant publication.
 
 ### Vie privée
 
@@ -292,8 +292,8 @@ Le code est publié sous AGPL-3.0 ou ultérieure, le logo sous Creative Commons 
 | Zone affichée sur une carte | Envoyée à OpenFreeMap, fournisseur du fond de carte (second serveur, distinct du serveur de calcul) : il voit le quartier affiché, pas les coordonnées exactes ; sur « Autour de moi » la carte est centrée sur la position | Afficher la carte |
 | Position du téléphone | Envoyée au serveur de calcul dans deux cas seulement : à l'ouverture de « Autour de moi », et quand « Ma position » est choisie comme départ ou arrivée d'une recherche (y compris en touchant un lieu enregistré à l'accueil, ou « Chercher à nouveau » d'un trajet favori parti de « Ma position », ce que l'écran annonce). Pour un trajet depuis « Ma position », elle est aussi renvoyée au même serveur pour connaître la commune du départ, à l'ouverture du détail et à chaque « Mettre à jour » | Trouver les arrêts proches ; calculer un trajet depuis ou vers l'endroit où l'on est |
 | Position pendant un trajet | Reste sur le téléphone ; lue toutes les vingt secondes, seulement quand le détail ou la carte d'un trajet en cours est à l'écran et que l'autorisation est déjà donnée | Afficher « Tu es ici » sur la frise et sur la carte |
-| Gare et heure reçues d'une autre application (The French Tchou) | Le nom de la gare (ou des deux gares) est envoyé au serveur de calcul pour retrouver l'arrêt ; la recherche part ensuite comme n'importe quelle autre. Rien d'autre du billet n'arrive dans Padpermi, et Padpermi ne renvoie rien | Remplir la recherche à la place de l'utilisateur |
-| Date, gares de montée et de descente, heure de départ prévue d'un train d'un trajet favori | Remises à The French Tchou, sur le téléphone, seulement quand on touche « Voir mon billet ». Aucun envoi sur Internet par Padpermi, qui ne lit aucun billet et ne reçoit rien en retour | Ouvrir le bon billet |
+| Gare et heure reçues d'une autre application (The French Tchou) | Le nom de la gare (ou des deux gares) est envoyé au serveur de calcul pour retrouver l'arrêt ; la recherche part ensuite comme n'importe quelle autre. Rien d'autre du billet n'arrive dans Dirty Hurry, et Dirty Hurry ne renvoie rien | Remplir la recherche à la place de l'utilisateur |
+| Date, gares de montée et de descente, heure de départ prévue d'un train d'un trajet favori | Remises à The French Tchou, sur le téléphone, seulement quand on touche « Voir mon billet ». Aucun envoi sur Internet par Dirty Hurry, qui ne lit aucun billet et ne reçoit rien en retour | Ouvrir le bon billet |
 | Lieux enregistrés | Restent sur le téléphone | Retrouver ses adresses par leur nom |
 | Trajet partagé ou mis au calendrier | Remis à l'application choisie par l'utilisateur (messagerie, agenda) ; l'app n'a pas accès à l'agenda | Partager ou noter un trajet |
 | Dernière position connue du téléphone | Reste sur le téléphone ; lue seulement si l'autorisation de position a déjà été donnée | Classer les suggestions de recherche par proximité |
@@ -303,7 +303,7 @@ L'autorisation de localisation n'est demandée qu'au premier usage de « Autour 
 
 ## Diffusion et langues
 
-La version 1 est distribuée en fichier APK sur la page « Releases » du dépôt GitHub `auborddulit/padpermi`, à créer.
+La version 1 est distribuée en fichier APK sur la page « Releases » du dépôt GitHub `auborddulit/dirty-hurry`.
 
 - Chaque version publiée porte un numéro (0.1, 0.2…) et une courte liste des changements, en français et en anglais.
 - L'APK est signé avec une clé unique et stable, conservée hors du dépôt dans les secrets GitHub. Sans cela, une mise à jour refuse de s'installer par-dessus la précédente.

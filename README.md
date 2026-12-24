@@ -1,14 +1,14 @@
-# Padpermi
+# Dirty Hurry
 
 Itinéraires sans voiture en Occitanie : cars liO, trains SNCF et réseaux urbains, avec le temps réel. Application Android libre, sans publicité, sans compte et sans pistage.
 
-*Le plein, c'est pour les autres.*
+*Vas-y, fais-moi voyager.*
 
 ## État du projet
 
 La version 0.1 couvre tout le périmètre de la version 1 : favoris, calcul d'itinéraire, prochains départs, arrêts autour de soi, cartes, notifications de retard, réglages, en français et en anglais. Elle reste à éprouver sur de vrais téléphones.
 
-**Installer l'application :** depuis le téléphone Android, ouvrir la [dernière version](https://github.com/auborddulit/padpermi/releases/latest), télécharger `Padpermi.apk`, puis l'ouvrir et accepter l'installation.
+**Installer l'application :** depuis le téléphone Android, ouvrir la [dernière version](https://github.com/auborddulit/dirty-hurry/releases/latest), télécharger `DirtyHurry.apk`, puis l'ouvrir et accepter l'installation.
 
 La liste des changements est dans [CHANGELOG.md](CHANGELOG.md).
 
@@ -26,7 +26,7 @@ La liste des changements est dans [CHANGELOG.md](CHANGELOG.md).
 
 Les horaires et le temps réel viennent des données ouvertes de la Région Occitanie (liO), de SNCF Voyageurs et des réseaux urbains, sous licence ODbL, via le service communautaire [Transitous](https://transitous.org).
 
-Padpermi est un projet indépendant, sans lien avec la Région Occitanie, liO ou la SNCF.
+Dirty Hurry est un projet indépendant, sans lien avec la Région Occitanie, liO ou la SNCF.
 
 ## Licence
 
