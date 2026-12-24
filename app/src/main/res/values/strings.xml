@@ -271,7 +271,7 @@
     <string name="about_author">Author</string>
     <string name="about_author_value" translatable="false">© 2026 auborddulit</string>
     <string name="about_source">Source code</string>
-    <string name="about_source_value" translatable="false">github.com/auborddulit/padpermi</string>
+    <string name="about_source_value" translatable="false">github.com/auborddulit/dirty-hurry</string>
     <string name="about_libraries">Libraries</string>
     <string name="about_libraries_open">Open</string>
     <string name="about_libraries_closed">Closed</string>

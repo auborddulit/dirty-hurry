@@ -1,6 +1,6 @@
 ---
 name: Ticket
-about: Décrire un besoin ou un défaut de Padpermi
+about: Décrire un besoin ou un défaut de Dirty Hurry
 title: ""
 labels: ""
 assignees: ""

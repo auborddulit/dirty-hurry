@@ -1,10 +1,10 @@
 # Prompt initial pour Claude Code
 
-À coller tel quel dans une nouvelle session Claude Code ouverte sur le dépôt `auborddulit/padpermi`.
+À coller tel quel dans une nouvelle session Claude Code ouverte sur le dépôt `auborddulit/dirty-hurry`.
 
 ---
 
-Construis la version 1 complète de Padpermi, en une seule fois.
+Construis la version 1 complète de Dirty Hurry, en une seule fois.
 
 Commence par lire `CLAUDE.md`, puis `docs/cahier-des-charges.md` en entier, puis ouvre `docs/prototype/index.html` et `docs/identite/REGLES-D-USAGE.md`. Ces fichiers définissent tout : le périmètre, les neuf écrans, les règles d'affichage, l'identité, les choix techniques et les critères d'acceptation. Le dépôt ne contient encore aucun code.
 

@@ -11,7 +11,7 @@ package io.github.auborddulit.dirtyhurry.motis
 object MotisConfig {
     const val BASE_URL = "https://api.transitous.org"
 
-    const val SOURCE_URL = "https://github.com/auborddulit/padpermi"
+    const val SOURCE_URL = "https://github.com/auborddulit/dirty-hurry"
 
     /** Transitous demande à chaque application de s'identifier. */
     fun userAgent(version: String): String = "DirtyHurry/$version (+$SOURCE_URL)"

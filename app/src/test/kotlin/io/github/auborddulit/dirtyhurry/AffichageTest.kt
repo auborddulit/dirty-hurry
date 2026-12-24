@@ -369,7 +369,7 @@ class AffichageTest {
         capture("58c-a-propos-haut-200")
         compose.onNodeWithText("Au serveur de calcul Transitous", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rien d’autre", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("github.com/auborddulit/padpermi", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("github.com/auborddulit/dirty-hurry", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("© 2026 auborddulit", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         capture("58-a-propos-200")
 
