@@ -28,7 +28,8 @@ Depuis le ticket n° 55, les couleurs de l'app viennent du kit graphisme commun 
 |---|---|---|
 | Encre du logo (trait, texte) | Noir doux | `#1C1B1F` |
 | Blanc (fond clair, trait sur fond sombre) | Blanc pur | `#FFFFFF` |
-| Fond de l'icône publiée | Ocre | `#E8B02E` |
+| Fond de l'icône de l'app | Jaune | `#FFC21A` |
+| Fond du logo dans ce dossier | Ocre | `#E8B02E` |
 
 Dans l'app, l'accent est choisi par l'utilisateur : « Système » (la couleur du téléphone, Torrent sur Android 8 à 11), puis les six accents du kit. Accent par défaut : **Genêt**.
 
@@ -48,7 +49,7 @@ Règles pour l'accent (« façon Tchou », celles du kit) :
 - Tout accent garde un contraste d'au moins 4,5:1 avec le fond, avec les cartes et avec le texte posé dessus.
 - Le rouge d'erreur (retard, suppression, alerte) ne change jamais avec l'accent ; « à l'heure » n'a pas de couleur à lui.
 - Sur le bandeau « Recherche en cours… » (fond d'accent doux), l'insigne prend la couleur du texte du bandeau, jamais l'accent.
-- L'icône publiée dans les magasins d'applications reste en ocre `#E8B02E`, quel que soit l'accent choisi dans l'app. Dans l'en-tête d'accueil, l'insigne reste à l'encre (ou en clair en thème sombre) ; seul « Hurry » prend la couleur d'accent choisie. Dans les fichiers de ce dossier, « Hurry » est en ocre, la couleur d'origine.
+- L'icône de l'app est au trait encre sur fond jaune `#FFC21A` (guide du kit, § 2), quel que soit l'accent choisi dans l'app. Dans l'en-tête d'accueil, l'insigne reste à l'encre (ou en clair en thème sombre) ; seul « Hurry » prend la couleur d'accent choisie. Dans les fichiers de ce dossier, « Hurry » est en ocre, la couleur d'origine.
 - Anciens accents (Sauge, Terracotta, Ardoise, Argile) : retirés ; l'app qui les avait enregistrés passe sur « Système ».
 
 ## Fichiers
@@ -60,7 +61,7 @@ Règles pour l'accent (« façon Tchou », celles du kit) :
 | `dirty-hurry-insigne-clair.svg` | Insigne complet, pour fond sombre |
 | `dirty-hurry-insigne-simplifie.svg` | Insigne simplifié, à utiliser sous 48 px |
 | `dirty-hurry-nom.svg`, `dirty-hurry-nom-clair.svg` | Nom seul (lettres converties en tracés), pour fond clair et pour fond sombre |
-| `icone-app.svg`, `icone-app-512.png` | Icône de l'app (ocre) |
+| `icone-app.svg`, `icone-app-512.png` | Première icône de l'app (ocre), remplacée le 31 décembre 2026 |
 | `icone-app-sombre.svg` | Icône en version sombre |
 | `android-icone-premier-plan.svg` | Calque de premier plan de l'icône adaptative Android |
 | `android-icone-monochrome.svg` | Calque monochrome pour les icônes à thème d'Android |
@@ -72,7 +73,7 @@ Règles pour l'accent (« façon Tchou », celles du kit) :
 Le kit graphisme (`GUIDE-DE-STYLE.md`, § 2 « Icônes ») demande une version Arcticons de l'icône : l'insigne complet en trait blanc fin, sans aplat.
 
 - **Où** : `branding/arcticons/dirty_hurry.svg` (48 × 48, trait blanc `#FFFFFF` de 1 px, bouts et angles arrondis). C'est le dessin de référence de l'insigne, validé par le propriétaire le 24 décembre 2026 (`docs/maquettes/dirty-hurry/`).
-- **À quoi elle sert** : à être rangée au même endroit que celles des autres apps d'auborddulit et, plus tard, à être proposée au projet Arcticons. Elle ne remplace pas l'icône de l'app sur le téléphone (ocre, avec son calque monochrome).
+- **À quoi elle sert** : à être rangée au même endroit que celles des autres apps d'auborddulit et, plus tard, à être proposée au projet Arcticons. Depuis le 31 décembre 2026, l'icône de l'app en est tirée aussi, par `outils/icones.py` du kit : trait encre sur fond jaune, avec son calque monochrome.
 - **Licence** : Creative Commons BY-SA 4.0, comme le logo.
 - Ne pas redessiner ni « nettoyer » le tracé.
 

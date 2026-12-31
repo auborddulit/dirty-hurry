@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Dirty Hurry — itinéraires sans voiture
-  Copyright (C) 2026 auborddulit
-  SPDX-License-Identifier: AGPL-3.0-or-later
--->
+<!-- Fabriqué par kit-graphisme-app/outils/icones.py : ne pas modifier à la main. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/launcher_background" />
+    <background android:drawable="@color/icone_fond" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>

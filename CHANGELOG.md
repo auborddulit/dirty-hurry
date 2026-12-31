@@ -65,6 +65,7 @@
 - « À propos » devient un écran à part, ouvert par la ligne « À propos » des réglages : mascotte, nom et signature, version, « Quoi de neuf », ce que l'appli envoie sur Internet (le serveur de calcul Transitous, le fond de carte OpenFreeMap, rien d'autre), licence, code source, auteur, bibliothèques avec leur licence, et crédits. Les réglages passent dans l'ordre commun aux apps d'auborddulit : notifications, apparence, langue, « L'appli », avec « Padpermi version · AGPL-3.0 » en bas.
 - À propos : « Code source » affiche l'adresse du dépôt (github.com/auborddulit/padpermi) sous le titre ; la mention « © 2026 auborddulit » revient à la ligne « Auteur » ; le lecteur d'écran dit si la liste « Bibliothèques » est ouverte ou fermée.
 - Six nouvelles couleurs d'accent, inspirées du Conflent : Grenat, Abricot, Genêt, Sapin, Torrent et Gentiane. La couleur que tu avais choisie devient celle qui la remplace. Le jaune de départ, Ocre, devient Genêt.
+- Nouvelle icône : le même dessin au trait, sur fond jaune, dans le style commun à toutes mes applis.
 
 ### English
 - Padpermi is now called Dirty Hurry: “Go ahead, make my way.” For Android it is a different app: it installs next to Padpermi, and favourites and settings have to be set up again.
@@ -129,6 +130,7 @@
 - Search suggestions: only places in France are offered, sorted from nearest to farthest from your last known position. Sorting happens on the phone: the position is not sent.
 - “About” is now a screen of its own, opened from the “About” row in the settings: mascot, name and tagline, version, “What's new”, what the app sends over the Internet (the Transitous routing server, the OpenFreeMap map background, nothing else), licence, source code, author, libraries with their licences, and credits. The settings now follow the order shared by auborddulit's apps: notifications, appearance, language, “The app”, with “Padpermi version · AGPL-3.0” at the bottom.
 - Six new accent colours, inspired by the Conflent valley: Garnet, Apricot, Broom, Fir, Torrent and Gentian. The colour you had chosen becomes the one that replaces it. The starting yellow, Ochre, becomes Broom.
+- New icon: the same line drawing, on a yellow background, in the style shared by all my apps.
 
 ## 0.1 — 2026-12-14
 

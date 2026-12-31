@@ -5,7 +5,5 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <resources>
-    <!-- L'icône reste ocre quel que soit l'accent choisi dans l'app. -->
-    <color name="launcher_background">#E8B02E</color>
     <color name="window_background">#FFFFFF</color>
 </resources>
