@@ -21,7 +21,7 @@ import io.github.auborddulit.kit.ModeTheme
  */
 @Composable
 fun DirtyHurryTheme(
-    accent: Accent = Accent.OCRE,
+    accent: Accent = Accent.GENET,
     theme: ModeTheme = ModeTheme.SYSTEME,
     content: @Composable () -> Unit,
 ) {

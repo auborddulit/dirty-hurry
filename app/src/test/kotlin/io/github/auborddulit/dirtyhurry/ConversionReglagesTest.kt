@@ -96,10 +96,10 @@ class ConversionReglagesTest {
     @Test
     fun `chacun des six anciens accents est converti, sans rien perdre`() {
         val attendus = mapOf(
-            // Ocre est la valeur par défaut : l'ancienne version ne l'écrivait pas. On essaie les deux.
-            null to Accent.OCRE,
-            "OCRE" to Accent.OCRE,
-            "PRUNE" to Accent.PRUNE,
+            // Genêt (Ocre avant) est la valeur par défaut : l'ancienne version ne l'écrivait pas. On essaie les deux.
+            null to Accent.GENET,
+            "OCRE" to Accent.GENET,
+            "PRUNE" to Accent.GRENAT,
             "SAUGE" to Accent.SYSTEME,
             "TERRACOTTA" to Accent.SYSTEME,
             "ARDOISE" to Accent.SYSTEME,
@@ -108,6 +108,25 @@ class ConversionReglagesTest {
         attendus.forEach { (ancien, nouveau) ->
             setUp()
             val store = ouvrir(accent = ancien, theme = "DARK")
+            assertEquals("accent $ancien", nouveau, store.settings.value.accent)
+            assertEquals(ModeTheme.SOMBRE, store.settings.value.theme)
+            verifierRienPerdu(store)
+        }
+    }
+
+    @Test
+    fun `chaque accent de l'ancienne palette du kit est converti, sans rien perdre`() {
+        val attendus = mapOf(
+            "sarcelle" to Accent.TORRENT,
+            "bleu" to Accent.GENTIANE,
+            "prune" to Accent.GRENAT,
+            "cuivre" to Accent.ABRICOT,
+            "ocre" to Accent.GENET,
+            "vert" to Accent.SAPIN,
+        )
+        attendus.forEach { (ancien, nouveau) ->
+            setUp()
+            val store = ouvrir(accent = ancien, theme = "sombre")
             assertEquals("accent $ancien", nouveau, store.settings.value.accent)
             assertEquals(ModeTheme.SOMBRE, store.settings.value.theme)
             verifierRienPerdu(store)
@@ -148,17 +167,17 @@ class ConversionReglagesTest {
 
     @Test
     fun `un nouveau choix est enregistre et relu`() {
-        Store(context).updateSettings { it.copy(accent = Accent.CUIVRE, theme = ModeTheme.SOMBRE) }
+        Store(context).updateSettings { it.copy(accent = Accent.ABRICOT, theme = ModeTheme.SOMBRE) }
         val relu = Store(context).settings.value
-        assertEquals(Accent.CUIVRE, relu.accent)
+        assertEquals(Accent.ABRICOT, relu.accent)
         assertEquals(ModeTheme.SOMBRE, relu.theme)
     }
 
     @Test
-    fun `une nouvelle installation part sur Ocre et le theme du telephone`() {
+    fun `une nouvelle installation part sur Genet et le theme du telephone`() {
         val s = Store(context).settings.value
         assertEquals(Settings(), s)
-        assertEquals(Accent.OCRE, s.accent)
+        assertEquals(Accent.GENET, s.accent)
         assertEquals(ModeTheme.SYSTEME, s.theme)
     }
 
