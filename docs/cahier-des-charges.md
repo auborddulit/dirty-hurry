@@ -170,7 +170,7 @@ Les numéros de version ont été revérifiés dans la spécification MOTIS au d
 
 ## Identité et interface
 
-L'interface suit Material 3 avec le kit graphisme commun aux apps d'auborddulit (`kit-graphisme-app`, sous-module Git fixé au commit `8941c1f`). Son `GUIDE-DE-STYLE.md` fait foi pour le look commun ; les couleurs viennent toutes de son thème (`KitTheme`), et aucun écran ne contient de code couleur.
+L'interface suit Material 3 avec le kit graphisme commun aux apps d'auborddulit (`kit-graphisme-app`, sous-module Git fixé au commit `9778b64`). Son `GUIDE-DE-STYLE.md` fait foi pour le look commun ; les couleurs viennent toutes de son thème (`KitTheme`), et aucun écran ne contient de code couleur.
 
 La couleur d'accent est choisie par l'utilisateur : « Système » (la couleur du fond d'écran du téléphone, Material You ; Torrent sur Android 8 à 11, qui n'en donnent pas), puis six accents.
 
