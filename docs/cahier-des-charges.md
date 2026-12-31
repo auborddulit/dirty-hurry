@@ -221,7 +221,7 @@ L'humour est discret : une phrase par écran au plus, jamais dans un message d'e
 
 ### Icône
 
-Insigne complet foncé sur fond ocre `#E8B02E` pour l'icône publiée, avec un calque monochrome pour les icônes à thème d'Android. L'icône ne change pas avec l'accent choisi dans l'app.
+Insigne complet au trait encre sur fond jaune `#FFC21A` pour l'icône de l'app (guide du kit, § 2), avec un calque monochrome pour les icônes à thème d'Android. L'icône ne change pas avec l'accent choisi dans l'app.
 
 L'insigne a deux dessins (maquettes dans `docs/maquettes/dirty-hurry/`, règles dans `docs/identite/`) : **complet** (plaque, horloge à quatre repères, deux aiguilles, étoile) pour l'icône, « À propos » et les listes vides ; **simplifié** (plaque, horloge et aiguilles) pour l'en-tête d'accueil, l'icône de notification et le bandeau d'attente.
 
