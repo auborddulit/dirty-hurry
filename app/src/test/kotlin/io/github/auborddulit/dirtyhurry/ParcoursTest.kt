@@ -364,10 +364,10 @@ class ParcoursTest {
             waitForText("Ce que l’appli envoie sur Internet")
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Rien à régler côté moteur.")
-            compose.onNodeWithContentDescription("Vert").performClick()
+            compose.onNodeWithContentDescription("Sapin").performClick()
             compose.onNodeWithText("Sombre", useUnmergedTree = true).performClick()
             compose.waitUntil(5_000) {
-                app.store.settings.value.let { it.accent == Accent.VERT && it.theme == ModeTheme.SOMBRE }
+                app.store.settings.value.let { it.accent == Accent.SAPIN && it.theme == ModeTheme.SOMBRE }
             }
             capture("11-reglages-sombre-vert")
             compose.onNodeWithText("À propos", useUnmergedTree = true).performScrollTo().performClick()

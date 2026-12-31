@@ -30,13 +30,13 @@ enum class LanguageChoice { SYSTEM, FRENCH, ENGLISH }
 
 /**
  * Thème et accent enregistrés avant le kit graphisme (version 0.1.x et avant) : relus et convertis.
- * Ocre et Prune restent ; Sauge, Terracotta, Ardoise et Argile deviennent « Système ».
+ * Ocre devient Genêt et Prune devient Grenat ; Sauge, Terracotta, Ardoise et Argile deviennent « Système ».
  * Une valeur inconnue donne « Système », sans jamais faire perdre le reste des réglages.
  */
 object OldSettings {
     fun accent(saved: String): Accent = when (saved) {
-        "OCRE" -> Accent.OCRE
-        "PRUNE" -> Accent.PRUNE
+        "OCRE" -> Accent.GENET
+        "PRUNE" -> Accent.GRENAT
         else -> Accent.depuisCle(saved)
     }
 
@@ -48,7 +48,7 @@ object OldSettings {
     }
 }
 
-/** L'accent est enregistré par sa clé du kit (« ocre »), qui ne change jamais. */
+/** L'accent est enregistré par sa clé du kit (« genet »), qui ne change jamais. Une clé de l'ancienne palette est convertie à la lecture. */
 object AccentSerializer : KSerializer<Accent> {
     override val descriptor = PrimitiveSerialDescriptor("dirtyhurry.Accent", PrimitiveKind.STRING)
     override fun serialize(encoder: Encoder, value: Accent) = encoder.encodeString(value.cle)
@@ -64,8 +64,8 @@ object ThemeSerializer : KSerializer<ModeTheme> {
 
 @Serializable
 data class Settings(
-    /** Ocre par défaut, et non « Système » comme dans le guide du kit : c'est la couleur de Dirty Hurry. */
-    @Serializable(with = AccentSerializer::class) val accent: Accent = Accent.OCRE,
+    /** Genêt par défaut, et non « Système » comme dans le guide du kit : c'est le jaune de Dirty Hurry (Ocre avant). */
+    @Serializable(with = AccentSerializer::class) val accent: Accent = Accent.GENET,
     @Serializable(with = ThemeSerializer::class) val theme: ModeTheme = ModeTheme.SYSTEME,
     val language: LanguageChoice = LanguageChoice.SYSTEM,
     val notifications: Boolean = false,

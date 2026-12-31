@@ -30,16 +30,16 @@ Depuis le ticket n° 55, les couleurs de l'app viennent du kit graphisme commun 
 | Blanc (fond clair, trait sur fond sombre) | Blanc pur | `#FFFFFF` |
 | Fond de l'icône publiée | Ocre | `#E8B02E` |
 
-Dans l'app, l'accent est choisi par l'utilisateur : « Système » (la couleur du téléphone, Sarcelle sur Android 8 à 11), puis les six accents du kit. Accent par défaut : **Ocre**.
+Dans l'app, l'accent est choisi par l'utilisateur : « Système » (la couleur du téléphone, Torrent sur Android 8 à 11), puis les six accents du kit. Accent par défaut : **Genêt**.
 
 | Nom | Thème clair | Thème sombre |
 |---|---|---|
-| Sarcelle | `#0F6E66` | `#4FD1C1` |
-| Bleu | `#1D5FC2` | `#8AB4F8` |
-| Prune | `#6750A4` | `#D0BCFF` |
-| Cuivre | `#A3520F` | `#F0A060` |
-| Ocre | `#8A6400` | `#E8B02E` |
-| Vert | `#2E7D32` | `#8FD694` |
+| Grenat | `#9C144A` | `#F58CA6` |
+| Abricot | `#B25200` | `#FFA571` |
+| Genêt | `#806704` | `#F8D14F` |
+| Sapin | `#09633D` | `#75D5A0` |
+| Torrent | `#027493` | `#77D2F5` |
+| Gentiane | `#4A38C8` | `#9BA1FB` |
 
 Règles pour l'accent (« façon Tchou », celles du kit) :
 
@@ -48,7 +48,7 @@ Règles pour l'accent (« façon Tchou », celles du kit) :
 - Tout accent garde un contraste d'au moins 4,5:1 avec le fond, avec les cartes et avec le texte posé dessus.
 - Le rouge d'erreur (retard, suppression, alerte) ne change jamais avec l'accent ; « à l'heure » n'a pas de couleur à lui.
 - Sur le bandeau « Recherche en cours… » (fond d'accent doux), l'insigne prend la couleur du texte du bandeau, jamais l'accent.
-- L'icône publiée dans les magasins d'applications reste en ocre `#E8B02E`, quel que soit l'accent choisi dans l'app. Dans l'en-tête d'accueil, l'insigne reste à l'encre (ou en clair en thème sombre) ; seul « Hurry » prend la couleur d'accent choisie. Dans les fichiers de ce dossier, « Hurry » est en Ocre.
+- L'icône publiée dans les magasins d'applications reste en ocre `#E8B02E`, quel que soit l'accent choisi dans l'app. Dans l'en-tête d'accueil, l'insigne reste à l'encre (ou en clair en thème sombre) ; seul « Hurry » prend la couleur d'accent choisie. Dans les fichiers de ce dossier, « Hurry » est en ocre, la couleur d'origine.
 - Anciens accents (Sauge, Terracotta, Ardoise, Argile) : retirés ; l'app qui les avait enregistrés passe sur « Système ».
 
 ## Fichiers

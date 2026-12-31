@@ -170,22 +170,22 @@ Les numéros de version ont été revérifiés dans la spécification MOTIS au d
 
 ## Identité et interface
 
-L'interface suit Material 3 avec le kit graphisme commun aux apps d'auborddulit (`kit-graphisme-app`, sous-module Git fixé au commit `5f0be16`). Son `GUIDE-DE-STYLE.md` fait foi pour le look commun ; les couleurs viennent toutes de son thème (`KitTheme`), et aucun écran ne contient de code couleur.
+L'interface suit Material 3 avec le kit graphisme commun aux apps d'auborddulit (`kit-graphisme-app`, sous-module Git fixé au commit `8941c1f`). Son `GUIDE-DE-STYLE.md` fait foi pour le look commun ; les couleurs viennent toutes de son thème (`KitTheme`), et aucun écran ne contient de code couleur.
 
-La couleur d'accent est choisie par l'utilisateur : « Système » (la couleur du fond d'écran du téléphone, Material You ; Sarcelle sur Android 8 à 11, qui n'en donnent pas), puis six accents.
+La couleur d'accent est choisie par l'utilisateur : « Système » (la couleur du fond d'écran du téléphone, Material You ; Torrent sur Android 8 à 11, qui n'en donnent pas), puis six accents.
 
 | Accent | Thème clair | Thème sombre |
 | --- | --- | --- |
-| Sarcelle | `#0F6E66` | `#4FD1C1` |
-| Bleu | `#1D5FC2` | `#8AB4F8` |
-| Prune | `#6750A4` | `#D0BCFF` |
-| Cuivre | `#A3520F` | `#F0A060` |
-| Ocre (par défaut) | `#8A6400` | `#E8B02E` |
-| Vert | `#2E7D32` | `#8FD694` |
+| Grenat | `#9C144A` | `#F58CA6` |
+| Abricot | `#B25200` | `#FFA571` |
+| Genêt (par défaut) | `#806704` | `#F8D14F` |
+| Sapin | `#09633D` | `#75D5A0` |
+| Torrent | `#027493` | `#77D2F5` |
+| Gentiane | `#4A38C8` | `#9BA1FB` |
 
-**Accent par défaut : Ocre**, et non « Système » comme le veut le guide du kit : c'est la couleur de l'identité de Dirty Hurry et de son icône (décision du propriétaire, 18 décembre 2026).
+**Accent par défaut : Genêt**, et non « Système » comme le veut le guide du kit : c'est le jaune de l'identité de Dirty Hurry et de son icône (décision du propriétaire, 18 décembre 2026, alors sous le nom d'Ocre ; Genêt l'a remplacé dans la palette « Conflent » du kit, le 31 décembre 2026).
 
-Anciens accents (avant le ticket n° 55) : Ocre et Prune sont gardés, dans leur nouvelle teinte ; Sauge, Terracotta, Ardoise et Argile deviennent « Système ». Le thème et l'accent déjà choisis sont convertis au premier lancement, sans rien perdre des autres réglages ni des favoris.
+Anciens accents (avant le ticket n° 55) : Ocre devient Genêt et Prune devient Grenat ; Sauge, Terracotta, Ardoise et Argile deviennent « Système ». Le thème et l'accent déjà choisis sont convertis au premier lancement, sans rien perdre des autres réglages ni des favoris. Les accents de l'ancienne palette du kit aussi : Sarcelle → Torrent, Bleu → Gentiane, Prune → Grenat, Cuivre → Abricot, Ocre → Genêt, Vert → Sapin.
 
 ### Règles de couleur
 
