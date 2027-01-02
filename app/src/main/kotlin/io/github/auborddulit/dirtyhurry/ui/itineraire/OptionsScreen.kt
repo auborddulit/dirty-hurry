@@ -38,8 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.dirtyhurry.R
+import io.github.auborddulit.dirtyhurry.data.Store
 import io.github.auborddulit.dirtyhurry.model.ModeFilter
 import io.github.auborddulit.dirtyhurry.model.TransferComfort
+import io.github.auborddulit.dirtyhurry.model.TripOptions
 import io.github.auborddulit.dirtyhurry.model.TripPreference
 import io.github.auborddulit.dirtyhurry.ui.components.AppIcons
 import io.github.auborddulit.dirtyhurry.ui.components.ScreenHeader
@@ -81,10 +83,10 @@ fun modesSummary(modes: Set<ModeFilter>): String {
 
 /** Résumé complet de la ligne « Options de trajet » : les modes, puis la préférence. */
 @Composable
-fun optionsSummary(modes: Set<ModeFilter>, preference: TripPreference): String = stringResource(
+fun optionsSummary(options: TripOptions): String = stringResource(
     R.string.joined_with_dot,
-    modesSummary(modes),
-    stringResource(preferenceLabelRes(preference)).replaceFirstChar { it.lowercase() },
+    modesSummary(options.modes),
+    stringResource(preferenceLabelRes(options.preference)).replaceFirstChar { it.lowercase() },
 )
 
 private val preferenceRows = listOf(
@@ -99,24 +101,47 @@ private val comfortRows = listOf(
     Triple(TransferComfort.RELAXED, R.string.transfers_relaxed, R.string.transfers_relaxed_detail),
 )
 
-/** Écran « Options de trajet » : la préférence, la marge aux correspondances, puis un interrupteur par mode de transport. */
+/** Options de la recherche en cours, ouvertes depuis son formulaire. Elles ne changent pas les réglages généraux. */
 @Composable
 fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
     val form by viewModel.form.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    OptionsContent(form.options, R.string.options_scope_search, onChange = viewModel::setOptions, onBack = onBack)
+}
+
+/** Options de trajet générales, ouvertes depuis Réglages : chaque nouvelle recherche en part. */
+@Composable
+fun GeneralOptionsScreen(store: Store, onBack: () -> Unit) {
+    val settings by store.settings.collectAsStateWithLifecycle()
+    OptionsContent(
+        settings.tripOptions,
+        R.string.options_scope_general,
+        onChange = { options -> store.updateSettings { it.with(options) } },
+        onBack = onBack,
+    )
+}
+
+/** La portée des choix ([scope]), la préférence, la marge aux correspondances, puis un interrupteur par mode. */
+@Composable
+private fun OptionsContent(options: TripOptions, scope: Int, onChange: (TripOptions) -> Unit, onBack: () -> Unit) {
     val c = Kit.couleurs
-    val chosen = ModeFilter.normalize(form.modes)
+    val chosen = ModeFilter.normalize(options.modes)
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.options_title), modesSummary(form.modes), onBack)
+        ScreenHeader(stringResource(R.string.options_title), modesSummary(options.modes), onBack)
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
+            Text(
+                stringResource(scope),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.texteSecondaire,
+                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
+            )
             SectionTitle(stringResource(R.string.options_preference), Modifier.padding(top = 12.dp, bottom = 4.dp))
             Column(Modifier.selectableGroup()) {
                 preferenceRows.forEachIndexed { index, (preference, label) ->
                     if (index > 0) HorizontalDivider(color = c.separateur)
-                    ChoiceRow(label, null, selected = settings.preference == preference, onSelect = { viewModel.setPreference(preference) })
+                    ChoiceRow(label, null, selected = options.preference == preference, onSelect = { onChange(options.copy(preference = preference)) })
                 }
             }
             Text(
@@ -129,7 +154,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             Column(Modifier.selectableGroup()) {
                 comfortRows.forEachIndexed { index, (comfort, label, detail) ->
                     if (index > 0) HorizontalDivider(color = c.separateur)
-                    ChoiceRow(label, detail, selected = settings.transferComfort == comfort, onSelect = { viewModel.setTransferComfort(comfort) })
+                    ChoiceRow(label, detail, selected = options.comfort == comfort, onSelect = { onChange(options.copy(comfort = comfort)) })
                 }
             }
             Text(
@@ -146,7 +171,7 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
                 SectionTitle(stringResource(title), Modifier.padding(top = 12.dp, bottom = 4.dp))
                 rows.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider(color = c.separateur)
-                    ModeSwitchRow(row, checked = row.mode in chosen, onToggle = { viewModel.toggleMode(row.mode) })
+                    ModeSwitchRow(row, checked = row.mode in chosen, onToggle = { onChange(options.toggled(row.mode)) })
                 }
                 Spacer(Modifier.height(8.dp))
             }

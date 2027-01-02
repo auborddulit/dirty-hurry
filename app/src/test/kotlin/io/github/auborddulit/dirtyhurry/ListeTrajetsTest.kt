@@ -11,6 +11,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.dirtyhurry.data.Store
 import io.github.auborddulit.dirtyhurry.model.Place
+import io.github.auborddulit.dirtyhurry.model.TripPreference
+import io.github.auborddulit.dirtyhurry.model.TransferComfort
+import io.github.auborddulit.dirtyhurry.model.ModeFilter
 import io.github.auborddulit.dirtyhurry.model.VehicleKind
 import io.github.auborddulit.dirtyhurry.motis.MotisClient
 import io.github.auborddulit.dirtyhurry.ui.itineraire.Field
@@ -244,5 +247,38 @@ class ListeTrajetsTest {
         assertEquals("retour au formulaire de recherche", 1, edits)
         assertEquals(0, backs)
         assertTrue(compose.onAllNodesWithText("Recherche en cours", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `les options changees pour une recherche ne touchent pas les reglages et repartent d'eux`() {
+        store.updateSettings { it.copy(transferComfort = TransferComfort.RELAXED) }
+        val urls = java.util.concurrent.CopyOnWriteArrayList<okhttp3.HttpUrl>()
+        answer = { urls += it.requestUrl!!; json(plan(emptyList(), listOf(trajet("car", "BUS", 0, 30, "L1")))) }
+        val model = model()
+        val generales = store.settings.value.tripOptions
+        assertEquals(generales, model.form.value.options)
+
+        model.setOptions(generales.toggled(ModeFilter.TRAM).copy(preference = TripPreference.LEAST_WALKING))
+        model.chercher(lieuA, lieuB)
+        attendre { loaded(model) != null }
+        assertFalse("TRAM" in urls.single().queryParameter("transitModes")!!.split(","))
+        assertEquals(generales, store.settings.value.tripOptions)
+
+        // La même recherche dans l'autre sens garde ses options.
+        model.searchReturn()
+        attendre { urls.size == 2 && loaded(model) != null }
+        assertFalse("TRAM" in urls[1].queryParameter("transitModes")!!.split(","))
+
+        // Une nouvelle recherche repart des réglages, même changés entre-temps.
+        store.updateSettings { it.copy(preference = TripPreference.FEWEST_TRANSFERS) }
+        model.resetOptions()
+        assertEquals(store.settings.value.tripOptions, model.form.value.options)
+        assertEquals(TripPreference.FEWEST_TRANSFERS, model.form.value.options.preference)
+        assertEquals(TransferComfort.RELAXED, model.form.value.options.comfort)
+
+        // Un lieu enregistré ouvre aussi une nouvelle recherche.
+        model.setOptions(generales.toggled(ModeFilter.BUS))
+        model.openPlace(io.github.auborddulit.dirtyhurry.data.SavedPlace("Maison", lieuB), positionName = null)
+        assertEquals(store.settings.value.tripOptions, model.form.value.options)
     }
 }

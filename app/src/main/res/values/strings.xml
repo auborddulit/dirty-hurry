@@ -323,6 +323,9 @@
     <string name="transfers_relaxed">Relaxed</string>
     <string name="transfers_relaxed_detail">15\u00A0min before a train, 10\u00A0min before a coach, 5\u00A0min before a tram</string>
     <string name="options_transfers_note">Slightly less between two trains. To keep this time, Dirty Hurry has you leave a little earlier, never arrive later. If no other departure fits, the trip is still shown with its short connection.</string>
+    <string name="options_scope_search">For this search only. A new search starts again from your settings.</string>
+    <string name="options_scope_general">Every new search starts from these options. You can change them for a single search without touching these settings.</string>
+    <string name="settings_search">Trips</string>
     <string name="results_via">via %1$s</string>
     <string name="results_return">Return trip</string>
     <string name="results_no_position">Your location could not be found. Check that location is turned on on your phone, then try again.</string>

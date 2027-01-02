@@ -3,6 +3,7 @@
 ## À venir · Unreleased
 
 ### Français
+- Options de trajet : elles se règlent une fois pour toutes dans Réglages › Options de trajet (préférence, marge aux correspondances, modes). Dans la recherche, tu peux les changer pour cette recherche seulement : la suivante repart de tes réglages.
 - Marge aux correspondances : Dirty Hurry laisse maintenant 10 minutes pour prendre un train (8 entre deux trains), 5 pour un car et 3 pour un tram, un bus ou un métro. Si c'est trop court, l'app choisit un passage plus tôt, sans faire arriver plus tard ; si aucun ne convient, le trajet reste proposé avec « Correspondance courte ». Dans « Options de trajet », tu peux choisir une marge serrée, normale ou tranquille.
 - Padpermi s'appelle maintenant Dirty Hurry : « Vas-y, fais-moi voyager. » Pour Android, c'est une autre app : elle s'installe à côté de Padpermi, et les favoris et les réglages sont à refaire.
 - Nouveau logo : un insigne d'inspecteur, avec une horloge et une étoile, remplace l'épingle qui marche. Il est sur l'icône de l'app, les notifications, l'accueil et « À propos ». Pendant une recherche, l'aiguille de l'insigne tourne, dans un bandeau de la couleur d'accent adoucie.
@@ -69,6 +70,7 @@
 - Nouvelle icône : le même dessin au trait, sur fond jaune, dans le style commun à toutes mes applis.
 
 ### English
+- Trip options: set them once and for all in Settings › Trip options (preference, connection time, modes). In a search, you can change them for that search only: the next one starts again from your settings.
 - Connection time: Dirty Hurry now leaves 10 minutes to catch a train (8 between two trains), 5 for a coach and 3 for a tram, bus or metro. If a connection is too short, the app picks an earlier departure without making you arrive later; if none fits, the trip is still shown as “Short connection”. In “Trip options” you can choose tight, normal or relaxed.
 - Padpermi is now called Dirty Hurry: “Go ahead, make my way.” For Android it is a different app: it installs next to Padpermi, and favourites and settings have to be set up again.
 - New logo: an inspector's badge, with a clock and a star, replaces the walking pin. It is on the app icon, notifications, the home screen and “About”. During a search, the hand of the badge turns, on a banner in a soft shade of the accent colour.

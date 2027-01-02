@@ -172,6 +172,15 @@ data class PlanRequest(
     val comfort: TransferComfort? = null,
 )
 
+/** Les options d'une recherche : modes, préférence et marge aux correspondances. */
+data class TripOptions(
+    val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
+    val preference: TripPreference = TripPreference.FASTEST,
+    val comfort: TransferComfort = TransferComfort.NORMAL,
+) {
+    fun toggled(mode: ModeFilter): TripOptions = copy(modes = if (mode in modes) modes - mode else modes + mode)
+}
+
 /** Ce que l'utilisateur préfère dans un trajet. Sert à étiqueter et à mettre en avant, pas à filtrer. */
 enum class TripPreference { FASTEST, FEWEST_TRANSFERS, LEAST_WALKING }
 

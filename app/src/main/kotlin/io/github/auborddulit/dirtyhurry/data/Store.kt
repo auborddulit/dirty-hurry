@@ -14,6 +14,7 @@ import io.github.auborddulit.dirtyhurry.model.ModeFilter
 import io.github.auborddulit.dirtyhurry.model.Place
 import io.github.auborddulit.dirtyhurry.model.RealtimeStatus
 import io.github.auborddulit.dirtyhurry.model.TransferComfort
+import io.github.auborddulit.dirtyhurry.model.TripOptions
 import io.github.auborddulit.dirtyhurry.model.TripPreference
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,13 +73,16 @@ data class Settings(
     val notifications: Boolean = false,
     /** Vrai dès que l'utilisateur a répondu une fois à la demande de position. */
     val locationAsked: Boolean = false,
-    /** Modes cochés dans « Options de trajet », gardés d'une recherche à l'autre. */
+    /** Options de trajet générales (modes, préférence, marge) : chaque nouvelle recherche en part. Voir [tripOptions]. */
     val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
-    /** Préférence choisie dans « Options de trajet » : elle décide du trajet mis en avant. */
     val preference: TripPreference = TripPreference.FASTEST,
-    /** Marge voulue aux correspondances, choisie dans « Options de trajet ». */
     val transferComfort: TransferComfort = TransferComfort.NORMAL,
-)
+) {
+    val tripOptions: TripOptions get() = TripOptions(ModeFilter.normalize(modes), preference, transferComfort)
+
+    fun with(options: TripOptions): Settings =
+        copy(modes = options.modes, preference = options.preference, transferComfort = options.comfort)
+}
 
 /** Clé d'une recherche enregistrée (récente) : départ, arrivée et, s'il y en a une, l'étape « Passer par ». */
 fun tripKey(from: Place, to: Place, via: Place? = null): String =

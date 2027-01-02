@@ -309,6 +309,9 @@
     <string name="transfers_relaxed">Tranquille</string>
     <string name="transfers_relaxed_detail">15\u00A0min avant un train, 10\u00A0min avant un car, 5\u00A0min avant un tram</string>
     <string name="options_transfers_note">Un peu moins entre deux trains. Pour garder cette marge, Dirty Hurry te fait partir un peu plus tôt, jamais arriver plus tard. Si aucun passage ne convient, le trajet reste proposé avec sa correspondance courte.</string>
+    <string name="options_scope_search">Pour cette recherche seulement. Une nouvelle recherche repart de tes réglages.</string>
+    <string name="options_scope_general">Chaque nouvelle recherche part de ces options. Tu peux les changer pour une seule recherche, sans toucher à ces réglages.</string>
+    <string name="settings_search">Itinéraires</string>
     <string name="results_via">via %1$s</string>
     <string name="results_return">Trajet retour</string>
     <string name="results_no_position">Ta position est introuvable. Vérifie que la localisation du téléphone est activée, puis réessaie.</string>

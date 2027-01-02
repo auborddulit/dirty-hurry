@@ -14,8 +14,7 @@ import io.github.auborddulit.dirtyhurry.data.RecentSearch
 import io.github.auborddulit.dirtyhurry.data.SavedPlace
 import io.github.auborddulit.dirtyhurry.data.Store
 import io.github.auborddulit.dirtyhurry.model.GeoPoint
-import io.github.auborddulit.dirtyhurry.model.TransferComfort
-import io.github.auborddulit.dirtyhurry.model.TripPreference
+import io.github.auborddulit.dirtyhurry.model.TripOptions
 import io.github.auborddulit.dirtyhurry.model.TripProgress
 import io.github.auborddulit.dirtyhurry.model.TripSignature
 import io.github.auborddulit.dirtyhurry.model.Formats
@@ -52,7 +51,8 @@ data class SearchForm(
     val arriveBy: Boolean = false,
     /** Heure choisie, à l'heure d'Occitanie. Null : maintenant. */
     val dateTime: LocalDateTime? = null,
-    val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
+    /** Options de cette recherche seulement. Une nouvelle recherche repart des réglages généraux. */
+    val options: TripOptions = TripOptions(),
     /** Vrai quand le champ « Passer par » est affiché. */
     val viaOpen: Boolean = false,
     val viaText: String = "",
@@ -124,7 +124,7 @@ class TripSearchViewModel(
     /** Heure actuelle, en secondes depuis 1970. Remplaçable dans les essais. */
     private val clock: () -> Long = { System.currentTimeMillis() / 1000 },
 ) : ViewModel() {
-    private val _form = MutableStateFlow(SearchForm(modes = ModeFilter.normalize(store.settings.value.modes)))
+    private val _form = MutableStateFlow(SearchForm(options = store.settings.value.tripOptions))
     val form: StateFlow<SearchForm> = _form.asStateFlow()
 
     private val _fromLink = MutableStateFlow(false)
@@ -171,7 +171,6 @@ class TripSearchViewModel(
     val recents = store.recents
     val favoriteTrips = store.favoriteTrips
     val savedPlaces = store.savedPlaces
-    val settings = store.settings
 
     private val _updatedAt = MutableStateFlow(0L)
 
@@ -261,9 +260,13 @@ class TripSearchViewModel(
         if (!open && _suggestions.value.field == Field.VIA) _suggestions.value = Suggestions()
     }
 
-    fun setPreference(preference: TripPreference) = store.updateSettings { it.copy(preference = preference) }
+    /** Change les options de cette recherche ; les réglages généraux ne bougent pas. */
+    fun setOptions(options: TripOptions) = _form.update { it.copy(options = options) }
 
-    fun setTransferComfort(comfort: TransferComfort) = store.updateSettings { it.copy(transferComfort = comfort) }
+    /** Nouvelle recherche : ses options repartent des réglages généraux. */
+    fun resetOptions() = setOptions(generalOptions())
+
+    private fun generalOptions(): TripOptions = store.settings.value.tripOptions
 
     fun swap() {
         _linkUnknown.update { unknown -> unknown.mapNotNull { if (it == Field.FROM) Field.TO else if (it == Field.TO) Field.FROM else it }.toSet() }
@@ -295,12 +298,6 @@ class TripSearchViewModel(
     private fun isPast(dateTime: LocalDateTime): Boolean =
         dateTime.isBefore(Formats.localDateTime(clock()).truncatedTo(ChronoUnit.MINUTES))
 
-    fun toggleMode(mode: ModeFilter) {
-        _form.update { it.copy(modes = if (mode in it.modes) it.modes - mode else it.modes + mode) }
-        val modes = _form.value.modes
-        store.updateSettings { it.copy(modes = modes) }
-    }
-
     /** Vrai si le formulaire permet de lancer la recherche (un départ et une arrivée sont indiqués). */
     fun canSearch(): Boolean = with(_form.value) {
         (from != null || fromText.trim().length >= 2) && (to != null || toText.trim().length >= 2)
@@ -330,12 +327,10 @@ class TripSearchViewModel(
         linkChoices = emptyMap()
         _linkUnknown.value = emptySet()
         _linkPast.value = if (isPast(link.dateTime)) Formats.localDateTime(clock()) else null
-        _form.update {
-            SearchForm(
-                modes = it.modes, arriveBy = link.arriveBy, dateTime = link.dateTime,
-                fromText = link.from.orEmpty(), toText = link.to.orEmpty(),
-            )
-        }
+        _form.value = SearchForm(
+            options = generalOptions(), arriveBy = link.arriveBy, dateTime = link.dateTime,
+            fromText = link.from.orEmpty(), toText = link.to.orEmpty(),
+        )
         _fromLink.value = true
         _suggestions.value = Suggestions(names.first().first, loading = true)
         suggestionJob = viewModelScope.launch {
@@ -398,7 +393,7 @@ class TripSearchViewModel(
                 }
                 val time = form.dateTime?.let { Formats.epochSeconds(it) } ?: (System.currentTimeMillis() / 1000)
                 val request = PlanRequest(
-                    from, to, time, form.arriveBy, form.modes, via, comfort = store.settings.value.transferComfort,
+                    from, to, time, form.arriveBy, form.options.modes, via, comfort = form.options.comfort,
                 )
                 _request.value = request
                 // Une position n'est pas un lieu qu'on retrouve plus tard : pas de recherche récente.
@@ -439,9 +434,7 @@ class TripSearchViewModel(
      */
     fun openPlace(saved: SavedPlace, positionName: String?): Boolean {
         val to = saved.place.copy(name = saved.name)
-        _form.update {
-            SearchForm(toText = to.name, to = to, modes = it.modes)
-        }
+        _form.value = SearchForm(toText = to.name, to = to, options = generalOptions())
         if (positionName == null) return false
         pickPosition(Field.FROM, positionName)
         search()
@@ -478,7 +471,7 @@ class TripSearchViewModel(
 
     private fun favoriteForm(trip: FavoriteTrip) = SearchForm(
         fromText = trip.from.name, from = trip.from, toText = trip.to.name, to = trip.to,
-        modes = ModeFilter.normalize(trip.modes),
+        options = generalOptions().copy(modes = ModeFilter.normalize(trip.modes)),
         viaOpen = trip.via != null, viaText = trip.via?.name.orEmpty(), via = trip.via,
     )
 

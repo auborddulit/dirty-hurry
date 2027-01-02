@@ -49,9 +49,16 @@ import io.github.auborddulit.dirtyhurry.data.LanguageChoice
 import io.github.auborddulit.dirtyhurry.data.Store
 import io.github.auborddulit.dirtyhurry.notifications.DelayScheduler
 import io.github.auborddulit.dirtyhurry.ui.components.ScreenHeader
+import io.github.auborddulit.dirtyhurry.ui.itineraire.optionsSummary
 
 @Composable
-fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit, onAbout: () -> Unit = {}) {
+fun ReglagesScreen(
+    store: Store,
+    onBack: () -> Unit,
+    onMessage: (String) -> Unit,
+    onTripOptions: () -> Unit = {},
+    onAbout: () -> Unit = {},
+) {
     val settings by store.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val c = Kit.couleurs
@@ -115,6 +122,15 @@ fun ReglagesScreen(store: Store, onBack: () -> Unit, onMessage: (String) -> Unit
                     )
                 }
                 Aide(stringResource(R.string.settings_notif_note))
+            }
+
+            TitreSection(stringResource(R.string.settings_search))
+            Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                LigneReglage(
+                    stringResource(R.string.options_title),
+                    sousTitre = optionsSummary(settings.tripOptions),
+                    onClick = onTripOptions,
+                )
             }
 
             // Thème puis couleur d'accent, par le composant commun du kit graphisme.
