@@ -301,6 +301,14 @@
     <string name="preference_fewest_transfers">Le moins de correspondances</string>
     <string name="preference_least_walking">Le moins de marche</string>
     <string name="options_preference_note">Les trajets restent classés par heure. Celui qui répond le mieux à ta préférence est mis en avant, et les meilleurs portent une étiquette.</string>
+    <string name="options_transfers">Marge aux correspondances</string>
+    <string name="transfers_tight">Serrée</string>
+    <string name="transfers_tight_detail">5\u00A0min avant un train, 3\u00A0min avant un car ou un tram</string>
+    <string name="transfers_normal">Normale</string>
+    <string name="transfers_normal_detail">10\u00A0min avant un train, 5\u00A0min avant un car, 3\u00A0min avant un tram</string>
+    <string name="transfers_relaxed">Tranquille</string>
+    <string name="transfers_relaxed_detail">15\u00A0min avant un train, 10\u00A0min avant un car, 5\u00A0min avant un tram</string>
+    <string name="options_transfers_note">Un peu moins entre deux trains. Pour garder cette marge, Dirty Hurry te fait partir un peu plus tôt, jamais arriver plus tard. Si aucun passage ne convient, le trajet reste proposé avec sa correspondance courte.</string>
     <string name="results_via">via %1$s</string>
     <string name="results_return">Trajet retour</string>
     <string name="results_no_position">Ta position est introuvable. Vérifie que la localisation du téléphone est activée, puis réessaie.</string>

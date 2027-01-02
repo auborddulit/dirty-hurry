@@ -315,6 +315,14 @@
     <string name="preference_fewest_transfers">Fewest connections</string>
     <string name="preference_least_walking">Least walking</string>
     <string name="options_preference_note">Trips stay sorted by time. The one that best matches your preference is highlighted, and the best trips carry a label.</string>
+    <string name="options_transfers">Connection time</string>
+    <string name="transfers_tight">Tight</string>
+    <string name="transfers_tight_detail">5\u00A0min before a train, 3\u00A0min before a coach or tram</string>
+    <string name="transfers_normal">Normal</string>
+    <string name="transfers_normal_detail">10\u00A0min before a train, 5\u00A0min before a coach, 3\u00A0min before a tram</string>
+    <string name="transfers_relaxed">Relaxed</string>
+    <string name="transfers_relaxed_detail">15\u00A0min before a train, 10\u00A0min before a coach, 5\u00A0min before a tram</string>
+    <string name="options_transfers_note">Slightly less between two trains. To keep this time, Dirty Hurry has you leave a little earlier, never arrive later. If no other departure fits, the trip is still shown with its short connection.</string>
     <string name="results_via">via %1$s</string>
     <string name="results_return">Return trip</string>
     <string name="results_no_position">Your location could not be found. Check that location is turned on on your phone, then try again.</string>

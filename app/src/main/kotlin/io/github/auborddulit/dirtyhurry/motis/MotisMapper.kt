@@ -13,6 +13,7 @@ import io.github.auborddulit.dirtyhurry.model.Leg
 import io.github.auborddulit.dirtyhurry.model.Line
 import io.github.auborddulit.dirtyhurry.model.ModeFilter
 import io.github.auborddulit.dirtyhurry.model.Place
+import io.github.auborddulit.dirtyhurry.model.PlannedTrip
 import io.github.auborddulit.dirtyhurry.model.StopBoard
 import io.github.auborddulit.dirtyhurry.model.StopPass
 import io.github.auborddulit.dirtyhurry.model.VehicleKind
@@ -57,9 +58,11 @@ internal object MotisMapper {
     }
 
     /** MOTIS ne distingue pas car et bus urbain : on retire après coup les trajets qui ne respectent pas les filtres. */
-    fun respectsFilters(itinerary: Itinerary, filters: Set<ModeFilter>): Boolean {
+    fun respectsFilters(itinerary: Itinerary, filters: Set<ModeFilter>): Boolean = respectsFilters(itinerary.legs, filters)
+
+    private fun respectsFilters(legs: List<Leg>, filters: Set<ModeFilter>): Boolean {
         val chosen = ModeFilter.normalize(filters)
-        return itinerary.legs.none { leg ->
+        return legs.none { leg ->
             (leg.kind == VehicleKind.COACH && ModeFilter.COACH !in chosen) ||
                 (leg.kind == VehicleKind.BUS && ModeFilter.BUS !in chosen)
         }
@@ -150,6 +153,18 @@ internal object MotisMapper {
             transfers = dto.transfers,
             legs = legs,
         )
+    }
+
+    /** Le trajet, avec les autres passages de ses étapes qui respectent les filtres de modes. */
+    fun plannedTrip(dto: ItineraryDto, filters: Set<ModeFilter>): PlannedTrip? {
+        val itinerary = itinerary(dto) ?: return null
+        // Même tri que dans [itinerary], pour que les rangs se correspondent.
+        val alternatives = dto.legs.filter { leg(it) != null }.withIndex()
+            .filter { it.value.alternatives.isNotEmpty() }
+            .associate { (rank, step) ->
+                rank to step.alternatives.map { it.mapNotNull(::leg) }.filter { respectsFilters(it, filters) }
+            }
+        return PlannedTrip(itinerary, alternatives)
     }
 
     /**

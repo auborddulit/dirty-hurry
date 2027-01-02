@@ -135,7 +135,7 @@ object FavoriteTrips {
      */
     suspend fun findAgain(motis: MotisClient, trip: FavoriteTrip): Itinerary? {
         val wanted = TripSignature.of(trip.itinerary)
-        return motis.plan(trip.refreshRequest(), longWalk = trip.longWalk).itineraries
+        return motis.plan(trip.refreshRequest(), longWalk = trip.longWalk, wanted = trip.itinerary).itineraries
             .mapNotNull { savable(it, trip.from.here, trip.to.here) }
             .firstOrNull { TripSignature.of(it) == wanted }
     }

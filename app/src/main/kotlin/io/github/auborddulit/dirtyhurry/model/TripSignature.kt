@@ -12,6 +12,9 @@ object TripSignature {
      * vélo, se confondraient. L'heure prévue compte la date : le car de 11:51 d'un autre jour est un autre trajet.
      */
     fun of(itinerary: Itinerary): String = itinerary.legs.joinToString("|") {
-        if (it.isTransit) (it.tripId ?: it.line?.label.orEmpty()) + "@" + it.scheduledStart else it.kind.name
+        if (it.isTransit) vehicle(it) else it.kind.name
     }
+
+    /** Un véhicule et son heure prévue. */
+    fun vehicle(leg: Leg): String = (leg.tripId ?: leg.line?.label.orEmpty()) + "@" + leg.scheduledStart
 }

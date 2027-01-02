@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.dirtyhurry.R
 import io.github.auborddulit.dirtyhurry.model.ModeFilter
+import io.github.auborddulit.dirtyhurry.model.TransferComfort
 import io.github.auborddulit.dirtyhurry.model.TripPreference
 import io.github.auborddulit.dirtyhurry.ui.components.AppIcons
 import io.github.auborddulit.dirtyhurry.ui.components.ScreenHeader
@@ -92,7 +93,13 @@ private val preferenceRows = listOf(
     TripPreference.LEAST_WALKING to R.string.preference_least_walking,
 )
 
-/** Écran « Options de trajet » : la préférence, puis un interrupteur par mode de transport. */
+private val comfortRows = listOf(
+    Triple(TransferComfort.TIGHT, R.string.transfers_tight, R.string.transfers_tight_detail),
+    Triple(TransferComfort.NORMAL, R.string.transfers_normal, R.string.transfers_normal_detail),
+    Triple(TransferComfort.RELAXED, R.string.transfers_relaxed, R.string.transfers_relaxed_detail),
+)
+
+/** Écran « Options de trajet » : la préférence, la marge aux correspondances, puis un interrupteur par mode de transport. */
 @Composable
 fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
     val form by viewModel.form.collectAsStateWithLifecycle()
@@ -109,27 +116,24 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
             Column(Modifier.selectableGroup()) {
                 preferenceRows.forEachIndexed { index, (preference, label) ->
                     if (index > 0) HorizontalDivider(color = c.separateur)
-                    val selected = settings.preference == preference
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .selectable(selected = selected, role = Role.RadioButton, onClick = { viewModel.setPreference(preference) })
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        RadioButton(
-                            selected = selected,
-                            onClick = null,
-                            colors = RadioButtonDefaults.colors(selectedColor = c.texte, unselectedColor = c.texteSecondaire),
-                        )
-                        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-                    }
+                    ChoiceRow(label, null, selected = settings.preference == preference, onSelect = { viewModel.setPreference(preference) })
                 }
             }
             Text(
                 stringResource(R.string.options_preference_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.texteSecondaire,
+                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+            )
+            SectionTitle(stringResource(R.string.options_transfers), Modifier.padding(top = 12.dp, bottom = 4.dp))
+            Column(Modifier.selectableGroup()) {
+                comfortRows.forEachIndexed { index, (comfort, label, detail) ->
+                    if (index > 0) HorizontalDivider(color = c.separateur)
+                    ChoiceRow(label, detail, selected = settings.transferComfort == comfort, onSelect = { viewModel.setTransferComfort(comfort) })
+                }
+            }
+            Text(
+                stringResource(R.string.options_transfers_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = c.texteSecondaire,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
@@ -152,6 +156,33 @@ fun OptionsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit) {
                 color = c.texteSecondaire,
                 modifier = Modifier.padding(top = 8.dp),
             )
+        }
+    }
+}
+
+/** Une ligne à choix unique, avec une explication dessous si [detail] est donné. */
+@Composable
+private fun ChoiceRow(label: Int, detail: Int?, selected: Boolean, onSelect: () -> Unit) {
+    val c = Kit.couleurs
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            colors = RadioButtonDefaults.colors(selectedColor = c.texte, unselectedColor = c.texteSecondaire),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+            if (detail != null) {
+                Text(stringResource(detail), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
+            }
         }
     }
 }

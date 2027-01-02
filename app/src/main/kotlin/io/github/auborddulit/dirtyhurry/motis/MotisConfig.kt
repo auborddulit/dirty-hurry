@@ -27,4 +27,10 @@ object MotisConfig {
      * au lieu du quart d'heure que le serveur applique d'habitude.
      */
     const val LONG_WALK_SECONDS = 3600
+
+    /** Autres passages demandés par étape, pour élargir une correspondance. Chacun alourdit la réponse. */
+    const val LEG_ALTERNATIVES = 4
+
+    /** Un peu plus à la mise à jour d'un trajet : avec les retards, son véhicule a pu reculer dans la liste. */
+    const val LEG_ALTERNATIVES_REFRESH = 6
 }

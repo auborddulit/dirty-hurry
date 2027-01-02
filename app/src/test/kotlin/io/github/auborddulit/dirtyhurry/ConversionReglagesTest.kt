@@ -13,6 +13,7 @@ import io.github.auborddulit.dirtyhurry.data.LanguageChoice
 import io.github.auborddulit.dirtyhurry.data.Settings
 import io.github.auborddulit.dirtyhurry.data.Store
 import io.github.auborddulit.dirtyhurry.model.ModeFilter
+import io.github.auborddulit.dirtyhurry.model.TransferComfort
 import io.github.auborddulit.dirtyhurry.model.TripPreference
 import io.github.auborddulit.dirtyhurry.model.VehicleKind
 import org.junit.Assert.assertEquals
@@ -77,6 +78,8 @@ class ConversionReglagesTest {
         assertTrue(s.locationAsked)
         assertEquals(setOf(ModeFilter.REGIONAL, ModeFilter.COACH, ModeFilter.BIKE), s.modes)
         assertEquals(TripPreference.LEAST_WALKING, s.preference)
+        // Réglage arrivé après : absent de l'ancien texte, il prend sa valeur par défaut.
+        assertEquals(TransferComfort.NORMAL, s.transferComfort)
         assertEquals(LanguageChoice.FRENCH, Store.languageOf(context))
 
         // Les trajets favoris d'avant le ticket n° 46 (une recherche et une heure habituelle) sont supprimés,

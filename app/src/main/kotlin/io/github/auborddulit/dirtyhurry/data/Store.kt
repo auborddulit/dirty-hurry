@@ -13,6 +13,7 @@ import io.github.auborddulit.dirtyhurry.model.LineChoice
 import io.github.auborddulit.dirtyhurry.model.ModeFilter
 import io.github.auborddulit.dirtyhurry.model.Place
 import io.github.auborddulit.dirtyhurry.model.RealtimeStatus
+import io.github.auborddulit.dirtyhurry.model.TransferComfort
 import io.github.auborddulit.dirtyhurry.model.TripPreference
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -75,6 +76,8 @@ data class Settings(
     val modes: Set<ModeFilter> = ModeFilter.ALL_TRANSIT,
     /** Préférence choisie dans « Options de trajet » : elle décide du trajet mis en avant. */
     val preference: TripPreference = TripPreference.FASTEST,
+    /** Marge voulue aux correspondances, choisie dans « Options de trajet ». */
+    val transferComfort: TransferComfort = TransferComfort.NORMAL,
 )
 
 /** Clé d'une recherche enregistrée (récente) : départ, arrivée et, s'il y en a une, l'étape « Passer par ». */

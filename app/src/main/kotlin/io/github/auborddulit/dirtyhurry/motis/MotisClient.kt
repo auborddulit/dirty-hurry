@@ -16,6 +16,7 @@ import io.github.auborddulit.dirtyhurry.model.StationCandidate
 import io.github.auborddulit.dirtyhurry.model.PlanRequest
 import io.github.auborddulit.dirtyhurry.model.PlanResult
 import io.github.auborddulit.dirtyhurry.model.StopBoard
+import io.github.auborddulit.dirtyhurry.model.TransferMargins
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
@@ -69,6 +70,8 @@ class MotisClient(
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(40, TimeUnit.SECONDS)
         .build(),
+    /** Heure actuelle, en secondes depuis 1970. Remplaçable dans les essais. */
+    private val clock: () -> Long = { System.currentTimeMillis() / 1000 },
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -164,17 +167,22 @@ class MotisClient(
      * Quand le départ ou l'arrivée est une adresse et que rien ne ressort, c'est le plus souvent qu'aucun arrêt
      * n'est à un quart d'heure de marche : la recherche est alors refaite en acceptant une longue marche
      * ([longWalk]). Pour les pages suivantes, repasser le [PlanResult.longWalk] de la première réponse.
+     *
+     * Avec une marge voulue ([PlanRequest.comfort]), les correspondances trop courtes sont élargies par un passage
+     * plus tôt (voir [TransferMargins]). Pour mettre à jour un trajet connu, le passer dans [wanted], sans marge : s'il
+     * a été recomposé ainsi, il est retrouvé parmi les autres passages et ajouté aux trajets rendus.
      */
     suspend fun plan(
         request: PlanRequest,
         pageCursor: String? = null,
         maxItineraries: Int? = null,
         longWalk: Boolean = false,
+        wanted: Itinerary? = null,
     ): PlanResult {
-        val result = planOnce(request, pageCursor, maxItineraries, longWalk)
+        val result = planOnce(request, pageCursor, maxItineraries, longWalk, wanted)
         val hasAddress = request.from.id == null || request.to.id == null
         if (longWalk || pageCursor != null || !hasAddress || result.itineraries.isNotEmpty()) return result
-        val wider = planOnce(request, null, maxItineraries, longWalk = true)
+        val wider = planOnce(request, null, maxItineraries, longWalk = true, wanted)
         return if (wider.itineraries.isEmpty()) result else wider
     }
 
@@ -183,7 +191,16 @@ class MotisClient(
         pageCursor: String?,
         maxItineraries: Int?,
         longWalk: Boolean,
+        wanted: Itinerary?,
     ): PlanResult {
+        val comfort = request.comfort
+        // « Passer par » : un autre passage pourrait ne pas desservir l'arrêt demandé, on ne change donc rien.
+        val otherRuns = when {
+            request.via != null -> 0
+            comfort != null -> MotisConfig.LEG_ALTERNATIVES
+            wanted != null && wanted.legs.count { it.isTransit } > 1 -> MotisConfig.LEG_ALTERNATIVES_REFRESH
+            else -> 0
+        }
         val bike = ModeFilter.BIKE in request.modes
         val street = if (bike) "WALK,BIKE" else "WALK"
         val url = url("/api/v6/plan") {
@@ -196,6 +213,8 @@ class MotisClient(
             addQueryParameter("directModes", street)
             addQueryParameter("preTransitModes", street)
             addQueryParameter("postTransitModes", street)
+            if (comfort != null) addQueryParameter("minTransferTime", TransferMargins.FLOOR_MINUTES.toString())
+            if (otherRuns > 0) addQueryParameter("numLegAlternatives", otherRuns.toString())
             if (longWalk) {
                 addQueryParameter("maxPreTransitTime", MotisConfig.LONG_WALK_SECONDS.toString())
                 addQueryParameter("maxPostTransitTime", MotisConfig.LONG_WALK_SECONDS.toString())
@@ -206,8 +225,12 @@ class MotisClient(
             if (pageCursor != null) addQueryParameter("pageCursor", pageCursor)
         }
         val dto = decode<PlanDto>(get(url))
-        val itineraries = (dto.direct + dto.itineraries)
-            .mapNotNull(MotisMapper::itinerary)
+        val trips = (dto.direct + dto.itineraries).mapNotNull { MotisMapper.plannedTrip(it, request.modes) }
+        val found = trips.map { trip ->
+            if (comfort == null || request.via != null) trip.itinerary else TransferMargins.adjust(trip, comfort, earliestStart(request, trip.itinerary))
+        }
+        val rebuilt = if (wanted == null) emptyList() else trips.mapNotNull { TransferMargins.rebuild(it, wanted) }
+        val itineraries = (found + rebuilt)
             .map { MotisMapper.withEndpointNames(it, request.from.name, request.to.name) }
             .filter { MotisMapper.respectsFilters(it, request.modes) }
             .distinctBy { it.id }
@@ -219,6 +242,13 @@ class MotisClient(
             longWalk = longWalk,
         )
     }
+
+    /**
+     * Heure avant laquelle un trajet ne doit pas être avancé : celle de la recherche en mode « Partir », et jamais
+     * avant maintenant. Une limite que le trajet du serveur dépasse déjà (page « plus tôt ») ne compte pas.
+     */
+    private fun earliestStart(request: PlanRequest, itinerary: Itinerary): Long =
+        listOfNotNull(request.time.takeIf { !request.arriveBy }, clock()).filter { it <= itinerary.start }.maxOrNull() ?: 0
 
     /**
      * Départs suivants de la même ligne entre les deux arrêts de [leg] : un seul appel, à ne faire que sur demande.
