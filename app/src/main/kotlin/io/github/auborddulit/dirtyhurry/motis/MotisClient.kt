@@ -227,7 +227,7 @@ class MotisClient(
         val dto = decode<PlanDto>(get(url))
         val trips = (dto.direct + dto.itineraries).mapNotNull { MotisMapper.plannedTrip(it, request.modes) }
         val found = trips.map { trip ->
-            if (comfort == null) trip.itinerary else TransferMargins.adjust(trip, comfort, earliestStart(request, trip.itinerary))
+            if (comfort == null || request.via != null) trip.itinerary else TransferMargins.adjust(trip, comfort, earliestStart(request, trip.itinerary))
         }
         val rebuilt = if (wanted == null) emptyList() else trips.mapNotNull { TransferMargins.rebuild(it, wanted) }
         val itineraries = (found + rebuilt)
