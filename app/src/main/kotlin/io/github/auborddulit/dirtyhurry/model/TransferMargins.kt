@@ -4,7 +4,7 @@
 
 package io.github.auborddulit.dirtyhurry.model
 
-/** Marge voulue aux correspondances, choisie dans « Options de trajet ». */
+/** Marge voulue aux correspondances (voir [TripOptions]). */
 enum class TransferComfort { TIGHT, NORMAL, RELAXED }
 
 /**

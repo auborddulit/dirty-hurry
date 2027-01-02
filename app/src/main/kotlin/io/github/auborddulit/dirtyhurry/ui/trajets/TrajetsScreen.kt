@@ -58,7 +58,6 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val request by viewModel.request.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
     if (results == ResultsState.Idle) {
         // L'app a été relancée par Android : la recherche n'est plus en mémoire, on revient au formulaire.
         LaunchedEffect(Unit) { onEdit() }
@@ -127,8 +126,8 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
                         item { EmptyState(stringResource(R.string.results_empty)) }
                         if (request != null) item { returnButton() }
                     } else {
-                        val labels = TripLabels.forCards(state.itineraries, settings.preference)
-                        val preferred = TripLabels.preferred(state.itineraries, settings.preference)
+                        val labels = TripLabels.forCards(state.itineraries, form.options.preference)
+                        val preferred = TripLabels.preferred(state.itineraries, form.options.preference)
                         val pageError = state.pageError
                         if (state.longWalk) {
                             item {

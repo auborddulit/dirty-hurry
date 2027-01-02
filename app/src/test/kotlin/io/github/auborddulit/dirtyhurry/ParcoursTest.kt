@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -171,7 +172,9 @@ class ParcoursTest {
             capture("02b-options")
             compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performScrollTo().performClick()
             waitForText("6 transports sur 7")
-            assert(io.github.auborddulit.dirtyhurry.model.ModeFilter.HIGH_SPEED !in app.store.settings.value.modes)
+            // Pour cette recherche seulement : les réglages généraux ne bougent pas.
+            compose.onNodeWithText("Pour cette recherche seulement.", substring = true, useUnmergedTree = true).assertExists()
+            assert(io.github.auborddulit.dirtyhurry.model.ModeFilter.HIGH_SPEED in app.store.settings.value.modes)
             capture("02c-options-sans-tgv")
             compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performScrollTo().performClick()
             waitForText("Tous les transports")
@@ -181,25 +184,29 @@ class ParcoursTest {
             compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
             waitForText("Le moins de marche")
             compose.onNodeWithText("Le moins de marche", useUnmergedTree = true).performClick()
-            compose.waitUntil(5_000) { app.store.settings.value.preference == TripPreference.LEAST_WALKING }
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Tous les transports · moins de marche")
-            // Marge aux correspondances : « Normale » d'office, et le choix est gardé.
-            assertEquals(TransferComfort.NORMAL, app.store.settings.value.transferComfort)
+            // Marge aux correspondances : « Normale » d'office.
             compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
             waitForText("Tranquille")
             compose.onNodeWithText("Tranquille", useUnmergedTree = true).performScrollTo().performClick()
-            compose.waitUntil(5_000) { app.store.settings.value.transferComfort == TransferComfort.RELAXED }
+            compose.onNodeWithText("Tranquille").assertIsSelected()
             capture("02e-options-marge")
-            compose.onNodeWithText("Normale", useUnmergedTree = true).performScrollTo().performClick()
-            compose.waitUntil(5_000) { app.store.settings.value.transferComfort == TransferComfort.NORMAL }
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Tous les transports · moins de marche")
+            assertEquals(TripPreference.FASTEST, app.store.settings.value.preference)
+            assertEquals(TransferComfort.NORMAL, app.store.settings.value.transferComfort)
+
+            // Repasser par l'accueil commence une nouvelle recherche : elle repart des réglages généraux.
+            compose.onNodeWithText("Favoris", useUnmergedTree = true).performClick()
+            waitForText("Mes favoris")
+            compose.onNodeWithText("Nouvel itinéraire", useUnmergedTree = true).performClick()
+            waitForText("Tous les transports · le plus rapide")
+            compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
+            waitForText("Normale")
+            compose.onNodeWithText("Normale").assertIsSelected()
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Où vas-tu\u00A0?")
-            compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
-            waitForText("Le plus rapide")
-            compose.onNodeWithText("Le plus rapide", useUnmergedTree = true).performClick()
-            compose.onNodeWithContentDescription("Retour").performClick()
-            waitForText("Tous les transports · le plus rapide")
 
             // Champ Départ touché : « Ma position » est proposée, avec la phrase sur l'envoi au serveur.
             compose.onNodeWithText("Départ").performClick()
@@ -342,14 +349,23 @@ class ParcoursTest {
             // Réglages : accent, thème sombre, À propos.
             compose.onNodeWithContentDescription("Réglages").performClick()
             waitForText("Rien à régler côté moteur.")
-            // L'ordre du guide : Notifications, Apparence, Langue, L'appli ; le pied de page donne version et licence.
-            val ordre = listOf("Notifications", "Apparence", "Langue", "L’appli").map { titre ->
+            // L'ordre du guide : Notifications, Itinéraires (réglage de l'app), Apparence, Langue, L'appli ; le pied de page donne version et licence.
+            val ordre = listOf("Notifications", "Itinéraires", "Apparence", "Langue", "L’appli").map { titre ->
                 compose.onNodeWithText(titre, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
             }
             assertEquals(ordre.sorted(), ordre)
             compose.onNodeWithText("Dirty Hurry ", substring = true, useUnmergedTree = true).assertExists()
             assertTrue(compose.onAllNodesWithText("Vas-y, fais-moi voyager.", useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
             capture("10-reglages")
+
+            // Options de trajet générales : gardées, et reprises par chaque nouvelle recherche.
+            compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performScrollTo().performClick()
+            waitForText("Chaque nouvelle recherche part de ces options.", substring = true)
+            capture("10b-options-generales")
+            compose.onNodeWithText("Le moins de marche", useUnmergedTree = true).performScrollTo().performClick()
+            compose.waitUntil(5_000) { app.store.settings.value.preference == TripPreference.LEAST_WALKING }
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Tous les transports · moins de marche")
 
             // « À propos » : un écran à part, ouvert par la ligne « À propos » des réglages.
             compose.onNodeWithText("À propos", useUnmergedTree = true).performScrollTo().performClick()

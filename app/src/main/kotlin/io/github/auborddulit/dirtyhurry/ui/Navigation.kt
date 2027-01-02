@@ -55,6 +55,7 @@ import io.github.auborddulit.dirtyhurry.ui.departs.NearbyViewModel
 import io.github.auborddulit.dirtyhurry.ui.detail.DetailScreen
 import io.github.auborddulit.dirtyhurry.ui.favoris.FavorisScreen
 import io.github.auborddulit.dirtyhurry.ui.favoris.HomeViewModel
+import io.github.auborddulit.dirtyhurry.ui.itineraire.GeneralOptionsScreen
 import io.github.auborddulit.dirtyhurry.ui.itineraire.ItineraireScreen
 import io.github.auborddulit.dirtyhurry.ui.itineraire.OptionsScreen
 import io.github.auborddulit.dirtyhurry.ui.itineraire.TripSearchViewModel
@@ -65,7 +66,7 @@ import io.github.auborddulit.dirtyhurry.ui.trajets.TrajetsScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** Les onze écrans de l'app. */
+/** Les écrans de l'app. */
 object Routes {
     const val FAVORIS = "favoris"
     const val ITINERAIRE = "itineraire"
@@ -77,6 +78,7 @@ object Routes {
     const val CARTE_ARRETS = "carte-arrets"
     const val REGLAGES = "reglages"
     const val OPTIONS = "options"
+    const val OPTIONS_GENERALES = "options-generales"
     const val APROPOS = "apropos"
     const val NOUVEAUTES = "nouveautes"
 
@@ -116,6 +118,13 @@ fun DirtyHurryRoot(app: DirtyHurryApp, link: String? = null, onLinkHandled: () -
         }
     }
 
+    // Revenir au formulaire depuis un autre onglet commence une recherche : ses options repartent des réglages
+    // généraux. Sans quitter l'onglet (trajets, détail), c'est la même recherche, et elle garde les siennes.
+    val openItinerary: () -> Unit = {
+        if (tab != Tab.ITINERAIRE) search.resetOptions()
+        nav.openTab(Routes.ITINERAIRE)
+    }
+
     // Lien reçu d'une autre application : lisible, il ouvre la recherche déjà remplie ; sinon, l'accueil.
     LaunchedEffect(link) {
         if (link == null) return@LaunchedEffect
@@ -142,7 +151,7 @@ fun DirtyHurryRoot(app: DirtyHurryApp, link: String? = null, onLinkHandled: () -
                         val selected = item == tab
                         NavigationBarItem(
                             selected = selected,
-                            onClick = { nav.openTab(item.route) },
+                            onClick = { if (item == Tab.ITINERAIRE) openItinerary() else nav.openTab(item.route) },
                             icon = { Icon(item.icon, contentDescription = null) },
                             label = {
                                 Text(
@@ -187,7 +196,7 @@ fun DirtyHurryRoot(app: DirtyHurryApp, link: String? = null, onLinkHandled: () -
                                 nav.openTab(Routes.ITINERAIRE)
                             }
                         },
-                        onNewItinerary = { nav.openTab(Routes.ITINERAIRE) },
+                        onNewItinerary = openItinerary,
                         onFindStop = { nav.openTab(Routes.DEPARTS) },
                         onSettings = { nav.navigate(Routes.REGLAGES) },
                         onMessage = showMessage,
@@ -265,11 +274,15 @@ fun DirtyHurryRoot(app: DirtyHurryApp, link: String? = null, onLinkHandled: () -
                 composable(Routes.OPTIONS) {
                     OptionsScreen(search, onBack = { nav.popBackStack() })
                 }
+                composable(Routes.OPTIONS_GENERALES) {
+                    GeneralOptionsScreen(app.store, onBack = { nav.popBackStack() })
+                }
                 composable(Routes.REGLAGES) {
                     ReglagesScreen(
                         app.store,
                         onBack = { nav.popBackStack() },
                         onMessage = showMessage,
+                        onTripOptions = { nav.navigate(Routes.OPTIONS_GENERALES) },
                         onAbout = { nav.navigate(Routes.APROPOS) },
                     )
                 }

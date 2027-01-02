@@ -103,7 +103,6 @@ fun ItineraireScreen(
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val savedPlaces by viewModel.savedPlaces.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val positionName = stringResource(R.string.place_my_position)
     val positionDenied = stringResource(R.string.position_denied)
@@ -407,7 +406,7 @@ fun ItineraireScreen(
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.options_title), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            optionsSummary(form.modes, settings.preference),
+                            optionsSummary(form.options),
                             style = MaterialTheme.typography.bodyMedium,
                             color = c.texteSecondaire,
                         )
