@@ -14,6 +14,7 @@ import io.github.auborddulit.dirtyhurry.data.RecentSearch
 import io.github.auborddulit.dirtyhurry.data.SavedPlace
 import io.github.auborddulit.dirtyhurry.data.Store
 import io.github.auborddulit.dirtyhurry.model.GeoPoint
+import io.github.auborddulit.dirtyhurry.model.TransferComfort
 import io.github.auborddulit.dirtyhurry.model.TripPreference
 import io.github.auborddulit.dirtyhurry.model.TripProgress
 import io.github.auborddulit.dirtyhurry.model.TripSignature
@@ -262,6 +263,8 @@ class TripSearchViewModel(
 
     fun setPreference(preference: TripPreference) = store.updateSettings { it.copy(preference = preference) }
 
+    fun setTransferComfort(comfort: TransferComfort) = store.updateSettings { it.copy(transferComfort = comfort) }
+
     fun swap() {
         _linkUnknown.update { unknown -> unknown.mapNotNull { if (it == Field.FROM) Field.TO else if (it == Field.TO) Field.FROM else it }.toSet() }
         _form.update { it.copy(fromText = it.toText, from = it.to, toText = it.fromText, to = it.from) }
@@ -394,7 +397,9 @@ class TripSearchViewModel(
                     it.copy(from = from, fromText = from.name, to = to, toText = to.name, via = via, viaText = via?.name.orEmpty())
                 }
                 val time = form.dateTime?.let { Formats.epochSeconds(it) } ?: (System.currentTimeMillis() / 1000)
-                val request = PlanRequest(from, to, time, form.arriveBy, form.modes, via)
+                val request = PlanRequest(
+                    from, to, time, form.arriveBy, form.modes, via, comfort = store.settings.value.transferComfort,
+                )
                 _request.value = request
                 // Une position n'est pas un lieu qu'on retrouve plus tard : pas de recherche récente.
                 if (!from.here && !to.here) store.addRecent(RecentSearch(from, to, via))
@@ -608,8 +613,9 @@ class TripSearchViewModel(
             } else {
                 val wanted = TripSignature.of(itinerary)
                 motis.plan(
-                    request.copy(time = minOf(itinerary.scheduledStart, itinerary.start) - 120, arriveBy = false),
+                    request.copy(time = minOf(itinerary.scheduledStart, itinerary.start) - 120, arriveBy = false, comfort = null),
                     longWalk = selectedLongWalk,
+                    wanted = itinerary,
                 ).itineraries.firstOrNull { TripSignature.of(it) == wanted }
             }
             val now = clock()

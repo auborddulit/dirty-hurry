@@ -41,6 +41,7 @@ import io.github.auborddulit.dirtyhurry.model.Formats
 import io.github.auborddulit.dirtyhurry.model.ModeFilter
 import io.github.auborddulit.dirtyhurry.model.Place
 import io.github.auborddulit.dirtyhurry.model.PlanRequest
+import io.github.auborddulit.dirtyhurry.model.TransferComfort
 import io.github.auborddulit.dirtyhurry.model.TripPreference
 import io.github.auborddulit.dirtyhurry.motis.MotisClient
 import kotlinx.coroutines.runBlocking
@@ -168,11 +169,11 @@ class ParcoursTest {
             compose.onNodeWithText("Train régional", useUnmergedTree = true).assertExists()
             compose.onNodeWithText("Voiture\u00A0: option indisponible. C’est voulu.", useUnmergedTree = true).assertExists()
             capture("02b-options")
-            compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performClick()
+            compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performScrollTo().performClick()
             waitForText("6 transports sur 7")
             assert(io.github.auborddulit.dirtyhurry.model.ModeFilter.HIGH_SPEED !in app.store.settings.value.modes)
             capture("02c-options-sans-tgv")
-            compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performClick()
+            compose.onNodeWithText("Train à grande vitesse", useUnmergedTree = true).performScrollTo().performClick()
             waitForText("Tous les transports")
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Où vas-tu\u00A0?")
@@ -183,6 +184,17 @@ class ParcoursTest {
             compose.waitUntil(5_000) { app.store.settings.value.preference == TripPreference.LEAST_WALKING }
             compose.onNodeWithContentDescription("Retour").performClick()
             waitForText("Tous les transports · moins de marche")
+            // Marge aux correspondances : « Normale » d'office, et le choix est gardé.
+            assertEquals(TransferComfort.NORMAL, app.store.settings.value.transferComfort)
+            compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
+            waitForText("Tranquille")
+            compose.onNodeWithText("Tranquille", useUnmergedTree = true).performScrollTo().performClick()
+            compose.waitUntil(5_000) { app.store.settings.value.transferComfort == TransferComfort.RELAXED }
+            capture("02e-options-marge")
+            compose.onNodeWithText("Normale", useUnmergedTree = true).performScrollTo().performClick()
+            compose.waitUntil(5_000) { app.store.settings.value.transferComfort == TransferComfort.NORMAL }
+            compose.onNodeWithContentDescription("Retour").performClick()
+            waitForText("Où vas-tu\u00A0?")
             compose.onNodeWithText("Options de trajet", useUnmergedTree = true).performClick()
             waitForText("Le plus rapide")
             compose.onNodeWithText("Le plus rapide", useUnmergedTree = true).performClick()

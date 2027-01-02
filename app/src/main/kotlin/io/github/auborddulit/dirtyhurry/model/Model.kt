@@ -168,6 +168,8 @@ data class PlanRequest(
     val modes: Set<ModeFilter>,
     /** Arrêt par lequel le trajet doit passer. Le serveur n'accepte qu'un arrêt, pas une adresse. */
     val via: Place? = null,
+    /** Marge voulue aux correspondances. Rien : les trajets du serveur tels quels (mise à jour d'un trajet connu). */
+    val comfort: TransferComfort? = null,
 )
 
 /** Ce que l'utilisateur préfère dans un trajet. Sert à étiqueter et à mettre en avant, pas à filtrer. */

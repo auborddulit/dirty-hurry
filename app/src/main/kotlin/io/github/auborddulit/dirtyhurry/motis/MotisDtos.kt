@@ -101,6 +101,8 @@ internal data class LegDto(
     val alerts: List<AlertDto> = emptyList(),
     val distance: Double? = null,
     val intermediateStops: List<PlaceDto> = emptyList(),
+    /** Autres passages qui peuvent remplacer cette étape : chacun est une suite marche, véhicule, marche. */
+    val alternatives: List<List<LegDto>> = emptyList(),
 )
 
 @Serializable
