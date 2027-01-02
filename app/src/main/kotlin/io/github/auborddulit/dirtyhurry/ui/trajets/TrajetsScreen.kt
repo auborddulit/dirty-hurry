@@ -58,7 +58,6 @@ fun TrajetsScreen(viewModel: TripSearchViewModel, onBack: () -> Unit, onOpen: ()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val request by viewModel.request.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
-    val form by viewModel.form.collectAsStateWithLifecycle()
     if (results == ResultsState.Idle) {
         // L'app a été relancée par Android : la recherche n'est plus en mémoire, on revient au formulaire.
         LaunchedEffect(Unit) { onEdit() }
